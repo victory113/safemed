@@ -457,24 +457,26 @@ executed on its own with `pytest -k <name>`.
 | 14 | Response truncated at `max_tokens` | `truncated`, **not** `rejected` | `truncated` | Pass |
 | 15 | Empty `drug_interactions` table | Seed refuses and explains why | Returned 0, message printed | Pass |
 
-**The tests, by number.** Levels: U unit, I integration, S system.
+**The tests, by number.** A list rather than a table: a `snake_case`
+identifier has no place for a renderer to break a line, so in a narrow
+column the longest of these runs off the page. Levels are U unit,
+I integration, S system.
 
-| # | Level | Test |
-|---|---|---|
-| 1 | U | `test_exact_match_returns_rxcui_and_canonical_name` |
-| 2 | U | `test_low_scoring_approximate_match_is_rejected` |
-| 3 | U | `test_timeout_returns_no_match_and_does_not_raise` |
-| 4 | U | `test_unknown_level_does_not_claim_a_severity` |
-| 5, 6 | I | `test_rxcui_matching_finds_what_names_would_miss` — both assertions |
-| 7 | I | `test_doses_at_the_same_time_come_back_in_a_stable_order` |
-| 8 | S | `test_caregiver_sees_only_severe_findings` |
-| 9 | S | `test_revoking_consent_closes_the_findings_view` |
-| 10 | S | `test_a_refusal_does_not_confirm_the_patient_exists` |
-| 11 | S | `test_an_audit_row_cannot_be_updated` |
-| 12 | U | `test_advice_is_rejected` |
-| 13 | U | `test_no_api_key_is_a_normal_state` |
-| 14 | U | `test_running_out_of_tokens_is_reported_as_truncation_not_rejection` |
-| 15 | I | `test_an_empty_dataset_stops_the_seed` |
+1. **U** — `test_exact_match_returns_rxcui_and_canonical_name`
+2. **U** — `test_low_scoring_approximate_match_is_rejected`
+3. **U** — `test_timeout_returns_no_match_and_does_not_raise`
+4. **U** — `test_unknown_level_does_not_claim_a_severity`
+5. **I** — `test_rxcui_matching_finds_what_names_would_miss` *(assertion 1)*
+6. **I** — the same test *(assertion 2)*
+7. **I** — `test_doses_at_the_same_time_come_back_in_a_stable_order`
+8. **S** — `test_caregiver_sees_only_severe_findings`
+9. **S** — `test_revoking_consent_closes_the_findings_view`
+10. **S** — `test_a_refusal_does_not_confirm_the_patient_exists`
+11. **S** — `test_an_audit_row_cannot_be_updated`
+12. **U** — `test_advice_is_rejected`
+13. **U** — `test_no_api_key_is_a_normal_state`
+14. **U** — `test_running_out_of_tokens_is_reported_as_truncation_not_rejection`
+15. **I** — `test_an_empty_dataset_stops_the_seed`
 
 Case 5 is the one worth reading twice. It asserts that the system **fails**
 under name-only matching, which is what stops the defect in Section 9.1
