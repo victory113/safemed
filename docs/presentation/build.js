@@ -412,10 +412,18 @@ s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSiz
 s.addNotes("[9:20-9:50 · Pacifique] " +"End here. Take questions - two minutes, so about three of them. PRESENTATION_SCRIPT.md section 7 has prepared answers for seven; say an appendix slide number out loud if an answer needs a screen.");
 
 pres.addSection({ title: "Appendix" });
-// ---- APPENDIX SLIDES INSERTED BELOW ----
+// ---- APPENDIX SLIDES ----
+//
+// Every slide below sets s.hidden = true. A hidden slide is skipped when you
+// advance through the deck, so pressing Next from the close (slide 9) ends
+// the show rather than walking into the appendix - but you can still jump
+// straight to one by typing its number and pressing Enter in presenter view.
+// It is the behaviour a backup slide needs: there when you want it, invisible
+// when you do not.
 
 // A1 - fallback: the patient screen
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("If the demo will not start: the patient screen", { placeholder: "title" });
 s.addImage({ path: __dirname + "/img/patient-findings.jpg", x: M, y: 1.45, w: 6.1, h: 5.3 });
 card(s, { x: 7.2, y: 1.45, w: 5.4, h: 5.3 });
@@ -432,6 +440,7 @@ s.addNotes("Fallback for a failed demo, and the slide for beat 3 if the projecto
 
 // A2 - fallback: recalls, confirmed vs possible
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
 s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.4, h: 5.3 });
 card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
@@ -449,6 +458,7 @@ s.addNotes("The false-alarm argument. A system that cried wolf on every recall w
 
 // A3 - fallback: the caregiver screen
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("The same data, a deliberately smaller view", { placeholder: "title" });
 s.addImage({ path: __dirname + "/img/caregiver-view.jpg", x: M, y: 1.45, w: 6.2, h: 5.3 });
 card(s, { x: 7.3, y: 1.45, w: 5.3, h: 5.3 });
@@ -465,6 +475,7 @@ s.addNotes("70% reduction, measured on the ten interaction findings reduced to t
 
 // 3 — why a system
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Why this is a system, not a prompt", { placeholder: "title" });
 s.addText(
   "Anyone can ask a chatbot about one drug pair once. That is a question, and it is answered and forgotten.",
@@ -496,6 +507,7 @@ s.addNotes("The 'couldn't ChatGPT do this?' question, answered before it is aske
 
 // 5 — the stack
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("What it is built from", { placeholder: "title" });
 const stack = [
   ["Frontend", "React 19 · TypeScript · Vite", "2,862 lines"],
@@ -525,6 +537,7 @@ s.addNotes("Keep this brief - 30 seconds. The interesting slides come next.");
 
 // 8 — recalls
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Recalls: saying how sure we are", { placeholder: "title" });
 s.addText(
   "We sampled 100 current FDA enforcement reports. 45 carry no product identifier at all.",
@@ -558,6 +571,7 @@ s.addNotes("The false-alarm argument is the one non-technical markers find most 
 
 // 9 — consent and routing
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Consent is the authorization rule", { placeholder: "title" });
 bullets(s, [
   "A caregiver sees a patient only through a grant the patient created and can revoke",
@@ -584,6 +598,7 @@ s.addNotes("Ten warnings of equal weight is the same as no warnings.");
 
 // 10 — audit
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Consent says what is allowed. The audit log says what happened", { placeholder: "title" });
 const log = [
   ["consent.invited", "Maria invited Elena", THEME.colors.accent5],
@@ -613,6 +628,7 @@ s.addNotes("Run the psql query live here if the terminal is already up. Read the
 
 // 13 — testing
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("Testing and continuous integration", { placeholder: "title" });
 stat(s, { x: M, y: 1.5, w: 2.7, value: "201", label: "automated tests" });
 stat(s, { x: M + 2.9, y: 1.5, w: 2.7, value: "16", label: "test files" });
@@ -628,6 +644,7 @@ s.addNotes("Mention that CI was added late and immediately found a real defect -
 
 // 14 — the CI catch
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("CI tested the app, but not the thing that deploys it", { placeholder: "title" });
 card(s, { x: M, y: 1.5, w: 5.9, h: 2.1, fill: THEME.colors.lt2 });
 s.addText("What we found", { x: M + 0.3, y: 1.72, w: 5.3, h: 0.35, fontSize: 14, bold: true,
@@ -654,6 +671,7 @@ s.addNotes("A good answer to 'what would you have done differently' - test the d
 
 // 15 — evaluation summary
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("What we measured, and what it does not prove", { placeholder: "title" });
 const results = [
   ["25%", "of real interactions missed by name matching alone", THEME.colors.accent4],
@@ -685,6 +703,7 @@ s.addNotes("State the limits yourself. A marker who finds a limitation you did n
 
 // 17 — team and process
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
 s.addText("How we worked", { placeholder: "title" });
 const team = [
   ["Victory Orobosa", "Project Leader, Full-Stack", "Data model, safety engine, RxNorm and recall integration, dose scheduling, AI guardrails, both frontends, CI, evaluation"],
