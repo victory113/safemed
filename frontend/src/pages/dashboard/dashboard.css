@@ -115,6 +115,7 @@
   margin: 0;
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
   color: var(--color-text);
 }
 
@@ -380,11 +381,15 @@
   margin: 0 0 var(--space-3);
 }
 
+/* The one display-size figure on the page. It is the number the patient
+   opened the app to see, so it is allowed to be the loudest thing here. */
 .adherence__value {
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
   line-height: 1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
 }
 
 .adherence__caption {
@@ -413,21 +418,30 @@
   background: var(--color-severe);
 }
 
+/* Three columns rather than a row of pairs, so the numbers line up under
+   their labels and can be compared at a glance. The denominator matters as
+   much as the percentage, which is why these are not a footnote. */
 .adherence__counts {
-  display: flex;
-  gap: var(--space-6);
-  margin: var(--space-4) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .adherence__counts dt {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .adherence__counts dd {
-  margin: 0;
-  font-size: var(--text-lg);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -572,4 +586,22 @@
  * what makes consent meaningful to the person who gave it. */
 .med-row--past {
   opacity: 0.65;
+}
+
+/* ---- card header extras ---- */
+
+/* The count chip sits beside the action so the header answers "how bad is
+   it" before the eye reaches the findings themselves. The chip repeats what
+   the list shows rather than replacing it: a summary that hides the detail
+   behind a button is a summary the patient has to trust. */
+.safety-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.safety-checked {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }

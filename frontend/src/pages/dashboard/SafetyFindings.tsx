@@ -86,6 +86,15 @@ export function SafetyFindings({
   const lesser = open.filter((f) => f.severity !== "SEVERE");
   const acknowledged = findings.filter((f) => f.status !== "OPEN");
 
+  /* The newest detection across every finding, acknowledged ones included -
+     the check ran over all of them, and hiding the time because a finding was
+     dismissed would understate how recently we looked. */
+  const lastChecked = findings.reduce<string | null>(
+    (newest, f) =>
+      newest === null || f.detected_at > newest ? f.detected_at : newest,
+    null,
+  );
+
   async function acknowledge(id: string) {
     setBusy(id);
     try {
@@ -110,11 +119,26 @@ export function SafetyFindings({
     <Card
       title="Safety checks"
       action={
-        <Button variant="secondary" onClick={() => void recheck()} disabled={rechecking}>
-          {rechecking ? "Checking..." : "Check again"}
-        </Button>
+        <div className="safety-actions">
+          {severe.length > 0 && (
+            <Badge tone="severe">
+              {severe.length} serious
+            </Badge>
+          )}
+          <Button variant="secondary" onClick={() => void recheck()} disabled={rechecking}>
+            {rechecking ? "Checking..." : "Check again"}
+          </Button>
+        </div>
       }
     >
+      {/* When the check last ran. The claim this project makes is continuous
+          monitoring, and a screen that cannot say when it last looked is
+          asking to be taken on trust. Uses the newest finding's own
+          timestamp - no new state, no new request. */}
+      {lastChecked && (
+        <p className="safety-checked">Last checked {timestamp(lastChecked)}</p>
+      )}
+
       {open.length === 0 && (
         <Alert level="success" title="No safety concerns found">
           <p>

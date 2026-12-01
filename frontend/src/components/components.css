@@ -26,18 +26,28 @@
 
 .sm-button--full { width: 100%; }
 
+/* The pair below carries the hierarchy on every row of the dashboard: one
+   action is the expected one and one is the alternative. Equal weight means
+   the eye has to read both labels before choosing, every single time. */
 .sm-button--primary {
   background: var(--color-primary);
   color: #fff;
+  box-shadow: 0 1px 2px rgba(11, 83, 148, 0.25);
 }
 .sm-button--primary:hover:not(:disabled) { background: var(--color-primary-hover); }
 
 .sm-button--secondary {
   background: var(--color-surface);
   color: var(--color-primary);
+  /* Thinner and quieter than the filled button, without dropping below the
+     3:1 contrast a control boundary needs to be perceivable. */
+  border-color: var(--color-border-strong);
+  box-shadow: none;
+}
+.sm-button--secondary:hover:not(:disabled) {
+  background: var(--color-primary-light);
   border-color: var(--color-primary);
 }
-.sm-button--secondary:hover:not(:disabled) { background: var(--color-primary-light); }
 
 .sm-button--danger {
   background: var(--color-severe);
@@ -53,25 +63,30 @@
 /* ------------------------------------------------------------ Card ---- */
 .sm-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  /* A hairline, not a full border. The shadow does the separating; the line
+     only keeps the edge defined when shadows are suppressed or the card sits
+     on white. A hard 1px box around every panel is what makes a layout read
+     as a table of boxes rather than a page. */
+  border: 1px solid rgba(16, 24, 40, 0.06);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
   padding: var(--space-6);
   margin-bottom: var(--space-5);
 }
 
 .sm-card__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .sm-card__title {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .sm-card__footer {

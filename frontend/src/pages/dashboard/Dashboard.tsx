@@ -23,6 +23,15 @@ export function Dashboard() {
   /* A patient's first name is enough, and friendlier than the full name. */
   const firstName = user?.full_name?.split(" ")[0] ?? "";
 
+  /* Today's date, in the reader's own zone. Dose schedules render in UTC
+     because they are the number she typed, but this is a real instant and
+     must agree with the calendar on her wall. */
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <div className="dash">
       <a className="sr-only dash-skip" href="#dash-main">
@@ -67,7 +76,7 @@ export function Dashboard() {
       <main id="dash-main" className="dash-main">
         <div className="dash-greeting">
           <h1>{firstName ? `Hello, ${firstName}.` : "Hello."}</h1>
-          <p>Here is where things stand today.</p>
+          <p>Here is where things stand today, {today}.</p>
         </div>
 
         {/* A failed load is reported in place. The alternative - an empty
