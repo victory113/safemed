@@ -31,9 +31,15 @@ body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt;
        line-height: 1.45; color: #1a1a1a; }
 h1 { font-size: 19pt; color: #0b3b5c; margin: 0 0 4pt 0; border-bottom: 2pt solid #0b3b5c;
      padding-bottom: 4pt; }
+/* -pdf-keep-with-next stops a heading printing as the last line of a page
+   with its own text starting on the next. Three sections landed that way,
+   and nothing in the Markdown shows it: it is purely a consequence of where
+   the page happens to break, so it only appears once the PDF is built. */
 h2 { font-size: 13.5pt; color: #0b3b5c; margin: 16pt 0 5pt 0;
-     border-bottom: 0.6pt solid #c3d4de; padding-bottom: 2pt; }
-h3 { font-size: 11pt; color: #22506e; margin: 11pt 0 3pt 0; }
+     border-bottom: 0.6pt solid #c3d4de; padding-bottom: 2pt;
+     -pdf-keep-with-next: true; }
+h3 { font-size: 11pt; color: #22506e; margin: 11pt 0 3pt 0;
+     -pdf-keep-with-next: true; }
 p  { margin: 0 0 6pt 0; text-align: justify; }
 ul, ol { margin: 0 0 6pt 14pt; }
 li { margin-bottom: 2pt; }
