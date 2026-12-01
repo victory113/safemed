@@ -195,9 +195,14 @@ s.addText(
 );
 s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
-s.addNotes("[0:00-0:20 · Pacifique] " +
-  "Introduce the team and roles in one sentence each. Do not open the app yet - the problem has to land first."
-);
+s.addNotes(`[0:00-0:20] PACIFIQUE
+
+"SafeMed is continuous medication safety monitoring with caregiver alerts.
+I'm Pacifique, I built the patient interface and the API client. Chima built
+authentication, consent and the audit log. Victory built the safety engine,
+the recall monitoring and the background jobs."
+
+Do NOT open the app yet. 20 seconds, then move.`);
 
 pres.addSection({ title: "The problem" });
 
@@ -228,9 +233,21 @@ s.addText(
   "None of this information is anywhere near the person actually taking the tablets.\n\nAnd none of it is watching continuously.",
   { x: 8.75, y: 2.3, w: 3.6, h: 3.4, fontSize: 15, color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes("[0:20-1:05 · Pacifique] " +
-  "45 seconds, no screen. The information is public - the gap is distribution and monitoring, not knowledge."
-);
+s.addNotes(`[0:20-1:05] PACIFIQUE
+
+"The FDA estimates medication errors injure around 1.3 million people a year
+in the United States. Most of that is not one bad prescription. It is two
+reasonable prescriptions from two prescribers who never see each other's
+work, and nobody holding the whole list.
+
+The information needed to catch it is already public. RxNorm publishes
+standard drug naming. openFDA publishes recalls continuously. DDInter
+publishes 160,235 peer-reviewed interaction pairs.
+
+None of it is anywhere near the person actually taking the tablets, and none
+of it is watching continuously. That gap is the project."
+
+HAND OVER: "Victory built the engine that decides what counts as dangerous." `);
 
 pres.addSection({ title: "The design" });
 
@@ -263,7 +280,20 @@ bullets(s, [
   "Severity would be invented rather than read from a source",
   "Turn the AI off in SafeMed and every finding still works - the full test suite passes with it disabled",
 ], { y: 4.15, h: 2.1, fontSize: 15 });
-s.addNotes("[1:05-1:50 · Victory] " +"This single slide is the thesis of the project. Do not rush it.");
+s.addNotes(`[1:05-1:50] VICTORY
+
+"The whole design is one rule about ordering.
+
+Authoritative data decides whether something is dangerous. A deterministic
+engine evaluates it. Only then, and only to rephrase a finding that already
+exists, does a language model run.
+
+That ordering is why every warning in this system can name its source. The
+severity on the screen is the severity DDInter recorded. We never infer it.
+If you remember one thing from this talk, remember the direction of that
+arrow, because everything else follows from it."
+
+Do not rush. This slide is the thesis of the project.`);
 
 pres.addSection({ title: "Live demonstration" });
 
@@ -274,9 +304,39 @@ s.addText(
   "Maria's list and what it found  ·  the daily check-in  ·  a live FDA recall  ·  her daughter's view  ·  consent revoked  ·  the audit log",
   { placeholder: "body" }
 );
-s.addNotes("[1:50-6:20 · 4.5 min · all three] " +
-  "Six beats, 4.5 min - PRESENTATION_SCRIPT.md section 6. B1 her list and B2 the findings (Victory), B3 the daily check-in and B4 the live FDA recall (both Pacifique), B5 the caregiver view and B6 revoke plus the audit log (Chima). If a beat fails, say one sentence and move on - never debug live. Slides 5, 6 and 7 carry the talk on their own, and appendix slides 10-12 are this demo as screenshots."
-);
+s.addNotes(`[1:50-6:20 | 4.5 min] ALL THREE - full wording in PRESENTATION_SCRIPT.md s6
+
+VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
+          with a green badge: resolved to an RxNorm identifier, not the
+          string she typed.
+
+VICTORY   B2 What it found (70s). Three serious interactions, all rated
+          Major. Point at the source line. Then: the card title says
+          Acetylsalicylic acid, the line below says Aspirin. Same drug, and
+          getting that wrong is the bug on slide 5.
+          HAND OVER: "Pacifique built the screen she uses every day."
+
+PACIFIQUE B3 Daily check-in (35s). Tap I took it, read the figure before and
+          after. Deliberate skips are counted separately from missed.
+
+PACIFIQUE B4 Live FDA recall (70s). Run the command in the terminal. Real
+          openFDA, right now. One finding says affects her: Cardinal Health
+          D-0435-2021, a real recall. One says may affect, check the label.
+          45 of 100 recalls carry no usable identifier.
+          HAND OVER: "Chima will show you what her daughter can see."
+
+CHIMA     B5 Caregiver view (40s). Maria has ten findings, Elena sees three,
+          and the screen says so in words. The server decides, on every
+          request.
+
+CHIMA     B6 Revoke and the audit log (35s). Takes effect on her NEXT
+          request, not at session expiry. The grant is kept, not deleted.
+          Then the psql query: invitation, acceptance, every read, the
+          revocation.
+          HAND OVER: "Back to Victory for what nearly went wrong."
+
+If a beat fails: one sentence, move on. Never debug live. Appendix slides 10,
+11 and 12 are this demo as screenshots - type the number, press Enter.`);
 
 pres.addSection({ title: "What we found" });
 
@@ -304,9 +364,24 @@ s.addText(
   "A safety check that quietly finds zero looks exactly like good news. That is the failure mode that matters here - and it is why every medication is resolved to an RXCUI and matched by identifier, not by name.",
   { x: M + 0.3, y: 4.85, w: 11.4, h: 0.9, fontSize: 15, color: "F6DDE1", isTextBox: true, margin: 0 }
 );
-s.addNotes("[6:20-7:10 · Victory] " +
-  "This is the strongest moment in the whole presentation. Slow down. Markers have seen projects that work; they have seen few students explain an invisible bug and what changed so it cannot recur."
-);
+s.addNotes(`[6:20-7:10] VICTORY
+
+"I want to show you the bug, because it taught us more than the features did.
+
+Early on, aspirin and warfarin - a pair DDInter grades Major, a serious
+bleeding interaction - returned nothing. No error. The safety check quietly
+found zero.
+
+The dataset does not call it aspirin. It calls it acetylsalicylic acid. We
+were matching on names, and the two sources name the same drug differently.
+
+A crash would have been better. A crash tells the patient something is wrong
+and sends her to a pharmacist. A green screen that says no safety concerns
+found tells her she is fine, and she stops looking."
+
+The strongest moment in the talk. Slow down.
+
+HAND OVER: "Chima has the numbers we got out of that." `);
 
 // 7 — measured: 25%
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
@@ -339,7 +414,23 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes("[7:10-8:00 · Chima] " +"Name matching recovers only 75% of what the same dataset holds for the same patient.");
+s.addNotes(`[7:10-8:00] CHIMA
+
+"So we stopped guessing and measured it. Across a fifteen-medication panel,
+name matching alone finds 63 of the 84 interactions the dataset actually
+holds for that patient. It misses 25 percent, including two rated severe.
+That is why everything is matched by RxNorm identifier instead of name.
+
+Two more numbers. 45 of 100 FDA recalls carry no usable product identifier,
+which is why a recall is either affects you, or may affect you - check the
+label, and never a guess. And severity routing cuts what reaches a caregiver
+by 70 percent: ten findings down to three.
+
+What this does not prove: the panel was chosen by us, not sampled, and we
+measure one dataset's internal consistency, not completeness."
+
+Say that last sentence. A marker who finds a limit you did not name stops
+trusting the numbers you did.`);
 
 // 11 — AI boundary
 s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "What we found" });
@@ -365,7 +456,27 @@ s.addText(
   "Turn the AI off completely and every finding still works. The AI makes SafeMed easier to understand. It is never what makes it correct.",
   { x: M, y: 5.0, w: W - 2 * M, h: 0.8, fontSize: 17, bold: true, color: THEME.colors.accent3, isTextBox: true }
 );
-s.addNotes("[8:00-8:45 · Chima] " +"If asked how much is AI-generated: answer honestly and specifically, and point at the handbook.");
+s.addNotes(`[8:00-8:45] CHIMA
+
+"There is a language model in this system, and the interesting part is what
+it is not allowed to do.
+
+It never decides whether something is dangerous - that comes from the
+dataset, deterministically, before any model runs. It never receives patient
+data: it gets drug names and the finding's own text. No name, no identifier,
+no age, no medication list. And every response is checked against eleven
+forbidden patterns and thrown away if it tells someone to stop or change a
+medication.
+
+That is not theoretical. On the recall findings the model wrote do not stop
+taking your medication - good advice - and our filter refused it anyway,
+because it matches a phrase we will not let through. We kept the false
+positive. A rejected explanation costs us nicer wording. An accepted one
+that told her to stop a medication costs something we are not willing to
+risk.
+
+Turn the AI off completely and every finding here still works. It makes
+SafeMed easier to understand. It is never what makes it correct." `);
 
 pres.addSection({ title: "Closing" });
 
@@ -390,7 +501,21 @@ bullets(s, [
   "Notification delivery with status and retry",
   "Alerting on repeated refused access attempts",
 ], { x: 6.9, y: 1.9, w: 5.7, h: 3.4, fontSize: 14 });
-s.addNotes("[8:45-9:20 · Chima] " +"Having a precise answer here is worth more than having fewer limitations.");
+s.addNotes(`[8:45-9:20] CHIMA
+
+"Four things we are not claiming.
+
+There is no screen for the audit log. Every row is written and queryable,
+but only through SQL, which means the people it protects cannot read it.
+That is the first thing we would build next.
+
+Schedules are stored as wall-clock UTC, with no per-user time zones. The
+notifications table exists and nothing writes to it - caregiver alerting is
+delivered by the dashboard, not by email. And append-only is enforced in the
+application, not in the database: direct database access can still alter
+history. Real tamper-evidence needs cryptographic chaining."
+
+HAND OVER: "Pacifique will close." `);
 
 // 18 — close
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Closing" });
@@ -409,7 +534,25 @@ s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
 s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSize: 14,
   color: "7FA3B8", isTextBox: true });
-s.addNotes("[9:20-9:50 · Pacifique] " +"End here. Take questions - two minutes, so about three of them. PRESENTATION_SCRIPT.md section 7 has prepared answers for seven; say an appendix slide number out loud if an answer needs a screen.");
+s.addNotes(`[9:20-9:50] PACIFIQUE
+
+"SafeMed delivers medication management, continuous safety and recall
+monitoring, consent-based caregiver alerting, role-based access control and
+an append-only audit trail, with 201 automated tests running in CI.
+
+But the contribution is not any one feature. It is a position about where
+machine learning belongs in a safety system. Whether a drug combination is
+dangerous is a question with a sourced, checkable answer, and that answer
+should come from the source. Explaining it to a frightened seventy-two-year-
+old is a language problem, and that is where a model earns its place.
+Keeping those two jobs apart is what lets SafeMed cite every claim it makes.
+
+Thank you. We'll take questions."
+
+About three questions. Answers in PRESENTATION_SCRIPT.md section 7.
+Interactions, recalls, measurement, AI, CI, deployment -> Victory.
+Auth, consent, audit -> Chima. Interface, API client, teamwork -> Pacifique.
+Say an appendix slide number out loud if an answer needs a screen.`);
 
 pres.addSection({ title: "Appendix" });
 // ---- APPENDIX SLIDES ----
