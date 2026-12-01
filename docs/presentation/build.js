@@ -234,9 +234,9 @@ s.addText("The problem  ·  How it is built  ·  A live demonstration  ·  What 
 s.addNotes(`[0:00-0:20] VICTORY
 
 "SafeMed is continuous medication safety monitoring with caregiver alerts.
-I'm Pacifique, I built the patient interface and the API client. Chima built
-authentication, consent and the audit log. Victory built the safety engine,
-the recall monitoring and the background jobs."
+I'm Victory - I built the safety engine, the recall monitoring and the
+background jobs. Chima built authentication, consent and the audit log.
+Pacifique built the patient interface and the API client."
 
 Do NOT open the app yet. 20 seconds, then move.`);
 
@@ -283,7 +283,7 @@ publishes 160,235 peer-reviewed interaction pairs.
 None of it is anywhere near the person actually taking the tablets, and none
 of it is watching continuously. That gap is the project."
 
-HAND OVER: "Victory built the engine that decides what counts as dangerous." `);
+Keep going - slide 3 is yours.`);
 
 
 
@@ -346,24 +346,48 @@ who(s, "Victory", false);
 
 s.addText("66 requirements, every one traced to a test", { x: M, y: 1.4, w: 5.9, h: 0.35,
   fontSize: 15, bold: true, color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-const reqRows = [
-  ["5", "Business requirements", "the harm to be reduced"],
-  ["10", "User requirements", "written from Maria's and Elena's point of view"],
-  ["37", "Functional", "FR-01 to FR-37, each naming the test that proves it"],
-  ["11", "Non-functional", "security, privacy, reliability, accessibility"],
-  ["5", "AI boundary (AIR)", "what the model may never do"],
+
+/* The counts used to be five rows of their own. They are arithmetic, and
+   arithmetic is not a requirement — a marker scoring this criterion wants to
+   see what the requirements SAY. One strip for the shape of the spec, then
+   the eight that actually carry the system, each with its identifier so it
+   can be looked up in REQUIREMENTS.md. */
+s.addText(
+  [
+    { text: "5", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " business   ", options: {} },
+    { text: "10", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " user   ", options: {} },
+    { text: "37", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " functional   ", options: {} },
+    { text: "11", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " non-functional   ", options: {} },
+    { text: "5", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " AI boundary", options: {} },
+  ],
+  { x: M, y: 1.78, w: 5.9, h: 0.3, fontSize: 12, color: THEME.colors.dk1,
+    isTextBox: true, margin: 0 });
+
+const keyReqs = [
+  ["FR-09", "Interacting drugs are matched by RXCUI; names are a fallback only", true],
+  ["FR-11", "Severity is derived from the source dataset, never inferred", true],
+  ["FR-13", "openFDA is polled on a schedule, with no user present", true],
+  ["FR-14", "A recall is CONFIRMED only on an exact product match, else POSSIBLE", true],
+  ["NFR-03", "No patient identifier is ever sent to a third-party AI service", false],
+  ["NFR-05", "Failure of an external service degrades function, never prevents it", false],
+  ["NFR-07", "Safety evaluation completes within one second — measured at 7 ms", false],
+  ["NFR-08", "18px minimum text, 44px targets, colour never the only signal", false],
 ];
-reqRows.forEach(([n, t, d], i) => {
-  const y = 1.85 + i * 0.72;
-  s.addText(n, { x: M, y, w: 0.75, h: 0.4, fontSize: 19, bold: true, align: "right",
-    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
-  s.addText(t, { x: M + 0.9, y: y - 0.02, w: 2.3, h: 0.3, fontSize: 13, bold: true,
-    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-  s.addText(d, { x: M + 0.9, y: y + 0.26, w: 4.9, h: 0.4, fontSize: 11.5,
+keyReqs.forEach(([id, text, isFR], i) => {
+  const y = 2.22 + i * 0.45;
+  s.addText(id, { x: M, y, w: 0.82, h: 0.3, fontSize: 10.5, bold: true,
+    align: "right", color: isFR ? THEME.colors.accent1 : THEME.colors.accent6,
+    isTextBox: true, margin: 0 });
+  s.addText(text, { x: M + 0.95, y, w: 4.95, h: 0.3, fontSize: 11.5,
     color: THEME.colors.dk1, isTextBox: true, margin: 0 });
 });
-s.addText("NFR-07 performance: safety evaluation under one second. Measured at 7 ms.",
-  { x: M, y: 5.55, w: 5.9, h: 0.5, fontSize: 12, italic: true,
+s.addText("Full specification, with the verifying test named against every one, in REQUIREMENTS.md",
+  { x: M, y: 5.80, w: 5.9, h: 0.3, fontSize: 10.5, italic: true,
     color: THEME.colors.accent5, isTextBox: true, margin: 0 });
 
 /* The data model, drawn rather than described. Six entities is the whole
@@ -404,23 +428,29 @@ s.addText("Every functional requirement names the test that proves it - so \u201
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
 s.addNotes(`[1:30-2:10] VICTORY
 
-"Sixty-six requirements, layered. Five business requirements describe the
-harm we are trying to reduce. Ten user requirements say it from Maria's and
-Elena's point of view. Thirty-seven functional requirements implement them,
-eleven non-functional ones cover security, privacy, reliability and
-accessibility, and five more are specifically about what the AI may never
-do.
+"Sixty-six requirements, layered - business, user, functional,
+non-functional, and five that exist only to constrain the AI.
 
-The part that matters is the right-hand column of that specification: every
-single functional requirement names the test that proves it. So when we say
-we built something, that is a command you can run rather than a claim you
-have to take on trust.
+Rather than read you the count, here are the eight that carry the system.
+Four functional. Interacting drugs are matched by identifier, with names as
+a fallback only - that is FR-09, and it is the requirement the bug on slide
+7 created. Severity is derived from the dataset and never inferred. openFDA
+is polled on a schedule with nobody present, which is what makes the word
+continuous honest. And a recall is confirmed only on an exact product match.
+
+Four non-functional. No patient identifier ever reaches a third-party AI
+service. An external service failing has to degrade the system, never stop
+it. Safety evaluation had to finish within a second - it runs in seven
+milliseconds. And the accessibility floor: eighteen pixel text, forty-four
+pixel targets, colour never the only signal.
+
+Every functional requirement names the test that proves it, so when we say
+we built something that is a command you can run, not a claim you have to
+take on trust.
 
 On the right is the domain model - six entities, which is the whole schema.
-The full class, sequence and ER diagrams are in the design document.
-
-One non-functional requirement worth naming: safety evaluation had to
-complete within a second. It runs in seven milliseconds."`);
+The full class, sequence and ER diagrams are in the design document, and
+slide 20 is the recall sequence if anyone wants to see one."`);
 
 // the code  (VICTORY - how the engine is actually written)
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
@@ -530,37 +560,40 @@ s.addText(
 );
 s.addNotes(`[2:45-4:55 | 2 min 10] ALL THREE
 
-VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
+VICTORY   B1 Maria's list (15s). Five medications, two prescribers, every one
           with a green badge: resolved to an RxNorm identifier, not the
           string she typed.
 
-VICTORY   B2 What it found (70s). Three serious interactions, all rated
-          Major. Point at the source line. Then: the card title says
-          Acetylsalicylic acid, the line below says Aspirin. Same drug, and
-          getting that wrong is the bug on slide 5.
+VICTORY   B2 What it found (35s). START THE RECALL COMMAND FIRST so it runs
+          while you talk. Three serious interactions, all rated Major. Point
+          at the source line. Then: the card title says Acetylsalicylic acid,
+          the line below says Aspirin. Same drug, and getting that wrong is
+          the bug on slide 7.
           HAND OVER: "Pacifique built the screen she uses every day."
 
-PACIFIQUE B3 Daily check-in (35s). Tap I took it, read the figure before and
+PACIFIQUE B3 Daily check-in (15s). Tap I took it, read the figure before and
           after. Deliberate skips are counted separately from missed.
+          CUT THIS BEAT FIRST if the clock is against you - slide 11 makes
+          the same point in words.
 
-PACIFIQUE B4 Live FDA recall (70s). Run the command in the terminal. Real
-          openFDA, right now. One finding says affects her: Cardinal Health
-          D-0435-2021, a real recall. One says may affect, check the label.
-          45 of 100 recalls carry no usable identifier.
+PACIFIQUE B4 Live FDA recall (35s). The command Victory started should have
+          returned. Real openFDA, right now. One finding says affects her:
+          Cardinal Health D-0435-2021, a real recall. One says may affect,
+          check the label. 45 of 100 recalls carry no usable identifier.
           HAND OVER: "Chima will show you what her daughter can see."
 
-CHIMA     B5 Caregiver view (40s). Maria has ten findings, Elena sees three,
+CHIMA     B5 Caregiver view (15s). Maria has ten findings, Elena sees three,
           and the screen says so in words. The server decides, on every
           request.
 
-CHIMA     B6 Revoke and the audit log (35s). Takes effect on her NEXT
+CHIMA     B6 Revoke and the audit log (15s). Takes effect on her NEXT
           request, not at session expiry. The grant is kept, not deleted.
           Then the psql query: invitation, acceptance, every read, the
           revocation.
-          HAND OVER: "Back to Victory for what nearly went wrong."
+          NO HANDOVER: slide 7, the bug, is yours. Walk straight into it.
 
-If a beat fails: one sentence, move on. Never debug live. Appendix slides 10,
-11 and 12 are this demo as screenshots - type the number, press Enter.`);
+If a beat fails: one sentence, move on. Never debug live. Hidden slides 18
+and 19 are this demo as screenshots - type the number, press Enter.`);
 
 
 
@@ -615,7 +648,7 @@ found tells her she is fine, and she stops looking."
 
 The strongest moment in the talk. Slow down.
 
-HAND OVER: "Chima has the numbers we got out of that." `);
+Keep going - slide 8, the measurement, is yours too.`);
 
 // 7 — measured: 25%
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
@@ -728,7 +761,7 @@ every push.
 
 One case in full, on the left. Aspirin and warfarin with no identifiers:
 the expected result is nothing found. That test asserts a failure on
-purpose - it pins the defect Victory described so it cannot come back
+purpose - it pins the defect I described on slide 7 so it cannot come back
 quietly. Give it the identifiers and the same call returns one hit, rated
 severe.
 
@@ -889,8 +922,10 @@ s.addImage({ path: __dirname + "/img/ai-panel.png",
   x: 8.60, y: 4.75, w: 3.90, h: 2.42 });   // 1.613
 /* Caption sits above the image here: at the image's corrected height there
    is no room below it, and the alternative was squashing the screenshot. */
+/* Below the three cards, which end at y=4.65 - at 4.40 this caption sat
+   inside the third one. */
 s.addText("The model's words sit under the source's, never instead of them",
-  { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
+  { x: 8.0, y: 4.78, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
     color: "9FD9D2", isTextBox: true, margin: 0 });
 s.addNotes(`[8:05-8:40] PACIFIQUE
 
@@ -952,7 +987,8 @@ people.forEach(([n, role, what], i) => {
     color: THEME.colors.dk1, isTextBox: true, margin: 0 });
 });
 
-card(s, { x: M, y: 6.3, w: W - 2 * M, h: 0.75, fill: "FBF4E6", line: THEME.colors.accent3 });
+/* h=0.75 put the bottom edge at 7.05, under the slide-number placeholder. */
+card(s, { x: M, y: 6.3, w: W - 2 * M, h: 0.68, fill: "FBF4E6", line: THEME.colors.accent3 });
 s.addText("Our worst day: two of us built the same API client, the same afternoon, because neither pulled first. Four hours lost, and file ownership agreed afterwards.",
   { x: M + 0.35, y: 6.48, w: W - 2 * M - 0.7, h: 0.4, fontSize: 13, bold: true,
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
@@ -1082,8 +1118,11 @@ s.addText("github.com/victory113/safemed", { x: M, y: 6.6, w: 11.9, h: 0.3,
   fontSize: 13, color: "7FA3B8", isTextBox: true, margin: 0 });
 /* Sources named on the slide that stays up through the Q&A. The full
    citations are one hidden slide away, and section 12 of the report. */
-s.addText("Sources: DDInter 2.0 (Nucleic Acids Research)  ·  RxNorm / RxNav (U.S. NLM)  ·  openFDA Drug Enforcement  ·  FDA medication error statistics  ·  WCAG 2.1 AA",
-  { x: M, y: 6.92, w: 11.9, h: 0.3, fontSize: 10.5, color: "6E93A8",
+/* Stops short of x=11.85, where the slide-number placeholder begins - at the
+   full 11.9in width this line ran under the page number. Slide 16 carries
+   the full citations. */
+s.addText("Sources: DDInter 2.0 (Nucleic Acids Research)  ·  RxNorm / RxNav (U.S. NLM)  ·  openFDA Drug Enforcement  ·  WCAG 2.1 AA",
+  { x: M, y: 6.92, w: 10.9, h: 0.3, fontSize: 10, color: "6E93A8",
     isTextBox: true, margin: 0 });
 s.addNotes(`[9:35-9:55] VICTORY
 
@@ -1188,6 +1227,117 @@ s.addText([
   { text: "Ten warnings of equal weight is the same as no warnings.", options: { italic: true, color: THEME.colors.accent1 } },
 ], { x: 7.55, y: 1.7, w: 4.8, h: 4.8, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
 s.addNotes("70% reduction, measured on the ten interaction findings reduced to three. Quote that denominator, not the fifteen on screen after the recall beat.");
+
+/* A4 - hidden: the recall sequence, from DESIGN.md section 5.3.
+   Hidden on purpose. Slide 3 carries the architecture and slide 4 the domain
+   model, so what the deck was missing was behaviour over time - and a design
+   question in Q&A is the moment you want it, not a slot in a 9:55 talk. This
+   is the scenario worth having: it is the one that proves "continuous", since
+   nobody is using the app while it happens. */
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
+s.addText("How a recall reaches her while nobody is using the app", { placeholder: "title" });
+s.addText("DESIGN.md §5.3  ·  FR-13 to FR-16  ·  sequence view",
+  { x: M, y: 1.18, w: 8.0, h: 0.28, fontSize: 11.5, italic: true,
+    color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+
+const LANES = [
+  ["Celery Beat", "the clock"],
+  ["Worker", "the job"],
+  ["openFDA", "external"],
+  ["PostgreSQL", "our data"],
+];
+const laneW = 2.35, laneGap = 0.72;
+const laneX = i => M + i * (laneW + laneGap);
+const LANE_TOP = 1.62, LANE_BOT = 6.35;
+
+LANES.forEach(([name, sub], i) => {
+  const x = laneX(i);
+  card(s, { x, y: LANE_TOP, w: laneW, h: 0.62,
+    fill: i === 2 ? THEME.colors.lt1 : THEME.colors.lt2,
+    line: i === 2 ? THEME.colors.accent3 : THEME.colors.accent1 });
+  s.addText(name, { x, y: LANE_TOP + 0.06, w: laneW, h: 0.28, fontSize: 12.5,
+    bold: true, align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(sub, { x, y: LANE_TOP + 0.33, w: laneW, h: 0.24, fontSize: 9.5,
+    align: "center", color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+  // lifeline
+  s.addShape(pres.ShapeType.line, {
+    x: x + laneW / 2, y: LANE_TOP + 0.62, w: 0, h: LANE_BOT - (LANE_TOP + 0.62),
+    line: { color: "C4D6DF", width: 1, dashType: "dash" }, objectName: "lifeline" });
+});
+
+/* from lane, to lane, label, y, style */
+const MSGS = [
+  [0, 1, "check_recalls  —  hourly, no user present", 2.55, "call"],
+  [1, 2, "GET /drug/enforcement.json", 3.02, "call"],
+  [2, 1, "enforcement reports", 3.49, "return"],
+  [1, 3, "SELECT medications matching the drug", 3.96, "call"],
+];
+MSGS.forEach(([from, to, label, y, kind]) => {
+  const x1 = laneX(from) + laneW / 2, x2 = laneX(to) + laneW / 2;
+  const left = Math.min(x1, x2);
+  s.addShape(pres.ShapeType.line, {
+    x: left, y, w: Math.abs(x2 - x1), h: 0,
+    line: {
+      color: kind === "return" ? THEME.colors.accent5 : THEME.colors.accent1,
+      width: kind === "return" ? 1.25 : 1.75,
+      dashType: kind === "return" ? "dash" : "solid",
+      [x2 > x1 ? "endArrowType" : "beginArrowType"]: "triangle",
+    },
+    objectName: "msg" });
+  s.addText(label, {
+    x: left + 0.06, y: y - 0.32, w: Math.abs(x2 - x1) - 0.12, h: 0.28,
+    fontSize: 10.5, align: "center",
+    color: kind === "return" ? THEME.colors.accent5 : THEME.colors.dk1,
+    isTextBox: true, margin: 0 });
+});
+
+/* The decision that is the whole point of the diagram. */
+/* Spacing here is deliberate, not decorative. Each message needs three
+   bands that must not touch: its label above the arrow, the arrow, and the
+   quoted wording below it. The alt header needs a band of its own above all
+   of that, or it lands on top of the first label. */
+const altY = 4.25;
+card(s, { x: laneX(1) + 0.1, y: altY, w: laneX(3) + laneW - laneX(1) - 0.2, h: 2.10,
+  fill: THEME.colors.lt1, line: THEME.colors.accent5 });
+s.addText("alt   does the recall name her exact product?",
+  { x: laneX(1) + 0.28, y: altY + 0.06, w: 6.0, h: 0.26, fontSize: 10.5, bold: true,
+    italic: true, color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+[["NDC matches — INSERT finding (CONFIRMED)", "“Recall affects your Metformin”",
+  altY + 0.75, THEME.colors.accent4],
+ ["same drug, no identifier — INSERT (POSSIBLE)", "“May affect — check the label”",
+  altY + 1.50, THEME.colors.accent3]].forEach(([line, quote, y, col]) => {
+  s.addShape(pres.ShapeType.line, {
+    x: laneX(1) + laneW / 2, y, w: laneX(3) - laneX(1), h: 0,
+    line: { color: col, width: 1.75, endArrowType: "triangle" }, objectName: "msg" });
+  s.addText(line, { x: laneX(1) + laneW / 2 + 0.06, y: y - 0.3, w: laneX(3) - laneX(1) - 0.12,
+    h: 0.26, fontSize: 10.5, bold: true, align: "center", color: col,
+    isTextBox: true, margin: 0 });
+  s.addText(quote, { x: laneX(1) + laneW / 2 + 0.06, y: y + 0.04, w: laneX(3) - laneX(1) - 0.12,
+    h: 0.26, fontSize: 10, italic: true, align: "center", color: THEME.colors.accent5,
+    isTextBox: true, margin: 0 });
+});
+
+/* Clears y=7.00, where the slide-number placeholder sits. */
+card(s, { x: M, y: 6.45, w: W - 2 * M, h: 0.50, fill: THEME.colors.lt2,
+  line: THEME.colors.accent1 });
+s.addText("A unique dedupe key means a repeat run inserts nothing  ·  45 of 100 real recalls carry no product identifier — which is why POSSIBLE exists",
+  { x: M + 0.3, y: 6.56, w: W - 2 * M - 0.6, h: 0.34, fontSize: 11.5, bold: true,
+    align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+
+s.addNotes(`Backup, and the answer to "show us a design artefact".
+
+Slide 3 is the architecture and slide 4 is the domain model; this is the
+behaviour over time. It is DESIGN.md section 5.3, unchanged.
+
+Why this scenario: nobody is using the application while any of it happens.
+That is what the word continuous has to mean, and it is the part a static
+diagram cannot show.
+
+The alt block is the honest bit - the same recall becomes CONFIRMED or
+POSSIBLE depending on whether it names her exact product, and 45 of 100 real
+recalls do not. The other two sequence diagrams, adding a medication and a
+caregiver read, are in DESIGN.md.`);
 
 const out = process.env.PPTX_OUT || path.join(__dirname, "..", "SafeMed_Final_Presentation.pptx");
 pres.writeFile({ fileName: out }).then(async () => {

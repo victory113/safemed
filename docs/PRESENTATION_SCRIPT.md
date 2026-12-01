@@ -17,33 +17,55 @@ both of them matter more than anything else on this page.
 **The deck is the authority on slide numbers and timings, not this file.**
 Every window below was read out of the deck's own speaker notes.
 
-**Five of the deck's speaker notes are stale, and you read those off
-presenter view.** They were written when Pacifique opened the talk and
-Victory presented the bug. The deck is frozen, so they have not been
-corrected in the file — you override them out loud. Five slides, seven
-corrections. Memorise them:
+> ### Partly-finished edit — Dec 1, read this
+>
+> The deck was rebuilt on Dec 1 at 16:34: the seven notes below are fixed in
+> it, the demo beats now add up to 2:10, slide 4 names eight key requirements
+> instead of counting them, and **slide 20 is a new hidden sequence diagram**.
+> The deck is verified and correct.
+>
+> **This file is not fully caught up with that rebuild.** Specifically:
+>
+> - **Sections 5 and 6 still carry ⚠ markers telling you to override notes
+>   out loud. Ignore every one of them** — those notes are corrected in the
+>   deck. The table immediately below is the accurate record.
+> - **Section 5's words for slide 4 are the old ones.** The deck's own
+>   speaker note for slide 4 is now the right text — read it from presenter
+>   view, not from here.
+> - Section 6 is headed as though the demo timing were unresolved. It is
+>   resolved: 2:10, beats 15+35+15+35+15+15, and the deck agrees.
+> - Sections 8, 10 and 12 say the hidden slides are 16–19. They are **16–20**.
+>
+> Nothing above this box is affected. Finish this reconciliation before
+> rebuilding `PRESENTATION_SCRIPT.pdf`.
 
-| Slide | What the note says | What you say instead |
+**Seven speaker notes were stale and have been fixed in the deck itself.**
+They were written when Pacifique opened the talk and Victory presented the
+bug, and the reorder rewrote each note's timing prefix without touching its
+body. They are corrected in the `.pptx` now, so presenter view is safe to
+read. Listed here only so nothing surprises you if you remember the old
+wording:
+
+| Slide | It used to say | It now says |
 |---|---|---|
-| **1** | *"I'm Pacifique, I built the patient interface"* | **"I'm Victory — I built the safety engine, the recall monitoring and the background jobs."** This is the first sentence of the talk. Do not read it off the screen |
-| **2** | HAND OVER: *"Victory built the engine…"* | Nothing. You are Victory and slide 3 is yours. Keep going |
-| **6** | *"the bug on slide 5"* | the bug on **slide 7** |
-| **6** | HAND OVER: *"Back to Victory for what nearly went wrong"* | Nothing. Chima presents slide 7. He carries straight on from B6 |
-| **6** | *"Appendix slides 10, 11 and 12"* | **18 and 19** — and there are two, not three |
-| **7** | HAND OVER: *"Chima has the numbers we got out of that"* | Nothing. Chima has slide 8 as well. Keep going |
-| **9** | *"the defect Victory described"* | *"the defect I described"* — Chima presents the bug now |
+| **1** | *"I'm Pacifique, I built the patient interface"* | *"I'm Victory — I built the safety engine, the recall monitoring and the background jobs"* |
+| **2** | HAND OVER: *"Victory built the engine…"* | *"Keep going — slide 3 is yours"* |
+| **6** | *"the bug on slide 5"* | the bug on slide 7 |
+| **6** | HAND OVER: *"Back to Victory for what nearly went wrong"* | *"NO HANDOVER: slide 7, the bug, is yours"* |
+| **6** | *"Appendix slides 10, 11 and 12"* | *"Hidden slides 18 and 19"* |
+| **7** | HAND OVER: *"Chima has the numbers we got out of that"* | *"Keep going — slide 8, the measurement, is yours too"* |
+| **9** | *"the defect Victory described"* | *"the defect I described on slide 7"* |
 
-Four of the seven are phantom handovers: a note telling you to hand over to
-someone when the next slide is still yours. **If a note says HAND OVER and
-the next slide carries your own name, ignore it.** Slide 5 is the one that
-was updated correctly ("the bug Chima will tell you about in two minutes") —
-trust that one.
+Four of those were phantom handovers — a note telling you to hand over when
+the next slide was still yours. None remain. **The general rule still holds:
+if a note ever says HAND OVER and the next slide carries your own name,
+ignore it.**
 
 Nine further appendix slides were deleted in an earlier pass rather than
 carried. Nobody digs through a long appendix under pressure, and what was on
-them is in the report, which is where a marker looks anyway. The four that
-survived are there for a reason: sources, the recall comparison, and the demo
-as screenshots.
+them is in the report, which is where a marker looks anyway. The five that
+exist are there for a reason: sources, the recall comparison, the demo as
+screenshots, and the recall sequence diagram.
 
 ---
 
@@ -72,7 +94,7 @@ engineering middle. Pacifique has the human half and the run-in to the close.
 | | 9:55 | | **five seconds of slack** | |
 | Q&A | | 2:00 | | whoever owns the area |
 
-**Hidden slides 16–19.** Advancing past slide 15 ends the show rather than
+**Hidden slides 16–20.** Advancing past slide 15 ends the show rather than
 walking into them. To reach one, type its number and press Enter while
 presenting.
 
@@ -82,6 +104,7 @@ presenting.
 | 17 | Two recalls, two levels of certainty | if a recall question needs a screen |
 | 18 | The patient screen | demo fallback, and for B3 if the projector will not show the browser |
 | 19 | The caregiver view | demo fallback |
+| 20 | **The recall sequence diagram** | **"show us a design artefact" — the UML the deck otherwise only points at** |
 
 Each slide carries its presenter's name in the top right, for the audience
 and for the marker filling in an individual grade. The timings are in the
