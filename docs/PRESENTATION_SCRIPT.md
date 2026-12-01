@@ -109,28 +109,25 @@ to the presenter first.**
 measured that — Victory?"* That reads as a team that knows its own work. What
 reads badly is guessing.
 
-### The running order, and the six handovers
+### The running order, and the four handovers
 
 | | Who | What | Length |
 |---|---|---|---|
-| 1 | Pacifique | Slides 1–2 | 1:05 |
-| 2 | Victory | Slide 3, then demo B1–B2 | 2:15 |
-| 3 | Pacifique | demo B3–B4 | 1:45 |
-| 4 | Chima | demo B5–B6 | 1:15 |
-| 5 | Victory | Slide 5 | 0:50 |
-| 6 | Chima | Slides 6–8 | 2:10 |
-| 7 | Pacifique | Slide 9 | 0:30 |
+| 1 | **Victory** | Slides 1–3, then demo B1–B2 | 2:50 |
+| 2 | **Pacifique** | demo B3–B4 | 1:25 |
+| 3 | **Chima** | demo B5–B6, then slides 5–7 | 3:10 |
+| 4 | **Pacifique** | Slides 8–10 | 1:55 |
+| 5 | **Victory** | Slide 11, the close | 0:20 |
 
-Six handovers is the price of an equal split. They cost about four seconds
-each if rehearsed and twenty if not, so rehearse them — with the actual laptop
-and the actual clicker:
+**Four handovers, down from six.** Victory holding the opening block and the
+close means the talk starts and ends in one voice, and each person's slides
+now sit in one run instead of being scattered. Rehearse them with the actual
+laptop and the actual clicker:
 
-1. Pacifique → Victory: *"Victory built the engine that decides what counts as dangerous."*
-2. Victory → Pacifique: *"Pacifique built the screen she actually uses every day."*
-3. Pacifique → Chima: *"Chima will show you what her daughter can see."*
-4. Chima → Victory: *"Back to Victory for what nearly went wrong."*
-5. Victory → Chima: *"Chima has the numbers we got out of that."*
-6. Chima → Pacifique: *"Pacifique will close."*
+1. Victory → Pacifique, during the demo: *"Pacifique built the screen she actually uses every day."*
+2. Pacifique → Chima, during the demo: *"Chima will show you what her daughter can see."*
+3. Chima → Pacifique, after slide 7: *"Pacifique has how we keep her data hers."*
+4. Pacifique → Victory, after slide 10: *"Victory opened, and he'll close."*
 
 **Decide who holds the clicker.** Simplest is one driver the whole way —
 Victory, since he drives the demo — with the other two speaking while he
@@ -189,16 +186,16 @@ Then, before anyone is watching:
 Say these in your own words. The sentences in **bold** are the ones that carry
 the argument — those, say close to verbatim.
 
-### Slide 1 — Title · 0:00–0:20 · Pacifique
+### Slide 1 — Title · 0:00–0:20 · VICTORY
 
 > "SafeMed is continuous medication safety monitoring with caregiver alerts.
-> I'm Pacifique — I built the patient interface and the API client. Chima
-> built authentication, consent and the audit log. Victory built the safety
-> engine, the recall monitoring and the background jobs."
+> I'm Victory — I built the safety engine, the recall monitoring and the
+> background jobs. Chima built authentication, consent and the audit log.
+> Pacifique built the patient interface and the API client."
 
 Do not open the app yet. Twenty seconds, then move.
 
-### Slide 2 — The problem · 0:20–1:05 · Pacifique
+### Slide 2 — The problem · 0:20–1:00 · VICTORY
 
 > "The FDA estimates medication errors injure around 1.3 million people a year
 > in the United States. **Most of that is not one bad prescription. It is two
@@ -212,7 +209,7 @@ Do not open the app yet. Twenty seconds, then move.
 > **None of it is anywhere near the person actually taking the tablets, and
 > none of it is watching continuously.** That gap is the project."
 
-### Slide 3 — The architecture is one arrow · 1:05–1:50 · Victory
+### Slide 3 — The architecture is one arrow · 1:00–1:45 · VICTORY
 
 > "The whole design is one rule about ordering.
 >
@@ -227,11 +224,11 @@ Do not open the app yet. Twenty seconds, then move.
 
 Do not rush this slide. It is the thesis.
 
-### Slide 4 — Live demonstration · 1:50–6:20 · all three
+### Slide 4 — Live demonstration · 1:45–5:25 · ALL THREE
 
 See section 6. Come back to slide 5 when the demo ends.
 
-### Slide 5 — The bug that defined the project · 6:20–7:10 · Victory
+### Slide 5 — The bug that defined the project · 5:25–6:15 · CHIMA
 
 > "I want to show you the bug, because it taught us more than the features did.
 >
@@ -246,7 +243,7 @@ See section 6. Come back to slide 5 when the demo ends.
 > wrong and sends her to a pharmacist. A green screen that says 'no safety
 > concerns found' tells her she is fine, and she stops looking."
 
-### Slide 6 — What we measured · 7:10–8:00 · Chima
+### Slide 6 — So we measured what name matching misses · 6:15–7:00 · CHIMA
 
 > "So we stopped guessing and measured it. Across a fifteen-medication panel,
 > name matching alone finds 63 of the 84 interactions the dataset actually
@@ -264,7 +261,49 @@ See section 6. Come back to slide 5 when the demo ends.
 Say that last sentence. A marker who finds a limitation you did not name stops
 trusting the numbers you did.
 
-### Slide 7 — Where the AI is, and where it is not · 8:00–8:45 · Chima
+### Slide 7 — Two recalls, two levels of certainty · 7:00–7:40 · CHIMA
+
+> "Recalls are the other half, and they are harder, because the FDA does not
+> always say which product is affected.
+>
+> **This one says the recall affects her.** The recall names the exact product
+> code on her record — Cardinal Health, D-0435-2021, a real recall.
+>
+> **This one says it may affect her — check the label.** Same drug, but the
+> manufacturer code on her record does not identify the recalled product, so
+> we will not tell her she is affected.
+>
+> 45 of 100 FDA recalls carry no usable product identifier. **That is the
+> common case, not the edge case. A system that cried wolf on every recall
+> would be switched off inside a week.**"
+
+*Handover: "Pacifique has how we keep her data hers."*
+
+### Slide 8 — Consent is a switch only the patient holds · 7:40–8:20 · PACIFIQUE
+
+> "Maria invites her daughter. Elena can accept that invitation — **she can
+> never create one.** Only the patient grants access.
+>
+> Three things about how that is enforced.
+>
+> It is re-checked on **every single request**, not once at login. So when
+> Maria revokes, it takes effect on Elena's next call, not whenever her
+> session happens to expire.
+>
+> **Nothing is deleted.** The revoked grant stays, greyed out, with the time
+> it ended — because in a health system, who had access and when *is* the
+> accountability.
+>
+> And refused reads are logged as well as successful ones, with the patient id
+> left **null**, so the log itself cannot be used to work out who exists.
+>
+> The audit row for a write commits in the same transaction as the action it
+> describes. **A rolled-back action leaves no record, and a recorded action
+> cannot be rolled back.**"
+
+Stay on — the AI slide is yours too.
+
+### Slide 9 — Where the AI is, and where it is not · 8:20–9:05 · PACIFIQUE
 
 > "There is a language model in this system, and the interesting part is what
 > it is not allowed to do.
@@ -286,7 +325,7 @@ trusting the numbers you did.
 > Turn the AI off completely and every finding here still works. It makes
 > SafeMed easier to understand. It is never what makes it correct."
 
-### Slide 8 — What we did not build · 8:45–9:20 · Chima
+### Slide 10 — What we did not build, and what comes next · 9:05–9:35 · PACIFIQUE
 
 > "Four things we are not claiming.
 >
@@ -300,7 +339,7 @@ trusting the numbers you did.
 > the application, not in the database: direct database access can still alter
 > history. Real tamper-evidence needs cryptographic chaining."
 
-### Slide 9 — What SafeMed argues · 9:20–9:50 · Pacifique
+### Slide 11 — What SafeMed argues · 9:35–9:55 · VICTORY
 
 > "SafeMed delivers medication management, continuous safety and recall
 > monitoring, consent-based caregiver alerting, role-based access control and
@@ -318,12 +357,12 @@ trusting the numbers you did.
 
 ---
 
-## 6. The demo, compressed to 4:30
+## 6. The demo, compressed to 3:40
 
 Six beats, in three contiguous blocks: **Victory B1–B2, Pacifique B3–B4,
 Chima B5–B6.** Times are elapsed within the demo.
 
-### B1 · 0:00–0:20 · Maria's list · Victory
+### B1 · 0:00–0:20 · Maria's list · VICTORY
 
 Log in as Maria. Let the dashboard land.
 
@@ -331,7 +370,7 @@ Log in as Maria. Let the dashboard land.
 > green badge — that is her entry resolved to an RxNorm identifier, not to the
 > string she typed."
 
-### B2 · 0:20–1:30 · What it found · Victory
+### B2 · 0:20–1:20 · What it found · VICTORY
 
 Scroll to the top of Safety checks.
 
@@ -357,7 +396,7 @@ Scroll to *Also worth knowing*.
 
 *Handover: "Pacifique built the screen she actually uses every day."*
 
-### B3 · 1:30–2:05 · The daily check-in · Pacifique
+### B3 · 1:20–1:50 · The daily check-in · PACIFIQUE
 
 Scroll to Today's doses.
 
@@ -373,7 +412,7 @@ Tap **I took it** on one dose. Read the number off the screen before and after.
 
 Stay on the clicker — B4 is yours too.
 
-### B4 · 2:05–3:15 · A live FDA recall · Pacifique
+### B4 · 1:50–2:45 · A live FDA recall · PACIFIQUE
 
 Run the command in the visible terminal:
 
@@ -398,7 +437,7 @@ When it returns `findings_created: 5`, reload Maria's dashboard.
 
 *Handover: "Chima will show you what her daughter can see."*
 
-### B5 · 3:15–3:55 · Her daughter's view · Chima
+### B5 · 2:45–3:15 · Her daughter's view · CHIMA
 
 Switch to the second window, already logged in as Elena.
 
@@ -409,7 +448,7 @@ Switch to the second window, already logged in as Elena.
 > request, and it re-checks the consent grant each time. Ten warnings of equal
 > weight is the same as no warnings."
 
-### B6 · 3:55–4:30 · Consent and the audit log · Chima
+### B6 · 3:15–3:40 · Consent and the audit log · CHIMA
 
 In Maria's window, revoke Elena's access. Reload Elena's screen — her patient
 list is now empty.
@@ -429,9 +468,9 @@ docker compose exec db psql -U safemed -d safemed -c "SELECT created_at, action,
 > application cannot update or delete a row in this table.** We know who saw
 > what, and when."
 
-Stop. Go to slide 5.
+Stop. Chima stays on for slide 5.
 
-*Handover: "Back to Victory for what nearly went wrong."*
+
 
 ---
 
