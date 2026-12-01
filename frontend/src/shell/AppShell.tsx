@@ -9,10 +9,13 @@
  * that does not exist. A nav item that goes nowhere would be the one thing
  * this application must never do: show someone something that is not true.
  *
- * The active item is derived from what is actually on screen rather than from
- * the last link clicked, so scrolling and clicking agree with each other.
+ * The highlighted item is the one the reader last chose, not a guess at what
+ * is on screen. Scroll-spy was tried and removed: the content is two columns,
+ * so a tall card in the main column sits above every section in the side
+ * column at the same time, and "which section am I looking at" has no single
+ * answer. A highlight that contradicts the click is worse than no highlight.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useSession } from "../session/useSession";
 import "./shell.css";
@@ -21,47 +24,6 @@ export interface Section {
   id: string;
   label: string;
   icon: ReactNode;
-}
-
-/** Which section is currently nearest the top of the viewport. */
-function useActiveSection(ids: string[]): string | null {
-  const [active, setActive] = useState<string | null>(ids[0] ?? null);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top);
-          else visible.delete(entry.target.id);
-        }
-        /* The topmost visible section wins. Without this, scrolling down
-           would highlight whichever section happened to fire last. */
-        let best: string | null = null;
-        let bestTop = Infinity;
-        for (const [id, top] of visible) {
-          if (top < bestTop) {
-            bestTop = top;
-            best = id;
-          }
-        }
-        if (best) setActive(best);
-      },
-      /* Ignore the strip under the sticky header, so a section counts as
-         "current" only once it is genuinely in view. */
-      { rootMargin: "-88px 0px -55% 0px", threshold: 0 },
-    );
-
-    const nodes = ids
-      .map((id) => document.getElementById(id))
-      .filter((n): n is HTMLElement => n !== null);
-    nodes.forEach((n) => observer.observe(n));
-    return () => observer.disconnect();
-  }, [ids.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return active;
 }
 
 export function AppShell({
@@ -74,7 +36,7 @@ export function AppShell({
   mainId?: string;
 }) {
   const { user, logOut } = useSession();
-  const active = useActiveSection(sections.map((s) => s.id));
+  const [active, setActive] = useState<string | null>(sections[0]?.id ?? null);
 
   return (
     <div className="shell">
@@ -125,6 +87,7 @@ export function AppShell({
                     href={`#${s.id}`}
                     className="shell-nav__link"
                     aria-current={active === s.id ? "true" : undefined}
+                    onClick={() => setActive(s.id)}
                   >
                     <span className="shell-nav__icon" aria-hidden="true">{s.icon}</span>
                     <span>{s.label}</span>
