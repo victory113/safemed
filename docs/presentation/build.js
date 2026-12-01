@@ -135,6 +135,32 @@ pres.defineSlideMaster({
 
 /* ---------------- helpers ---------------- */
 
+/* The presenter's name, top right of every slide.
+ *
+ * It is for the audience, not the speaker: in a three-person talk nobody can
+ * remember who is who after one introduction, and a marker filling in an
+ * individual grade should never have to guess which of you said the thing
+ * they are grading. It also quietly keeps the team honest about the running
+ * order - a slide whose badge does not match who is talking is a slide
+ * somebody picked up by mistake.
+ */
+function who(slide, name, dark) {
+  const w = 1.95;
+  const x = W - M - w;
+  slide.addShape(pres.ShapeType.roundRect, {
+    x, y: 0.3, w, h: 0.42, rectRadius: 0.21,
+    fill: { color: dark ? "14496D" : THEME.colors.lt2 },
+    line: { color: dark ? "2E6286" : "DCE7ED", width: 0.75 },
+    objectName: "presenter",
+  });
+  slide.addText(name.toUpperCase(), {
+    x, y: 0.3, w, h: 0.42, fontSize: 10.5, bold: true, align: "center",
+    charSpacing: 1.2,
+    color: dark ? "9FD9D2" : THEME.colors.accent1,
+    isTextBox: true, margin: 0, valign: "middle",
+  });
+}
+
 function card(slide, { x, y, w, h, fill, line }) {
   slide.addShape(pres.ShapeType.roundRect, {
     x, y, w, h, rectRadius: 0.1,
@@ -179,11 +205,13 @@ function bullets(slide, items, opts) {
  * presenter view - the audience never sees it unless you go there.
  */
 
-pres.addSection({ title: "Opening" });
+
 
 // 1 — title
+pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Opening" });
 s.addText("SafeMed", { placeholder: "title" });
+who(s, "Victory", true);
 s.addText(
   [
     { text: "Continuous medication safety monitoring and caregiver alerts", options: { breakLine: true, fontSize: 19, color: "9FD9D2" } },
@@ -195,7 +223,7 @@ s.addText(
 );
 s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
-s.addNotes(`[0:00-0:20] PACIFIQUE
+s.addNotes(`[0:00-0:20] VICTORY
 
 "SafeMed is continuous medication safety monitoring with caregiver alerts.
 I'm Pacifique, I built the patient interface and the API client. Chima built
@@ -204,11 +232,11 @@ the recall monitoring and the background jobs."
 
 Do NOT open the app yet. 20 seconds, then move.`);
 
-pres.addSection({ title: "The problem" });
 
 // 2 — the problem
-s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "The problem" });
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Opening" });
 s.addText("Two safe prescriptions, nobody holding the list", { placeholder: "title" });
+who(s, "Victory", true);
 s.addText(
   "Most medication harm is not one bad prescription. It is two reasonable prescriptions from two prescribers who never see each other's work.",
   { x: M, y: 1.55, w: 7.3, h: 1.2, fontSize: 17, color: "C8DDE8", isTextBox: true }
@@ -233,7 +261,7 @@ s.addText(
   "None of this information is anywhere near the person actually taking the tablets.\n\nAnd none of it is watching continuously.",
   { x: 8.75, y: 2.3, w: 3.6, h: 3.4, fontSize: 15, color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[0:20-1:05] PACIFIQUE
+s.addNotes(`[0:20-1:00] VICTORY
 
 "The FDA estimates medication errors injure around 1.3 million people a year
 in the United States. Most of that is not one bad prescription. It is two
@@ -249,11 +277,13 @@ of it is watching continuously. That gap is the project."
 
 HAND OVER: "Victory built the engine that decides what counts as dangerous." `);
 
-pres.addSection({ title: "The design" });
+
 
 // 4 — architecture
+pres.addSection({ title: "The design" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
 s.addText("The architecture is one arrow", { placeholder: "title" });
+who(s, "Victory", false);
 const flow = [
   ["Authoritative\ndata", THEME.colors.accent1],
   ["Deterministic\nengine", THEME.colors.accent1],
@@ -283,7 +313,7 @@ bullets(s, [
      does not make it twice as true; it just spends the audience's attention
      on something they are about to hear again. */
 ], { y: 4.15, h: 2.1, fontSize: 15 });
-s.addNotes(`[1:05-1:50] VICTORY
+s.addNotes(`[1:00-1:45] VICTORY
 
 "The whole design is one rule about ordering.
 
@@ -298,22 +328,43 @@ arrow, because everything else follows from it."
 
 Do not rush. This slide is the thesis of the project.`);
 
-pres.addSection({ title: "Live demonstration" });
+
 
 // 12 — demo divider
-s = pres.addSlide({ masterName: "SECTION", sectionTitle: "Live demonstration" });
-s.addText("Live demonstration", { placeholder: "title" });
+pres.addSection({ title: "Live demonstration" });
+/* On the SECTION master rather than CONTENT_DARK until now, which put the
+   title at y=3.0 - directly under the screenshot. Moved so the layout is
+   ours to control, because this slide has to hold two of them. */
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Live demonstration" });
+s.addText("Two accounts, one database", { placeholder: "title" });
+who(s, "All three", true);
+
+/* Both screens, side by side. This slide is on display while the presenter
+   switches windows - the one moment in the talk with nothing to look at -
+   and it makes the consent argument before a word is said: the audience can
+   count the findings on the left and the findings on the right. */
+const screens = [
+  [M, "img/patient-findings.jpg", "MARIA, the patient", "Ten findings. Everything her medications raised."],
+  [6.95, "img/caregiver-view.jpg", "ELENA, her daughter", "Three. Serious only, and the screen says so."],
+];
+screens.forEach(([x, img, label, sub]) => {
+  s.addText(label, { x, y: 1.42, w: 5.6, h: 0.3, fontSize: 13, bold: true,
+    charSpacing: 1, color: THEME.colors.accent2, isTextBox: true, margin: 0 });
+  s.addText(sub, { x, y: 1.72, w: 5.6, h: 0.3, fontSize: 12,
+    color: "C8DDE8", isTextBox: true, margin: 0 });
+  s.addImage({ path: __dirname + "/" + img, x, y: 2.08, w: 5.6, h: 3.70 });
+});
+
+card(s, { x: M, y: 6.0, w: W - 2 * M, h: 0.95, fill: "0E4463", line: THEME.colors.accent3 });
+s.addText("Severity decides what crosses the boundary - and the server decides, on every request",
+  { x: M + 0.35, y: 6.12, w: W - 2 * M - 0.7, h: 0.35, fontSize: 15, bold: true,
+    color: THEME.colors.accent3, isTextBox: true, margin: 0 });
 s.addText(
-  "Maria's list and what it found  ·  the daily check-in  ·  a live FDA recall  ·  her daughter's view  ·  consent revoked  ·  the audit log",
-  { placeholder: "body" }
+  "Not a filter in the browser. Ten warnings of equal weight is the same as no warnings - so a caregiver is shown 70% less, and told that is what she is seeing.",
+  { x: M + 0.35, y: 6.48, w: W - 2 * M - 0.7, h: 0.35, fontSize: 12.5,
+    color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-/* The screen they are about to see. This slide is up while the presenter
-   switches windows, which is the one moment in the talk with nothing to look
-   at - and if the demo will not start, it is also the only picture of the
-   product the audience would otherwise get. */
-s.addImage({ path: __dirname + "/img/patient-findings.jpg",
-  x: 3.70, y: 3.30, w: 5.90, h: 3.90 });   // 1.513, the image's own aspect
-s.addNotes(`[1:50-6:00 | 4 min 10] ALL THREE - full wording in PRESENTATION_SCRIPT.md s6
+s.addNotes(`[1:45-5:25 | 3 min 40] ALL THREE
 
 VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
           with a green badge: resolved to an RxNorm identifier, not the
@@ -347,11 +398,13 @@ CHIMA     B6 Revoke and the audit log (35s). Takes effect on her NEXT
 If a beat fails: one sentence, move on. Never debug live. Appendix slides 10,
 11 and 12 are this demo as screenshots - type the number, press Enter.`);
 
-pres.addSection({ title: "What we found" });
+
 
 // 6 — the defining bug
+pres.addSection({ title: "What we found" });
 s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "What we found" });
 s.addText("The bug that defined the project", { placeholder: "title" });
+who(s, "Chima", true);
 s.addText(
   "Warfarin + aspirin is a textbook major interaction. Our safety check returned nothing.",
   { x: M, y: 1.5, w: W - 2 * M, h: 0.5, fontSize: 18, color: "C8DDE8", isTextBox: true }
@@ -381,7 +434,7 @@ s.addImage({ path: __dirname + "/img/bug-two-names.png",
   x: 8.40, y: 4.00, w: 4.00, h: 2.88 });   // 1.388
 s.addText("Today, in the running app", { x: 8.40, y: 6.92, w: 4.00, h: 0.28,
   fontSize: 11, italic: true, align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[6:00-6:50] VICTORY
+s.addNotes(`[5:25-6:15] CHIMA
 
 "I want to show you the bug, because it taught us more than the features did.
 
@@ -400,41 +453,10 @@ The strongest moment in the talk. Slow down.
 
 HAND OVER: "Chima has the numbers we got out of that." `);
 
-// recalls: confirmed vs possible  (VICTORY, slide 6)
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
-s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
-s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
-card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
-s.addText([
-  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "The recall names the exact product code on her record. We can say it affects her." },
-], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
-s.addText([
-  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
-], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addNotes(`[6:50-7:30] VICTORY
-
-"Recalls are the other half, and they are harder, because the FDA does not
-always say which product is affected.
-
-This one says the recall affects her. The recall names the exact product
-code on her record - Cardinal Health, D-0435-2021, a real recall.
-
-This one says it may affect her, check the label. Same drug, but the
-manufacturer code on her record does not identify the recalled product, so
-we will not tell her she is affected.
-
-45 of 100 FDA recalls carry no usable product identifier. That is the common
-case, not the edge case. A system that cried wolf on every recall would be
-switched off inside a week."
-
-HAND OVER: "Chima has what we measured."`);
-
 // 7 — measured: 25%
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
 s.addText("So we measured what name matching misses", { placeholder: "title" });
+who(s, "Chima", false);
 s.addText(
   "15-medication panel. Same drugs, same dataset, same code path. The only variable is whether identifiers are available.",
   { x: M, y: 1.4, w: W - 2 * M, h: 0.5, fontSize: 15, color: THEME.colors.accent5, isTextBox: true }
@@ -463,7 +485,7 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:30-8:15] CHIMA
+s.addNotes(`[6:15-7:00] CHIMA
 
 "So we stopped guessing and measured it. Across a fifteen-medication panel,
 name matching alone finds 63 of the 84 interactions the dataset actually
@@ -481,9 +503,103 @@ measure one dataset's internal consistency, not completeness."
 Say that last sentence. A marker who finds a limit you did not name stops
 trusting the numbers you did.`);
 
+// recalls: confirmed vs possible  (VICTORY, slide 6)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
+s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
+who(s, "Chima", false);
+s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
+card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
+s.addText([
+  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "The recall names the exact product code on her record. We can say it affects her." },
+], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
+s.addText([
+  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
+], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+s.addNotes(`[7:00-7:40] CHIMA
+
+"Recalls are the other half, and they are harder, because the FDA does not
+always say which product is affected.
+
+This one says the recall affects her. The recall names the exact product
+code on her record - Cardinal Health, D-0435-2021, a real recall.
+
+This one says it may affect her, check the label. Same drug, but the
+manufacturer code on her record does not identify the recalled product, so
+we will not tell her she is affected.
+
+45 of 100 FDA recalls carry no usable product identifier. That is the common
+case, not the edge case. A system that cried wolf on every recall would be
+switched off inside a week."
+
+HAND OVER: "Chima has what we measured."`);
+
+
+// consent and the audit log  (PACIFIQUE)
+pres.addSection({ title: "How it is built" });
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "How it is built" });
+s.addText("Consent is a switch only the patient holds", { placeholder: "title" });
+who(s, "Pacifique", true);
+s.addText(
+  "A caregiver can accept an invitation. A caregiver can never create one.",
+  { x: M, y: 1.5, w: W - 2 * M, h: 0.45, fontSize: 18, color: "C8DDE8", isTextBox: true }
+);
+const consent = [
+  ["Checked every request",
+   "Not once at login. Revoking takes effect on her caregiver's next call, not when a session happens to expire."],
+  ["Nothing is deleted",
+   "A revoked grant is kept, greyed out, with the time it ended. In a health system that history is the accountability."],
+  ["Refusals are logged too",
+   "And recorded with the patient id left NULL, so the log itself cannot be used to find out who exists."],
+];
+consent.forEach(([t, d], i) => {
+  const x = M + i * 4.05;
+  card(s, { x, y: 2.15, w: 3.8, h: 2.5, fill: "14496D", line: "2E6286" });
+  s.addText(t, { x: x + 0.3, y: 2.4, w: 3.2, h: 0.5, fontSize: 15, bold: true,
+    color: "FFFFFF", isTextBox: true, margin: 0 });
+  s.addText(d, { x: x + 0.3, y: 2.95, w: 3.2, h: 1.5, fontSize: 12,
+    color: "CFE3EE", isTextBox: true, margin: 0 });
+});
+card(s, { x: M, y: 4.95, w: W - 2 * M, h: 1.45, fill: "0E4463", line: THEME.colors.accent3 });
+s.addText("The audit row commits in the same transaction as the action it describes",
+  { x: M + 0.35, y: 5.15, w: W - 2 * M - 0.7, h: 0.4, fontSize: 17, bold: true,
+    color: THEME.colors.accent3, isTextBox: true, margin: 0 });
+s.addText(
+  "So a rolled-back action leaves no record, and a recorded action cannot be rolled back. The application cannot update or delete a row in this table - we know who saw what, and when.",
+  { x: M + 0.35, y: 5.6, w: W - 2 * M - 0.7, h: 0.7, fontSize: 14,
+    color: "E8F2F7", isTextBox: true, margin: 0 }
+);
+s.addNotes(`[7:40-8:20] PACIFIQUE
+
+"Maria invites her daughter. Elena can accept that invitation - she can
+never create one. Only the patient grants access, and only the patient and
+the caregiver can end it.
+
+Three things worth knowing about how that is enforced.
+
+It is re-checked on every single request, not once at login. So when Maria
+revokes, it takes effect on Elena's next call, not whenever her session
+happens to expire.
+
+Nothing is deleted. The revoked grant stays, greyed out, with the time it
+ended - because in a health system, who had access and when is the
+accountability.
+
+And refused reads are logged as well as successful ones, with the patient id
+left NULL, so the log cannot be used to work out who exists.
+
+The audit row for a write commits in the same transaction as the action it
+describes. A rolled-back action leaves no record, and a recorded action
+cannot be rolled back."
+
+HAND OVER: stay on - the AI slide is yours too.`);
+
 // 11 — AI boundary
-s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "What we found" });
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "How it is built" });
 s.addText("Where the AI is, and where it is not", { placeholder: "title" });
+who(s, "Pacifique", true);
 const guards = [
   ["It never judges", "Severity comes from the dataset. The prompt asks for a rewrite, not an assessment."],
   ["It never sees a patient", "Drug names and source text only. No name, age, email, id or medication list - there is no payload to leak."],
@@ -515,7 +631,7 @@ s.addImage({ path: __dirname + "/img/ai-panel.png",
 s.addText("The model's words sit under the source's, never instead of them",
   { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
     color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[8:15-9:00] CHIMA
+s.addNotes(`[8:20-9:05] PACIFIQUE
 
 "There is a language model in this system, and the interesting part is what
 it is not allowed to do.
@@ -537,11 +653,11 @@ risk.
 Turn the AI off completely and every finding here still works. It makes
 SafeMed easier to understand. It is never what makes it correct." `);
 
-pres.addSection({ title: "Closing" });
 
 // 16 — limitations and future work
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Closing" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "How it is built" });
 s.addText("What we did not build, and what comes next", { placeholder: "title" });
+who(s, "Pacifique", false);
 s.addText("Known limitations", { x: M, y: 1.45, w: 5.9, h: 0.4, fontSize: 17, bold: true,
   color: THEME.colors.accent4, isTextBox: true });
 bullets(s, [
@@ -571,7 +687,7 @@ s.addText(
   { x: M + 0.35, y: 5.72, w: W - 2 * M - 0.7, h: 0.6, fontSize: 16, bold: true,
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[9:00-9:30] CHIMA
+s.addNotes(`[9:05-9:35] PACIFIQUE
 
 "Four things we are not claiming.
 
@@ -585,11 +701,14 @@ delivered by the dashboard, not by email. And append-only is enforced in the
 application, not in the database: direct database access can still alter
 history. Real tamper-evidence needs cryptographic chaining."
 
-HAND OVER: "Pacifique will close." `);
+HAND OVER: "Victory opened, and he will close." `);
+
 
 // 18 — close
+pres.addSection({ title: "Closing" });
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Closing" });
 s.addText("What SafeMed argues", { placeholder: "title" });
+who(s, "Victory", true);
 s.addText(
   [
     { text: "Whether a drug combination is dangerous is a question with a sourced, checkable answer. That answer should come from the source.", options: { breakLine: true, fontSize: 17 } },
@@ -602,9 +721,30 @@ s.addText(
 );
 s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
-s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSize: 14,
+
+/* The four numbers, on the closing slide rather than only in the script.
+   They are what a marker writes down, and the last slide is the one that
+   stays on screen through the whole of the Q&A - so it may as well be
+   holding the evidence while you answer questions about it. */
+const closingStats = [
+  ["25%", "of real interactions\nmissed by name alone"],
+  ["45 / 100", "FDA recalls carry no\nusable product code"],
+  ["70%", "less reaches a caregiver,\nby severity routing"],
+  ["201", "automated tests,\nrun by CI on every push"],
+];
+closingStats.forEach(([v, l], i) => {
+  const x = M + i * 3.12;
+  s.addText(v, { x, y: 5.05, w: 2.9, h: 0.6, fontSize: 30, bold: true,
+    color: THEME.colors.accent2, isTextBox: true, margin: 0 });
+  s.addText(l, { x, y: 5.68, w: 2.9, h: 0.7, fontSize: 11.5,
+    color: "9FB8C8", isTextBox: true, margin: 0 });
+});
+
+s.addText("github.com/victory113/safemed", { x: M, y: 6.55, w: 6, h: 0.35, fontSize: 13,
   color: "7FA3B8", isTextBox: true });
-s.addNotes(`[9:30-9:55] PACIFIQUE
+s.addText("Thank you - questions?", { x: 7.3, y: 6.5, w: 5.3, h: 0.45, fontSize: 18,
+  bold: true, align: "right", color: "FFFFFF", isTextBox: true });
+s.addNotes(`[9:35-9:55] VICTORY
 
 "SafeMed delivers medication management, continuous safety and recall
 monitoring, consent-based caregiver alerting, role-based access control and
@@ -624,7 +764,6 @@ Interactions, recalls, measurement, AI, CI, deployment -> Victory.
 Auth, consent, audit -> Chima. Interface, API client, teamwork -> Pacifique.
 Say an appendix slide number out loud if an answer needs a screen.`);
 
-pres.addSection({ title: "Appendix" });
 // ---- APPENDIX SLIDES ----
 //
 // Every slide below sets s.hidden = true. A hidden slide is skipped when you
@@ -634,7 +773,11 @@ pres.addSection({ title: "Appendix" });
 // It is the behaviour a backup slide needs: there when you want it, invisible
 // when you do not.
 
+
+// ---- APPENDIX: the demo as stills, for the day it will not start ----
+
 // A1 - fallback: the patient screen
+pres.addSection({ title: "Appendix" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
 s.addText("If the demo will not start: the patient screen", { placeholder: "title" });
@@ -649,7 +792,6 @@ s.addText([
   { text: " is the only part a model wrote. The paragraph above it is the finding's own text, and the column holding the model's version is nullable: turn the AI off and this screen still works." },
 ], { x: 7.45, y: 1.7, w: 4.9, h: 4.8, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
 s.addNotes("Fallback for a failed demo, and the slide for beat 3 if the projector cannot show the browser. Say the same words either way.");
-
 
 // A3 - fallback: the caregiver screen
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });

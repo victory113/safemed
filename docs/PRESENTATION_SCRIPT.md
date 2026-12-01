@@ -36,38 +36,49 @@ The demo is cut from eight minutes to four and a half. What came out:
 
 ## 2. Run of show
 
+Victory opens, leads the demo and closes. Chima has the middle. Pacifique
+has the run-in to the close.
+
 | | Time | Length | What | Who |
 |---|---|---|---|---|
-| Slide 1 | 0:00 | 0:20 | Title and team | Victory |
-| Slide 2 | 0:20 | 0:45 | The problem | Victory |
-| Slide 3 | 1:05 | 0:45 | The architecture is one arrow | Victory |
-| Slide 4 | 1:50 | **4:30** | **Live demonstration** | all three |
-| Slide 5 | 6:20 | 0:50 | The bug that defined the project | Victory |
-| Slide 6 | 7:10 | 0:50 | What we measured | Chima |
-| Slide 7 | 8:00 | 0:45 | Where the AI is, and where it is not | Chima |
-| Slide 8 | 8:45 | 0:35 | What we did not build | Chima |
-| Slide 9 | 9:20 | 0:30 | What SafeMed argues | Pacifique |
-| | 9:50 | | **ten seconds of slack** | |
+| Slide 1 | 0:00 | 0:20 | SafeMed — title and team | **Victory** |
+| Slide 2 | 0:20 | 0:40 | Two safe prescriptions, nobody holding the list | **Victory** |
+| Slide 3 | 1:00 | 0:45 | The architecture is one arrow | **Victory** |
+| Slide 4 | 1:45 | **3:40** | **Live demonstration** — two accounts, one database | **all three** |
+| Slide 5 | 5:25 | 0:50 | The bug that defined the project | **Chima** |
+| Slide 6 | 6:15 | 0:45 | So we measured what name matching misses | **Chima** |
+| Slide 7 | 7:00 | 0:40 | Two recalls, two levels of certainty | **Chima** |
+| Slide 8 | 7:40 | 0:40 | Consent is a switch only the patient holds | **Pacifique** |
+| Slide 9 | 8:20 | 0:45 | Where the AI is, and where it is not | **Pacifique** |
+| Slide 10 | 9:05 | 0:30 | What we did not build, and what comes next | **Pacifique** |
+| Slide 11 | 9:35 | 0:20 | What SafeMed argues | **Victory** |
+| | 9:55 | | **five seconds of slack** | |
 | Q&A | | 2:00 | | whoever owns the area |
 
-The timings are also in the speaker notes of each slide, as `[0:20-1:05]`
-prefixes, so presenter view tells you whether you are ahead or behind without
+Each slide carries its presenter's name in the top right, for the audience
+and for the marker filling in an individual grade. The timings are in the
+speaker notes as `[0:20-1:00] VICTORY` prefixes, so presenter view tells you
+whose turn it is and whether you are ahead, without
 arithmetic.
 
 ---
 
 ## 3. Who says what, and why
 
-Nine minutes fifty, three people: **3:17 each.** The split below is within
-twenty seconds of that, and it keeps each person's demo beats together,
-because a demo that changes presenter every forty seconds loses more time to
-handovers than it gains in fairness.
+Victory frames the project and ends it, which is the right shape for a team
+lead: the person who opens has the audience's attention before anyone is
+invested, and the person who closes is the one they remember. The middle
+belongs to Chima and Pacifique, so the talk is visibly a team's and not one
+person's with two helpers.
+
+Each person's demo beats stay together. A demo that changes presenter every
+forty seconds loses more to handovers than it gains in fairness.
 
 | | Total | Takes |
 |---|---|---|
-| **Pacifique** | **3:20** | Slide 1, Slide 2, demo B3–B4, Slide 9 |
-| **Victory** | **3:05** | Slide 3, demo B1–B2, Slide 5 |
-| **Chima** | **3:25** | demo B5–B6, Slide 6, Slide 7, Slide 8 |
+| **Victory** | **3:30** | Slides 1, 2, 3 · demo B1–B2 · Slide 11, the close |
+| **Chima** | **3:15** | demo B5–B6 · Slides 5, 6, 7 |
+| **Pacifique** | **3:05** | demo B3–B4 · Slides 8, 9, 10 |
 
 **What each person owns in the code**, which is what you say if asked why the
 split is what it is:
