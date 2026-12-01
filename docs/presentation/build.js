@@ -223,6 +223,14 @@ s.addText(
 );
 s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
+
+/* An outline on the title slide. A marking rubric that separates "brief
+   introduction" from "introduction with an outline of the presentation"
+   is asking for exactly this, and it costs no time: the audience reads it
+   while the speaker is still saying who everyone is. */
+s.addText("The problem  ·  How it is built  ·  A live demonstration  ·  What we found  ·  What we did not build",
+  { x: M, y: 6.25, w: W - 2 * M, h: 0.4, fontSize: 13, bold: true,
+    color: "9FD9D2", isTextBox: true, margin: 0 });
 s.addNotes(`[0:00-0:20] VICTORY
 
 "SafeMed is continuous medication safety monitoring with caregiver alerts.
@@ -261,7 +269,7 @@ s.addText(
   "None of this information is anywhere near the person actually taking the tablets.\n\nAnd none of it is watching continuously.",
   { x: 8.75, y: 2.3, w: 3.6, h: 3.4, fontSize: 15, color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[0:20-1:00] VICTORY
+s.addNotes(`[0:20-0:55] VICTORY
 
 "The FDA estimates medication errors injure around 1.3 million people a year
 in the United States. Most of that is not one bad prescription. It is two
@@ -313,7 +321,7 @@ bullets(s, [
      does not make it twice as true; it just spends the audience's attention
      on something they are about to hear again. */
 ], { y: 4.15, h: 2.1, fontSize: 15 });
-s.addNotes(`[1:00-1:45] VICTORY
+s.addNotes(`[0:55-1:40] VICTORY
 
 "The whole design is one rule about ordering.
 
@@ -331,6 +339,79 @@ Do not rush. This slide is the thesis of the project.`);
 
 
 // 12 — demo divider
+// the code  (VICTORY - how the engine is actually written)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
+s.addText("Two functions carry the whole argument", { placeholder: "title" });
+who(s, "Victory", false);
+s.addText(
+  "Both are short on purpose. The safety-critical parts of this system are small enough to read in a meeting.",
+  { x: M, y: 1.42, w: W - 2 * M, h: 0.4, fontSize: 15, color: THEME.colors.dk1, isTextBox: true }
+);
+
+/* Real code, copied from the repository rather than retyped for the slide.
+   Monospace, 11pt: large enough to read from the back of a classroom, which
+   is the only size test that matters here. Anything longer than about ten
+   lines stops being readable and becomes a texture. */
+const snippets = [
+  [M, "severity is read, never inferred",
+   "app/services/interactions/ddinter.py",
+   'LEVEL_TO_SEVERITY = {\n    "major":    Severity.SEVERE,\n    "moderate": Severity.MODERATE,\n    "minor":    Severity.MILD,\n    "unknown":  Severity.MILD,\n}',
+   "DDInter grades the pair. We translate, we never decide. \u201cUnknown\u201d maps to MILD so it can never escalate to a caregiver on its own."],
+  [6.95, "identifiers first, names only as a fallback",
+   "same file, find_interactions()",
+   'if len(ids) >= 2:          # the reliable path\n    match_on(drug_a_rxcui, drug_b_rxcui)\n\nif len(keys) >= 2:         # fallback, never alone\n    match_on(drug_a_key, drug_b_key)',
+   "Both paths run. Name matching alone misses 25% of real interactions, because DDInter calls aspirin acetylsalicylic acid."],
+];
+
+snippets.forEach(([x, label, file, code, note]) => {
+  s.addText(label, { x, y: 1.95, w: 5.6, h: 0.3, fontSize: 13, bold: true,
+    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
+  s.addText(file, { x, y: 2.25, w: 5.6, h: 0.25, fontSize: 10, italic: true,
+    color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+  card(s, { x, y: 2.55, w: 5.6, h: 1.95, fill: "0E2A3C", line: "1F4357" });
+  s.addText(code, { x: x + 0.2, y: 2.7, w: 5.2, h: 1.7, fontSize: 11,
+    fontFace: "Consolas", color: "DCEAF2", isTextBox: true, margin: 0,
+    lineSpacingMultiple: 1.1 });
+  s.addText(note, { x, y: 4.62, w: 5.6, h: 0.8, fontSize: 12.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+
+card(s, { x: M, y: 5.6, w: W - 2 * M, h: 1.0, fill: THEME.colors.lt2,
+  line: THEME.colors.accent1 });
+s.addText("The dataset sits behind a Protocol, so swapping it never touches the engine",
+  { x: M + 0.35, y: 5.75, w: W - 2 * M - 0.7, h: 0.35, fontSize: 15, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+s.addText(
+  "InteractionSource declares four things the engine may use. Anything implementing them is a valid source - which is what makes a licence problem a risk rather than a blocker.",
+  { x: M + 0.35, y: 6.1, w: W - 2 * M - 0.7, h: 0.4, fontSize: 12.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 }
+);
+s.addNotes(`[1:40-2:25] VICTORY
+
+"I want to show you two functions, because between them they are the whole
+argument.
+
+On the left, severity. DDInter grades every pair - major, moderate, minor.
+We translate that into our own enum and nothing else. We never decide how
+serious something is; we read it. And notice 'unknown' maps to mild, not to
+moderate - the interaction is documented but its seriousness is not
+established, so it can never escalate to a caregiver on its own. Guessing
+upward there would be inventing a warning.
+
+On the right, matching. Both paths run: identifiers first, names as a
+fallback. Name matching alone misses a quarter of real interactions,
+because the dataset calls aspirin acetylsalicylic acid. That is the bug
+Chima will tell you about in two minutes, and this is the line that fixes
+it.
+
+And underneath, the dataset sits behind a Protocol - four things the engine
+is allowed to use. Any class implementing them is a valid source. Our
+instructor asked what happens if DDInter's licence turns out unusable, and
+that interface is the answer: it makes it a risk rather than a blocker."
+
+If asked why so little code: the safety-critical parts are small on purpose.
+Small enough to read in a meeting is small enough to be reviewed.`);
+
 pres.addSection({ title: "Live demonstration" });
 /* On the SECTION master rather than CONTENT_DARK until now, which put the
    title at y=3.0 - directly under the screenshot. Moved so the layout is
@@ -364,7 +445,7 @@ s.addText(
   { x: M + 0.35, y: 6.48, w: W - 2 * M - 0.7, h: 0.35, fontSize: 12.5,
     color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[1:45-5:25 | 3 min 40] ALL THREE
+s.addNotes(`[2:25-5:30 | 3 min 05] ALL THREE
 
 VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
           with a green badge: resolved to an RxNorm identifier, not the
@@ -434,7 +515,7 @@ s.addImage({ path: __dirname + "/img/bug-two-names.png",
   x: 8.40, y: 4.00, w: 4.00, h: 2.88 });   // 1.388
 s.addText("Today, in the running app", { x: 8.40, y: 6.92, w: 4.00, h: 0.28,
   fontSize: 11, italic: true, align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[5:25-6:15] CHIMA
+s.addNotes(`[5:30-6:20] CHIMA
 
 "I want to show you the bug, because it taught us more than the features did.
 
@@ -485,7 +566,7 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[6:15-7:00] CHIMA
+s.addNotes(`[6:20-7:05] CHIMA
 
 "So we stopped guessing and measured it. Across a fifteen-medication panel,
 name matching alone finds 63 of the 84 interactions the dataset actually
@@ -537,7 +618,7 @@ s.addText(
   { x: M + 0.35, y: 5.6, w: W - 2 * M - 0.7, h: 0.7, fontSize: 14,
     color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:00-7:40] CHIMA
+s.addNotes(`[7:05-7:45] CHIMA
 
 "Maria invites her daughter. Elena can accept that invitation - she can
 never create one. Only the patient grants access, and only the patient and
@@ -599,7 +680,7 @@ s.addText(
   { x: M + 0.35, y: 5.68, w: W - 2 * M - 0.7, h: 0.65, fontSize: 13,
     color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:40-8:20] PACIFIQUE
+s.addNotes(`[7:45-8:25] PACIFIQUE
 
 "I built the screen Maria actually touches, and the constraint that shaped
 it is that she is seventy-two.
@@ -654,7 +735,7 @@ s.addImage({ path: __dirname + "/img/ai-panel.png",
 s.addText("The model's words sit under the source's, never instead of them",
   { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
     color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[8:20-9:05] PACIFIQUE
+s.addNotes(`[8:25-9:10] PACIFIQUE
 
 "There is a language model in this system, and the interesting part is what
 it is not allowed to do.
@@ -710,7 +791,7 @@ s.addText(
   { x: M + 0.35, y: 5.72, w: W - 2 * M - 0.7, h: 0.6, fontSize: 16, bold: true,
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[9:05-9:35] PACIFIQUE
+s.addNotes(`[9:10-9:35] PACIFIQUE
 
 "Four things we are not claiming.
 
@@ -779,8 +860,13 @@ closingStats.forEach(([v, l], i) => {
 
 s.addText("Thank you - questions?", { x: M, y: 6.1, w: 11.9, h: 0.5, fontSize: 24,
   bold: true, color: "FFFFFF", isTextBox: true, margin: 0 });
-s.addText("github.com/victory113/safemed", { x: M, y: 6.65, w: 11.9, h: 0.35,
+s.addText("github.com/victory113/safemed", { x: M, y: 6.6, w: 11.9, h: 0.3,
   fontSize: 13, color: "7FA3B8", isTextBox: true, margin: 0 });
+/* Sources named on the slide that stays up through the Q&A. The full
+   citations are one hidden slide away, and section 12 of the report. */
+s.addText("Sources: DDInter 2.0 (Nucleic Acids Research)  ·  RxNorm / RxNav (U.S. NLM)  ·  openFDA Drug Enforcement  ·  FDA medication error statistics  ·  WCAG 2.1 AA",
+  { x: M, y: 6.92, w: 11.9, h: 0.3, fontSize: 10.5, color: "6E93A8",
+    isTextBox: true, margin: 0 });
 s.addNotes(`[9:35-9:55] VICTORY
 
 "SafeMed delivers medication management, continuous safety and recall
@@ -813,6 +899,27 @@ Say an appendix slide number out loud if an answer needs a screen.`);
 // The section has to be declared before the first slide that claims it, or
 // pptxgenjs warns and files the slide nowhere.
 pres.addSection({ title: "Appendix" });
+
+// sources  (hidden: shown if asked, listed on the close)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.addText("Sources", { placeholder: "title" });
+s.hidden = true;
+const refs = [
+  ["DDInter 2.0", "Xiong, G. et al. DDInter: an online drug-drug interaction database. Nucleic Acids Research. Open-access, peer-reviewed, 160,235 pairs imported.  ddinter.scbdd.com"],
+  ["RxNorm / RxNav", "U.S. National Library of Medicine. Standard drug nomenclature providing RXCUI identifiers. The RxNav Drug Interaction API was retired in January 2024, which shaped this architecture.  lhncbc.nlm.nih.gov/RxNav"],
+  ["openFDA Drug Enforcement", "U.S. Food and Drug Administration. Live recall and enforcement reports.  open.fda.gov/apis/drug/enforcement"],
+  ["FDA medication error statistics", "U.S. Food and Drug Administration. Working to reduce medication errors."],
+  ["WCAG 2.1 AA", "W3C. Contrast, target size and non-colour signalling, applied in frontend/src/styles/tokens.css."],
+];
+refs.forEach(([t, d], i) => {
+  const y = 1.5 + i * 1.08;
+  s.addText(t, { x: M, y, w: 3.3, h: 0.4, fontSize: 14, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(d, { x: 4.2, y, w: 8.4, h: 0.9, fontSize: 11.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+s.addNotes("Backup. Full reference list is section 12 of the report. The close names the four sources; jump here if anyone wants the citations.");
+
 
 // recalls, confirmed vs possible  (hidden: backup for a recall question)
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
