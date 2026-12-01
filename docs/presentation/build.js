@@ -503,45 +503,11 @@ measure one dataset's internal consistency, not completeness."
 Say that last sentence. A marker who finds a limit you did not name stops
 trusting the numbers you did.`);
 
-// recalls: confirmed vs possible  (VICTORY, slide 6)
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
-s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
-who(s, "Chima", false);
-s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
-card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
-s.addText([
-  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "The recall names the exact product code on her record. We can say it affects her." },
-], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
-s.addText([
-  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
-], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addNotes(`[7:00-7:40] CHIMA
-
-"Recalls are the other half, and they are harder, because the FDA does not
-always say which product is affected.
-
-This one says the recall affects her. The recall names the exact product
-code on her record - Cardinal Health, D-0435-2021, a real recall.
-
-This one says it may affect her, check the label. Same drug, but the
-manufacturer code on her record does not identify the recalled product, so
-we will not tell her she is affected.
-
-45 of 100 FDA recalls carry no usable product identifier. That is the common
-case, not the edge case. A system that cried wolf on every recall would be
-switched off inside a week."
-
-HAND OVER: "Chima has what we measured."`);
-
-
-// consent and the audit log  (PACIFIQUE)
+// consent and the audit log  (CHIMA - his own code)
 pres.addSection({ title: "How it is built" });
 s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "How it is built" });
 s.addText("Consent is a switch only the patient holds", { placeholder: "title" });
-who(s, "Pacifique", true);
+who(s, "Chima", true);
 s.addText(
   "A caregiver can accept an invitation. A caregiver can never create one.",
   { x: M, y: 1.5, w: W - 2 * M, h: 0.45, fontSize: 18, color: "C8DDE8", isTextBox: true }
@@ -571,7 +537,7 @@ s.addText(
   { x: M + 0.35, y: 5.6, w: W - 2 * M - 0.7, h: 0.7, fontSize: 14,
     color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:40-8:20] PACIFIQUE
+s.addNotes(`[7:00-7:40] CHIMA
 
 "Maria invites her daughter. Elena can accept that invitation - she can
 never create one. Only the patient grants access, and only the patient and
@@ -594,7 +560,61 @@ The audit row for a write commits in the same transaction as the action it
 describes. A rolled-back action leaves no record, and a recorded action
 cannot be rolled back."
 
-HAND OVER: stay on - the AI slide is yours too.`);
+HAND OVER: "Pacifique will show you who all of this was built for."`);
+
+// the interface  (PACIFIQUE - his own code)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "How it is built" });
+s.addText("Designed for someone who is seventy-two", { placeholder: "title" });
+who(s, "Pacifique", false);
+s.addText(
+  "Accessibility here is not a checklist item at the end. It decided the type scale, the colours and the wording.",
+  { x: M, y: 1.45, w: W - 2 * M, h: 0.45, fontSize: 17, color: THEME.colors.dk1, isTextBox: true }
+);
+const ui = [
+  ["18px body text",
+   "Not the usual 16. Every text and background pair in the app meets WCAG AA contrast, and the figures are checked into tokens.css with the ratio written beside them."],
+  ["44px touch targets",
+   "The minimum a hand with reduced dexterity can hit reliably. I took it as a floor, not a target - the dose buttons are larger."],
+  ["Colour is never the only signal",
+   "Every severity chip says its level in words as well. A red card that only means danger because it is red means nothing to the 8% of men who cannot see it."],
+];
+ui.forEach(([t, d], i) => {
+  const x = M + i * 4.05;
+  card(s, { x, y: 2.1, w: 3.8, h: 2.75 });
+  s.addText(t, { x: x + 0.3, y: 2.35, w: 3.2, h: 0.5, fontSize: 15, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(d, { x: x + 0.3, y: 2.88, w: 3.2, h: 1.8, fontSize: 11.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+card(s, { x: M, y: 5.1, w: W - 2 * M, h: 1.35, fill: THEME.colors.lt2,
+  line: THEME.colors.accent1 });
+s.addText("The hardest part was the words, not the pixels",
+  { x: M + 0.35, y: 5.28, w: W - 2 * M - 0.7, h: 0.4, fontSize: 17, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+s.addText(
+  "A dose she did not take says \u201cMissed\u201d, not \u201cnon-adherent\u201d. A failed request says we could not load her information - because a blank screen on a safety app reads as nothing is wrong, and that is the one thing it must never imply when it does not know.",
+  { x: M + 0.35, y: 5.68, w: W - 2 * M - 0.7, h: 0.65, fontSize: 13,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 }
+);
+s.addNotes(`[7:40-8:20] PACIFIQUE
+
+"I built the screen Maria actually touches, and the constraint that shaped
+it is that she is seventy-two.
+
+The body text is 18 pixels, not the usual 16. Touch targets are at least 44,
+which is what a hand with reduced dexterity can hit reliably - I treated
+that as a floor rather than a target. And colour is never the only signal:
+every severity chip says its level in words as well, because a card that
+only means danger because it is red means nothing to someone who cannot
+see red.
+
+But the hardest part was the words, not the pixels. A dose she did not take
+says Missed - not non-adherent. And when a request fails, the screen says we
+could not load your information, because a blank screen on a safety app
+reads as nothing is wrong, and that is the one thing it must never imply
+when it does not actually know."
+
+Stay on - the AI slide is yours too.`);
 
 // 11 — AI boundary
 s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "How it is built" });
@@ -778,20 +798,37 @@ Interactions, recalls, measurement, AI, CI, deployment -> Victory.
 Auth, consent, audit -> Chima. Interface, API client, teamwork -> Pacifique.
 Say an appendix slide number out loud if an answer needs a screen.`);
 
-// ---- APPENDIX SLIDES ----
+// ---- APPENDIX ----
 //
 // Every slide below sets s.hidden = true. A hidden slide is skipped when you
-// advance through the deck, so pressing Next from the close (slide 9) ends
+// advance through the deck, so pressing Next from the close (slide 11) ends
 // the show rather than walking into the appendix - but you can still jump
 // straight to one by typing its number and pressing Enter in presenter view.
 // It is the behaviour a backup slide needs: there when you want it, invisible
 // when you do not.
+//
+// The section has to be declared before the first slide that claims it, or
+// pptxgenjs warns and files the slide nowhere.
+pres.addSection({ title: "Appendix" });
 
-
-// ---- APPENDIX: the demo as stills, for the day it will not start ----
+// recalls, confirmed vs possible  (hidden: backup for a recall question)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
+s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
+card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
+s.addText([
+  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "The recall names the exact product code on her record. We can say it affects her." },
+], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
+s.addText([
+  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
+], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+s.hidden = true;
+s.addNotes("Backup. Jump here if a recall question needs a screen: the two match levels, side by side. The 45-of-100 figure is on the measurement slide and the close.");
 
 // A1 - fallback: the patient screen
-pres.addSection({ title: "Appendix" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
 s.addText("If the demo will not start: the patient screen", { placeholder: "title" });

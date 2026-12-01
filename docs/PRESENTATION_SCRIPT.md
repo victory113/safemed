@@ -47,8 +47,8 @@ has the run-in to the close.
 | Slide 4 | 1:45 | **3:40** | **Live demonstration** — two accounts, one database | **all three** |
 | Slide 5 | 5:25 | 0:50 | The bug that defined the project | **Chima** |
 | Slide 6 | 6:15 | 0:45 | So we measured what name matching misses | **Chima** |
-| Slide 7 | 7:00 | 0:40 | Two recalls, two levels of certainty | **Chima** |
-| Slide 8 | 7:40 | 0:40 | Consent is a switch only the patient holds | **Pacifique** |
+| Slide 7 | 7:00 | 0:40 | Consent is a switch only the patient holds | **Chima** |
+| Slide 8 | 7:40 | 0:40 | Designed for someone who is seventy-two | **Pacifique** |
 | Slide 9 | 8:20 | 0:45 | Where the AI is, and where it is not | **Pacifique** |
 | Slide 10 | 9:05 | 0:30 | What we did not build, and what comes next | **Pacifique** |
 | Slide 11 | 9:35 | 0:20 | What SafeMed argues | **Victory** |
@@ -77,8 +77,8 @@ forty seconds loses more to handovers than it gains in fairness.
 | | Total | Takes |
 |---|---|---|
 | **Victory** | **3:30** | Slides 1, 2, 3 · demo B1–B2 · Slide 11, the close |
-| **Chima** | **3:15** | demo B5–B6 · Slides 5, 6, 7 |
-| **Pacifique** | **3:05** | demo B3–B4 · Slides 8, 9, 10 |
+| **Chima** | **3:15** | demo B5–B6 · Slides 5, 6 · **7 consent & the audit log, his own** |
+| **Pacifique** | **3:05** | demo B3–B4 · **8 the interface, his own** · Slides 9, 10 |
 
 **What each person owns in the code**, which is what you say if asked why the
 split is what it is:
@@ -126,7 +126,7 @@ laptop and the actual clicker:
 
 1. Victory → Pacifique, during the demo: *"Pacifique built the screen she actually uses every day."*
 2. Pacifique → Chima, during the demo: *"Chima will show you what her daughter can see."*
-3. Chima → Pacifique, after slide 7: *"Pacifique has how we keep her data hers."*
+3. Chima → Pacifique, after slide 7: *"Pacifique will show you who all of this was built for."*
 4. Pacifique → Victory, after slide 10: *"Victory opened, and he'll close."*
 
 **Decide who holds the clicker.** Simplest is one driver the whole way —
@@ -261,25 +261,7 @@ See section 6. Come back to slide 5 when the demo ends.
 Say that last sentence. A marker who finds a limitation you did not name stops
 trusting the numbers you did.
 
-### Slide 7 — Two recalls, two levels of certainty · 7:00–7:40 · CHIMA
-
-> "Recalls are the other half, and they are harder, because the FDA does not
-> always say which product is affected.
->
-> **This one says the recall affects her.** The recall names the exact product
-> code on her record — Cardinal Health, D-0435-2021, a real recall.
->
-> **This one says it may affect her — check the label.** Same drug, but the
-> manufacturer code on her record does not identify the recalled product, so
-> we will not tell her she is affected.
->
-> 45 of 100 FDA recalls carry no usable product identifier. **That is the
-> common case, not the edge case. A system that cried wolf on every recall
-> would be switched off inside a week.**"
-
-*Handover: "Pacifique has how we keep her data hers."*
-
-### Slide 8 — Consent is a switch only the patient holds · 7:40–8:20 · PACIFIQUE
+### Slide 7 — Consent is a switch only the patient holds · 7:00–7:40 · CHIMA
 
 > "Maria invites her daughter. Elena can accept that invitation — **she can
 > never create one.** Only the patient grants access.
@@ -301,7 +283,30 @@ trusting the numbers you did.
 > describes. **A rolled-back action leaves no record, and a recorded action
 > cannot be rolled back.**"
 
-Stay on — the AI slide is yours too.
+This is your own code. If a question goes deep here, it is yours to answer.
+
+*Handover: "Pacifique will show you who all of this was built for."*
+
+### Slide 8 — Designed for someone who is seventy-two · 7:40–8:20 · PACIFIQUE
+
+> "I built the screen Maria actually touches, and the constraint that shaped
+> it is that she is seventy-two.
+>
+> The body text is **18 pixels, not the usual 16**. Touch targets are at
+> least **44**, which is what a hand with reduced dexterity can hit reliably
+> — I treated that as a floor rather than a target.
+>
+> And **colour is never the only signal**: every severity chip says its level
+> in words as well, because a card that only means danger because it is red
+> means nothing to someone who cannot see red.
+>
+> But **the hardest part was the words, not the pixels.** A dose she did not
+> take says *Missed* — not *non-adherent*. And when a request fails, the
+> screen says *we could not load your information* — because a blank screen
+> on a safety app reads as nothing is wrong, and that is the one thing it
+> must never imply when it does not actually know."
+
+Your own code. Stay on — the AI slide is yours too.
 
 ### Slide 9 — Where the AI is, and where it is not · 8:20–9:05 · PACIFIQUE
 
