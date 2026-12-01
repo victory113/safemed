@@ -29,7 +29,7 @@ const SECTIONS: Section[] = [
 
 export function Dashboard() {
   const { user } = useSession();
-  const { doses, adherence, findings, medications, loading, error, reload } =
+  const { doses, history, adherence, findings, medications, loading, error, reload } =
     useDashboard();
 
   /* A patient's first name is enough, and friendlier than the full name. */
@@ -82,7 +82,7 @@ export function Dashboard() {
             </div>
             <div className="dash-col dash-col--side">
               <div id="adherence">
-                <AdherenceSummary adherence={adherence} />
+                <AdherenceSummary adherence={adherence} history={history} />
               </div>
               <div id="medications">
                 <Medications medications={medications} onChange={reload} />

@@ -1,8 +1,8 @@
 /**
  * Loads everything the dashboard shows, and exposes one way to reload it.
  *
- * All four requests go out together rather than in sequence, so the screen
- * fills in one round trip's worth of time instead of four.
+ * All five requests go out together rather than in sequence, so the screen
+ * fills in one round trip's worth of time instead of five.
  *
  * Why a single reload() for the whole dashboard: the parts are not
  * independent. Adding a medication makes the backend re-run the safety
@@ -19,6 +19,9 @@ import { errorMessage } from "../../session/errors";
 
 interface DashboardData {
   doses: Dose[];
+  /** The same seven days the adherence figure covers, dose by dose, so the
+   *  week can be drawn without the server having to summarise it twice. */
+  history: Dose[];
   adherence: Adherence | null;
   findings: Finding[];
   medications: Medication[];
@@ -26,6 +29,7 @@ interface DashboardData {
 
 const EMPTY: DashboardData = {
   doses: [],
+  history: [],
   adherence: null,
   findings: [],
   medications: [],
@@ -34,13 +38,14 @@ const EMPTY: DashboardData = {
 /** The requests, with no React state involved, so both the first load and a
  *  manual reload share exactly one definition of "fetch the dashboard". */
 async function fetchAll(): Promise<DashboardData> {
-  const [doses, adherence, findings, medications] = await Promise.all([
+  const [doses, history, adherence, findings, medications] = await Promise.all([
     api.dosesToday(),
+    api.doseHistory(7),
     api.adherence(7),
     api.listFindings(),
     api.listMedications("ACTIVE"),
   ]);
-  return { doses, adherence, findings, medications };
+  return { doses, history, adherence, findings, medications };
 }
 
 export function useDashboard() {

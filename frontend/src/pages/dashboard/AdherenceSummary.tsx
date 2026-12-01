@@ -11,11 +11,18 @@
  * them: 80% over five doses and 80% over five hundred are different
  * situations, and the percentage alone hides which one you are looking at.
  */
-import type { Adherence } from "../../api/types";
+import type { Adherence, Dose } from "../../api/types";
 import { Card } from "../../components";
 import { percent } from "./format";
+import { WeekChart } from "./WeekChart";
 
-export function AdherenceSummary({ adherence }: { adherence: Adherence | null }) {
+export function AdherenceSummary({
+  adherence,
+  history,
+}: {
+  adherence: Adherence | null;
+  history: Dose[];
+}) {
   if (adherence === null) return null;
 
   const { rate, taken, missed, skipped, resolved, days } = adherence;
@@ -43,6 +50,10 @@ export function AdherenceSummary({ adherence }: { adherence: Adherence | null })
           >
             <span style={{ width: `${Math.round(rate * 100)}%` }} />
           </div>
+
+          {/* The shape behind the figure. Placed after the bar and before
+              the counts, so the eye goes percentage -> week -> denominator. */}
+          <WeekChart history={history} />
 
           <dl className="adherence__counts">
             <div>

@@ -605,3 +605,69 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
+/* ---- seven-day chart ---- */
+
+.week {
+  margin: var(--space-5) 0 0;
+}
+
+.week__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A fixed-height track so every column shares a baseline; without it, short
+   days would float and the week would read as noise. */
+.week__bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 3rem;
+  background: var(--color-background);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.week__fill {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-success);
+}
+
+.week__bar[data-state="missed"] .week__fill { background: var(--color-moderate); }
+.week__bar[data-state="none"]   .week__fill { background: var(--color-border); }
+
+/* The mark, not the colour, is what carries the meaning (NFR-08). */
+.week__mark {
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: var(--weight-bold);
+  color: var(--color-success);
+}
+
+.week__mark[data-state="missed"] { color: var(--color-moderate); }
+.week__mark[data-state="none"]   { color: var(--color-text-muted); }
+
+.week__initial {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* A day still in progress: outlined, not filled. It has not happened yet. */
+.week__bar[data-state="pending"] {
+  border: 1px dashed var(--color-border-strong);
+}
+
+.week__mark[data-state="pending"] { color: var(--color-text-muted); }
