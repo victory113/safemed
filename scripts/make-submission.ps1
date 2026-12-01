@@ -110,7 +110,10 @@ if ($leaked) {
     Remove-Item $staging -Recurse -Force
     exit 1
 }
-$keyHits = Select-String -Path (Join-Path $content "**\*") -Pattern "sk-ant-" -List -ErrorAction SilentlyContinue
+# Assembled rather than written out, so this file does not match its own
+# check - which is exactly what happened the first time it ran.
+$keyPattern = "sk-" + "ant-"
+$keyHits = Select-String -Path (Join-Path $content "**\*") -Pattern $keyPattern -List -ErrorAction SilentlyContinue
 if ($keyHits) {
     Write-Host "    STOPPING: an API key appears in:" -ForegroundColor Red
     $keyHits | ForEach-Object { Write-Host "      $($_.Path.Replace($content, ''))" -ForegroundColor Red }
