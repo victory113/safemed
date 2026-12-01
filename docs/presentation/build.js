@@ -706,26 +706,39 @@ HAND OVER: "Victory opened, and he will close." `);
 
 // 18 — close
 pres.addSection({ title: "Closing" });
-s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Closing" });
+/* On CONTENT_DARK, not TITLE_DARK. The title master's body placeholder runs
+   from y=3.9 to y=6.1, and this slide has to hold an argument, four figures
+   and a sign-off - the figures landed inside the placeholder and printed
+   straight through the last line of text. Nothing warns you: a placeholder
+   does not resize, and overlapping boxes are perfectly valid PowerPoint.
+   Every position below is explicit, and the whole slide is laid out top to
+   bottom with no two boxes sharing a band. */
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Closing" });
 s.addText("What SafeMed argues", { placeholder: "title" });
 who(s, "Victory", true);
-s.addText(
-  [
-    { text: "Whether a drug combination is dangerous is a question with a sourced, checkable answer. That answer should come from the source.", options: { breakLine: true, fontSize: 17 } },
-    { text: "", options: { breakLine: true, fontSize: 8 } },
-    { text: "Explaining it to a frightened seventy-two-year-old is a language problem. That is where a language model earns its place.", options: { breakLine: true, fontSize: 17 } },
-    { text: "", options: { breakLine: true, fontSize: 8 } },
-    { text: "Keeping those two jobs apart is what lets SafeMed cite every claim it makes.", options: { fontSize: 17, bold: true, color: "9FD9D2" } },
-  ],
-  { placeholder: "body" }
-);
-s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
+
+s.addShape(pres.ShapeType.rect, { x: M, y: 1.42, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
 
-/* The four numbers, on the closing slide rather than only in the script.
-   They are what a marker writes down, and the last slide is the one that
-   stays on screen through the whole of the Q&A - so it may as well be
-   holding the evidence while you answer questions about it. */
+s.addText(
+  "Whether a drug combination is dangerous is a question with a sourced, checkable answer. That answer should come from the source.",
+  { x: M, y: 1.75, w: 11.9, h: 0.6, fontSize: 19, color: THEME.colors.lt2,
+    isTextBox: true, margin: 0 }
+);
+s.addText(
+  "Explaining it to a frightened seventy-two-year-old is a language problem. That is where a language model earns its place.",
+  { x: M, y: 2.45, w: 11.9, h: 0.6, fontSize: 19, color: THEME.colors.lt2,
+    isTextBox: true, margin: 0 }
+);
+s.addText(
+  "Keeping those two jobs apart is what lets SafeMed cite every claim it makes.",
+  { x: M, y: 3.18, w: 11.9, h: 0.5, fontSize: 19, bold: true, color: "9FD9D2",
+    isTextBox: true, margin: 0 }
+);
+
+/* The four numbers. They are what a marker writes down, and this slide stays
+   on screen through the whole of the Q&A - so it may as well hold the
+   evidence while the questions are being answered. */
 const closingStats = [
   ["25%", "of real interactions\nmissed by name alone"],
   ["45 / 100", "FDA recalls carry no\nusable product code"],
@@ -734,16 +747,17 @@ const closingStats = [
 ];
 closingStats.forEach(([v, l], i) => {
   const x = M + i * 3.12;
-  s.addText(v, { x, y: 5.05, w: 2.9, h: 0.6, fontSize: 30, bold: true,
+  card(s, { x, y: 4.05, w: 2.9, h: 1.75, fill: "14496D", line: "2E6286" });
+  s.addText(v, { x: x + 0.2, y: 4.25, w: 2.5, h: 0.6, fontSize: 30, bold: true,
     color: THEME.colors.accent2, isTextBox: true, margin: 0 });
-  s.addText(l, { x, y: 5.68, w: 2.9, h: 0.7, fontSize: 11.5,
+  s.addText(l, { x: x + 0.2, y: 4.92, w: 2.5, h: 0.75, fontSize: 11.5,
     color: "9FB8C8", isTextBox: true, margin: 0 });
 });
 
-s.addText("github.com/victory113/safemed", { x: M, y: 6.55, w: 6, h: 0.35, fontSize: 13,
-  color: "7FA3B8", isTextBox: true });
-s.addText("Thank you - questions?", { x: 7.3, y: 6.5, w: 5.3, h: 0.45, fontSize: 18,
-  bold: true, align: "right", color: "FFFFFF", isTextBox: true });
+s.addText("Thank you - questions?", { x: M, y: 6.1, w: 11.9, h: 0.5, fontSize: 24,
+  bold: true, color: "FFFFFF", isTextBox: true, margin: 0 });
+s.addText("github.com/victory113/safemed", { x: M, y: 6.65, w: 11.9, h: 0.35,
+  fontSize: 13, color: "7FA3B8", isTextBox: true, margin: 0 });
 s.addNotes(`[9:35-9:55] VICTORY
 
 "SafeMed delivers medication management, continuous safety and recall
