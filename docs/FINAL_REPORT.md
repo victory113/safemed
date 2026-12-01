@@ -210,7 +210,7 @@ in the specification rather than discovered by a reader.
 
 ### 3.5 Use cases
 
-Two actors, nine use cases. `Check safety` is shaded because no actor
+Two actors, nine use cases. The inner box is `Check safety`, drawn separately because no actor
 triggers it: it is invoked by the system, both after any change to a
 medication list and on a schedule, which is what distinguishes continuous
 monitoring from a lookup tool.
@@ -229,13 +229,13 @@ monitoring from a lookup tool.
         │   ( Accept an invitation )                   │
 Caregiver   ( View serious findings only )  ◄──────────┤ read-only
    ──── │                                              │
-        │   ╔══════════════════════════════╗           │
-        │   ║ Check safety   (system)      ║ ◄── openFDA, hourly
-        │   ║  «includes» Evaluate pairs   ║ ◄── on medication change
-        │   ║  «includes» Match recalls    ║           │
-        │   ║  «extends»  Explain in       ║           │
-        │   ║             plain language   ║           │
-        │   ╚══════════════════════════════╝           │
+        │   ┌──────────────────────────────┐           │
+        │   │ Check safety   (system)      │ ◄── openFDA, hourly
+        │   │  «includes» Evaluate pairs   │ ◄── on medication change
+        │   │  «includes» Match recalls    │           │
+        │   │  «extends»  Explain in       │           │
+        │   │             plain language   │           │
+        │   └──────────────────────────────┘           │
         └──────────────────────────────────────────────┘
 ```
 

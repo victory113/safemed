@@ -269,7 +269,7 @@ s.addText(
   "None of this information is anywhere near the person actually taking the tablets.\n\nAnd none of it is watching continuously.",
   { x: 8.75, y: 2.3, w: 3.6, h: 3.4, fontSize: 15, color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[0:20-0:55] VICTORY
+s.addNotes(`[0:20-0:50] VICTORY
 
 "The FDA estimates medication errors injure around 1.3 million people a year
 in the United States. Most of that is not one bad prescription. It is two
@@ -321,7 +321,7 @@ bullets(s, [
      does not make it twice as true; it just spends the audience's attention
      on something they are about to hear again. */
 ], { y: 4.15, h: 2.1, fontSize: 15 });
-s.addNotes(`[0:55-1:40] VICTORY
+s.addNotes(`[0:50-1:30] VICTORY
 
 "The whole design is one rule about ordering.
 
@@ -339,6 +339,89 @@ Do not rush. This slide is the thesis of the project.`);
 
 
 // 12 — demo divider
+// requirements and the data model  (VICTORY - rubric criterion 2)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
+s.addText("What it had to do, and what it is made of", { placeholder: "title" });
+who(s, "Victory", false);
+
+s.addText("66 requirements, every one traced to a test", { x: M, y: 1.4, w: 5.9, h: 0.35,
+  fontSize: 15, bold: true, color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+const reqRows = [
+  ["5", "Business requirements", "the harm to be reduced"],
+  ["10", "User requirements", "written from Maria's and Elena's point of view"],
+  ["37", "Functional", "FR-01 to FR-37, each naming the test that proves it"],
+  ["11", "Non-functional", "security, privacy, reliability, accessibility"],
+  ["5", "AI boundary (AIR)", "what the model may never do"],
+];
+reqRows.forEach(([n, t, d], i) => {
+  const y = 1.85 + i * 0.72;
+  s.addText(n, { x: M, y, w: 0.75, h: 0.4, fontSize: 19, bold: true, align: "right",
+    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
+  s.addText(t, { x: M + 0.9, y: y - 0.02, w: 2.3, h: 0.3, fontSize: 13, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(d, { x: M + 0.9, y: y + 0.26, w: 4.9, h: 0.4, fontSize: 11.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+s.addText("NFR-07 performance: safety evaluation under one second. Measured at 7 ms.",
+  { x: M, y: 5.55, w: 5.9, h: 0.5, fontSize: 12, italic: true,
+    color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+
+/* The data model, drawn rather than described. Six entities is the whole
+   schema: a class diagram at this scale is readable from the back of a
+   room, and a full one would not be. */
+s.addText("The domain model", { x: 7.1, y: 1.4, w: 5.5, h: 0.35, fontSize: 15, bold: true,
+  color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+
+const ents = [
+  ["User",          7.1,  1.85, "PATIENT | CAREGIVER | ADMIN"],
+  ["ConsentGrant", 10.3,  1.85, "PENDING / ACTIVE / REVOKED"],
+  ["Medication",    7.1,  2.95, "name_entered + rxcui + ndc"],
+  ["DoseEvent",    10.3,  2.95, "SCHEDULED / TAKEN / MISSED"],
+  ["SafetyFinding", 7.1,  4.05, "severity, source, source_version"],
+  ["AuditEvent",   10.3,  4.05, "append-only; patient_id nullable"],
+];
+ents.forEach(([name, x, y, note]) => {
+  card(s, { x, y, w: 2.9, h: 0.92, fill: THEME.colors.lt2, line: THEME.colors.accent1 });
+  s.addText(name, { x: x + 0.15, y: y + 0.08, w: 2.6, h: 0.3, fontSize: 13, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(note, { x: x + 0.15, y: y + 0.38, w: 2.6, h: 0.45, fontSize: 9.5,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+[[8.55, 2.77, 0.0, 0.18], [11.75, 2.77, 0.0, 0.18],
+ [8.55, 3.87, 0.0, 0.18], [11.75, 3.87, 0.0, 0.18]].forEach(([x, y, w, h]) => {
+  s.addShape(pres.ShapeType.line, { x, y, w, h,
+    line: { color: THEME.colors.accent5, width: 1.25, endArrowType: "triangle" },
+    objectName: "rel" });
+});
+s.addText("Full class, sequence and ER diagrams in DESIGN.md",
+  { x: 7.1, y: 5.1, w: 5.5, h: 0.3, fontSize: 11, italic: true,
+    color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+
+card(s, { x: M, y: 6.15, w: W - 2 * M, h: 0.82, fill: THEME.colors.lt2,
+  line: THEME.colors.accent1 });
+s.addText("Every functional requirement names the test that proves it - so \u201cwe built it\u201d is a command you can run, not a claim",
+  { x: M + 0.35, y: 6.34, w: W - 2 * M - 0.7, h: 0.45, fontSize: 14, bold: true,
+    align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+s.addNotes(`[1:30-2:10] VICTORY
+
+"Sixty-six requirements, layered. Five business requirements describe the
+harm we are trying to reduce. Ten user requirements say it from Maria's and
+Elena's point of view. Thirty-seven functional requirements implement them,
+eleven non-functional ones cover security, privacy, reliability and
+accessibility, and five more are specifically about what the AI may never
+do.
+
+The part that matters is the right-hand column of that specification: every
+single functional requirement names the test that proves it. So when we say
+we built something, that is a command you can run rather than a claim you
+have to take on trust.
+
+On the right is the domain model - six entities, which is the whole schema.
+The full class, sequence and ER diagrams are in the design document.
+
+One non-functional requirement worth naming: safety evaluation had to
+complete within a second. It runs in seven milliseconds."`);
+
 // the code  (VICTORY - how the engine is actually written)
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
 s.addText("Two functions carry the whole argument", { placeholder: "title" });
@@ -386,7 +469,7 @@ s.addText(
   { x: M + 0.35, y: 6.1, w: W - 2 * M - 0.7, h: 0.4, fontSize: 12.5,
     color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[1:40-2:25] VICTORY
+s.addNotes(`[2:10-2:45] VICTORY
 
 "I want to show you two functions, because between them they are the whole
 argument.
@@ -445,7 +528,7 @@ s.addText(
   { x: M + 0.35, y: 6.48, w: W - 2 * M - 0.7, h: 0.35, fontSize: 12.5,
     color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[2:25-5:30 | 3 min 05] ALL THREE
+s.addNotes(`[2:45-4:55 | 2 min 10] ALL THREE
 
 VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
           with a green badge: resolved to an RxNorm identifier, not the
@@ -515,7 +598,7 @@ s.addImage({ path: __dirname + "/img/bug-two-names.png",
   x: 8.40, y: 4.00, w: 4.00, h: 2.88 });   // 1.388
 s.addText("Today, in the running app", { x: 8.40, y: 6.92, w: 4.00, h: 0.28,
   fontSize: 11, italic: true, align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[5:30-6:20] CHIMA
+s.addNotes(`[4:55-5:40] CHIMA
 
 "I want to show you the bug, because it taught us more than the features did.
 
@@ -566,7 +649,7 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[6:20-7:05] CHIMA
+s.addNotes(`[5:40-6:20] CHIMA
 
 "So we stopped guessing and measured it. Across a fifteen-medication panel,
 name matching alone finds 63 of the 84 interactions the dataset actually
@@ -583,6 +666,80 @@ measure one dataset's internal consistency, not completeness."
 
 Say that last sentence. A marker who finds a limit you did not name stops
 trusting the numbers you did.`);
+
+// testing and CI  (CHIMA - rubric criterion 4)
+s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "What we found" });
+s.addText("How we know it works", { placeholder: "title" });
+who(s, "Chima", true);
+
+[["201", "automated tests"], ["17", "test files"], ["4", "testing levels"],
+ ["every push", "runs all of it in CI"]].forEach(([v, l], i) => {
+  const x = M + i * 3.12;
+  card(s, { x, y: 1.4, w: 2.9, h: 1.15, fill: "14496D", line: "2E6286" });
+  s.addText(v, { x: x + 0.15, y: 1.52, w: 2.6, h: 0.5, fontSize: 24, bold: true,
+    color: THEME.colors.accent2, isTextBox: true, margin: 0 });
+  s.addText(l, { x: x + 0.15, y: 2.02, w: 2.6, h: 0.4, fontSize: 11,
+    color: "CFE3EE", isTextBox: true, margin: 0 });
+});
+
+s.addText("Unit  \u00b7  Integration against real PostgreSQL  \u00b7  System through the HTTP API  \u00b7  Acceptance by rehearsed demonstration",
+  { x: M, y: 2.68, w: W - 2 * M, h: 0.3, fontSize: 12.5, color: "C8DDE8",
+    isTextBox: true, margin: 0 });
+
+/* One case, in full. A table of fifteen is unreadable at four metres; one
+   case shown properly is the evidence, and the report has the rest. */
+card(s, { x: M, y: 3.1, w: 7.3, h: 2.35, fill: "0E2A3C", line: "1F4357" });
+s.addText("test_rxcui_matching_finds_what_names_would_miss", { x: M + 0.25, y: 3.22,
+  w: 6.8, h: 0.3, fontSize: 12, bold: true, fontFace: "Consolas",
+  color: THEME.colors.accent2, isTextBox: true, margin: 0 });
+[["Input", "aspirin + warfarin, no identifiers"],
+ ["Expected", "nothing found - the defect, pinned"],
+ ["Actual", "[]   \u2713"],
+ ["Then", "the same pair with RXCUI 1191 + 11289"],
+ ["Actual", "1 hit, severity SEVERE   \u2713"]].forEach(([k, v], i) => {
+  const y = 3.6 + i * 0.35;
+  s.addText(k, { x: M + 0.25, y, w: 1.1, h: 0.3, fontSize: 11, bold: true,
+    color: "7FA3B8", isTextBox: true, margin: 0 });
+  s.addText(v, { x: M + 1.4, y, w: 5.6, h: 0.3, fontSize: 11,
+    fontFace: "Consolas", color: "DCEAF2", isTextBox: true, margin: 0 });
+});
+
+card(s, { x: 8.3, y: 3.1, w: 4.3, h: 2.35, fill: "14496D", line: "2E6286" });
+s.addText("When the model is wrong", { x: 8.55, y: 3.22, w: 3.8, h: 0.3, fontSize: 13,
+  bold: true, color: "FFFFFF", isTextBox: true, margin: 0 });
+s.addText(
+  "Three failures, all tested, all ending in a complete finding:\n\n\u2022  it gives advice  \u2192  discarded\n\u2022  it is not configured  \u2192  disabled\n\u2022  its answer is cut off  \u2192  truncated\n\nNone of them blanks the screen.",
+  { x: 8.55, y: 3.6, w: 3.8, h: 1.7, fontSize: 11.5, color: "CFE3EE",
+    isTextBox: true, margin: 0 });
+
+card(s, { x: M, y: 5.65, w: W - 2 * M, h: 1.05, fill: "5A1F28", line: THEME.colors.accent4 });
+s.addText("CI found defects our review had not", { x: M + 0.35, y: 5.8, w: 11.2, h: 0.35,
+  fontSize: 15, bold: true, color: "FFD9DE", isTextBox: true, margin: 0 });
+s.addText(
+  "Tests built the schema one way and the application another, and the two disagreed for weeks with no symptom. A clean install imported the dataset but never resolved it, and reported six findings instead of ten without an error.",
+  { x: M + 0.35, y: 6.16, w: 11.2, h: 0.45, fontSize: 12, color: "F6DDE1",
+    isTextBox: true, margin: 0 });
+s.addNotes(`[6:20-7:00] CHIMA
+
+"Two hundred and one automated tests across four levels: unit, integration
+against a real PostgreSQL instance, system tests through the HTTP API, and
+acceptance by rehearsing the demonstration you just saw. All of it runs on
+every push.
+
+One case in full, on the left. Aspirin and warfarin with no identifiers:
+the expected result is nothing found. That test asserts a failure on
+purpose - it pins the defect Victory described so it cannot come back
+quietly. Give it the identifiers and the same call returns one hit, rated
+severe.
+
+On the right, the AI. Three ways the model can fail and all three are
+tested: it gives advice and we discard it, it is not configured at all, or
+its answer gets cut off. Every one of them ends with a complete, readable
+finding. None of them blanks the screen.
+
+And at the bottom, the honest part: continuous integration found defects our
+own review had not. Our tests built the database one way and the application
+built it another, and the two disagreed for weeks with no symptom at all."`);
 
 // consent and the audit log  (CHIMA - his own code)
 pres.addSection({ title: "How it is built" });
@@ -618,7 +775,7 @@ s.addText(
   { x: M + 0.35, y: 5.6, w: W - 2 * M - 0.7, h: 0.7, fontSize: 14,
     color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:05-7:45] CHIMA
+s.addNotes(`[7:00-7:35] CHIMA
 
 "Maria invites her daughter. Elena can accept that invitation - she can
 never create one. Only the patient grants access, and only the patient and
@@ -680,7 +837,7 @@ s.addText(
   { x: M + 0.35, y: 5.68, w: W - 2 * M - 0.7, h: 0.65, fontSize: 13,
     color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:45-8:25] PACIFIQUE
+s.addNotes(`[7:35-8:05] PACIFIQUE
 
 "I built the screen Maria actually touches, and the constraint that shaped
 it is that she is seventy-two.
@@ -735,7 +892,7 @@ s.addImage({ path: __dirname + "/img/ai-panel.png",
 s.addText("The model's words sit under the source's, never instead of them",
   { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
     color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[8:25-9:10] PACIFIQUE
+s.addNotes(`[8:05-8:40] PACIFIQUE
 
 "There is a language model in this system, and the interesting part is what
 it is not allowed to do.
@@ -757,6 +914,67 @@ risk.
 Turn the AI off completely and every finding here still works. It makes
 SafeMed easier to understand. It is never what makes it correct." `);
 
+
+// project management  (PACIFIQUE - rubric criterion 5)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "How it is built" });
+s.addText("How the three of us worked", { placeholder: "title" });
+who(s, "Pacifique", false);
+
+[["84", "commits"], ["12", "issues, all closed"], ["4", "pull requests"],
+ ["5 weeks", "30 Oct to 1 Dec"]].forEach(([v, l], i) => {
+  const x = M + i * 3.12;
+  card(s, { x, y: 1.4, w: 2.9, h: 1.1 });
+  s.addText(v, { x: x + 0.15, y: 1.52, w: 2.6, h: 0.45, fontSize: 23, bold: true,
+    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
+  s.addText(l, { x: x + 0.15, y: 1.98, w: 2.6, h: 0.35, fontSize: 11,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+
+s.addText("Tracked as GitHub issues against milestones, one branch per feature, reviewed on a pull request before merge.",
+  { x: M, y: 2.62, w: W - 2 * M, h: 0.3, fontSize: 12.5, color: THEME.colors.dk1,
+    isTextBox: true, margin: 0 });
+
+const people = [
+  ["Victory Orobosa", "Project lead, full-stack",
+   "Safety engine, interaction matching, recall monitoring, background workers, the AI layer and its guardrails, CI, evaluation, documentation."],
+  ["Chima Onochie", "Security and access control",
+   "Authentication and JWT, consent grants, caregiver views, role-based access, and the append-only audit log."],
+  ["Pacifique Mugisha", "Interface and integration",
+   "Account pages, accessibility, the welcome flow, the API client, and resolving the integration conflict below."],
+];
+people.forEach(([n, role, what], i) => {
+  const y = 3.1 + i * 1.08;
+  s.addText(n, { x: M, y, w: 3.0, h: 0.3, fontSize: 13.5, bold: true,
+    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+  s.addText(role, { x: M, y: y + 0.28, w: 3.0, h: 0.3, fontSize: 11, italic: true,
+    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
+  s.addText(what, { x: M + 3.2, y, w: 8.7, h: 0.75, fontSize: 12,
+    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+});
+
+card(s, { x: M, y: 6.3, w: W - 2 * M, h: 0.75, fill: "FBF4E6", line: THEME.colors.accent3 });
+s.addText("Our worst day: two of us built the same API client, the same afternoon, because neither pulled first. Four hours lost, and file ownership agreed afterwards.",
+  { x: M + 0.35, y: 6.48, w: W - 2 * M - 0.7, h: 0.4, fontSize: 13, bold: true,
+    align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
+s.addNotes(`[8:40-9:15] PACIFIQUE
+
+"Eighty-four commits over five weeks, twelve issues and all of them closed,
+four pull requests. Work was tracked as GitHub issues against milestones,
+one branch per feature, and reviewed on a pull request before merging.
+
+Victory led and wrote most of it: the safety engine, the matching, the
+recall monitoring, the background workers, the AI layer, CI.
+
+Chima owned security: authentication, consent, the caregiver views, the role
+checks and the audit log.
+
+I built the interface and the API client.
+
+And the line at the bottom is our worst day. Two of us wrote the same API
+client on the same afternoon because neither of us pulled before starting.
+It cost about four hours. What we changed afterwards was agreeing file
+ownership, and it did not happen again - it is written up in section 9.3 of
+the report rather than left out of it."`);
 
 // 16 — limitations and future work
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "How it is built" });
@@ -791,7 +1009,7 @@ s.addText(
   { x: M + 0.35, y: 5.72, w: W - 2 * M - 0.7, h: 0.6, fontSize: 16, bold: true,
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[9:10-9:35] PACIFIQUE
+s.addNotes(`[9:15-9:35] PACIFIQUE
 
 "Four things we are not claiming.
 
