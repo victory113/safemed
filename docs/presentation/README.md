@@ -38,28 +38,36 @@ PPTX_OUT=/tmp/deck.pptx NODE_PATH="$PWD/node_modules" node build.js
 
 ## Structure
 
-21 slides, in two parts.
+12 slides, in two parts.
 
-**Slides 1–9 are the talk.** They are timed for a ten-minute slot with a
-four-and-a-half-minute live demonstration at slide 4. Each one carries its
+**Slides 1–10 are the talk.** They are timed for a ten-minute slot with a
+four-minute live demonstration at slide 4. Each one carries its
 window in its speaker notes, as a `[1:05-1:50]` prefix, so presenter view tells
 you whether you are ahead without doing arithmetic. The words for every slide
 are in [PRESENTATION_SCRIPT.md](../PRESENTATION_SCRIPT.md).
 
-**Slides 10–21 are an appendix** and are **hidden**, so advancing through the
-deck goes 1 → 9 and then ends. You never walk into them by pressing Next.
-They hold the detail that did not fit: why this is a system rather than a
-prompt, the stack, recalls, consent, the audit log, testing and CI, the CI
-gap, the evaluation summary, and how the team worked.
+Each person owns three of those ten, and the demo is shared:
 
-To reach one during questions, **type its number and press Enter** while the
-show is running. In the editing view they appear greyed out with a line
-through the slide number — that is what hidden looks like, not a fault.
+| | Slides |
+|---|---|
+| **Pacifique** | 1 title · 2 the problem · 10 the close |
+| **Victory** | 3 the architecture · 5 the bug · 6 recalls |
+| **Chima** | 7 what we measured · 8 the AI boundary · 9 limitations |
 
-Slides 10, 11 and 12 are the demo as screenshots — the patient screen, the two
-kinds of recall match, and the caregiver view. They exist so that a demo which
-will not start costs the word "live" and nothing else. The images in `img/` are
-captured from the running application, not mocked.
+**Slides 11 and 12 are hidden**, so advancing through the deck goes 1 → 10
+and then ends. You never walk into them by pressing Next. They are the demo
+as screenshots — the patient screen and the caregiver view — and they exist
+so that a demo which will not start costs the word "live" and nothing else.
+To reach one, **type its number and press Enter** while the show is running.
+In the editing view they appear greyed out with a line through the slide
+number; that is what hidden looks like, not a fault.
+
+Nine further appendix slides were deleted rather than kept "in case a
+question needs them". Nobody jumps to slide 19 under pressure, and a deck is
+easier to trust when every slide in it is one somebody is going to use. What
+was on them is in the report, which is where a marker will look anyway.
+
+The images in `img/` are captured from the running application, not mocked.
 
 The live demonstration at slide 4 follows [DEMO.md](../DEMO.md), which also
 holds the setup checklist and the full nine-beat version of the demo.

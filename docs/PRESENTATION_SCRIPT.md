@@ -14,12 +14,15 @@ eight minutes. Eighteen slides at a realistic thirty seconds each is nine
 minutes **before** the demo starts. The two documents together described a
 sixteen-minute talk, and you have ten.
 
-Nothing was deleted. The deck is now **nine slides that carry the talk and
-twelve appendix slides** that sit after the close. You never present the
-appendix. You jump to it when a question needs it, by typing the slide number
-and pressing Enter in presenter view, and — this is the part worth
-remembering — **three of those appendix slides are screenshots of the running
-app**, so a demo that will not start costs you nothing but the word "live".
+The deck is now **ten slides that carry the talk** — three each for
+Pacifique, Victory and Chima, with the demo shared. Behind them sit **two
+hidden slides**: the patient screen and the caregiver screen as screenshots,
+so a demo that will not start costs you nothing but the word "live". Reach
+one by typing its number and pressing Enter in presenter view.
+
+Nine further appendix slides were deleted rather than carried. Nobody jumps
+to slide 19 under pressure, and what was on them is in the report, which is
+where a marker looks anyway.
 
 The demo is cut from eight minutes to four and a half. What came out:
 
@@ -691,9 +694,9 @@ the PDFs first, and it will run clean.
 Open the zip once before you submit and check `docs\` holds the four PDFs and
 the `.pptx`.
 
-### The deck plays 1 → 9
+### The deck plays 1 → 10
 
-The twelve appendix slides are **hidden**: advancing past the close ends the
+The two appendix slides are **hidden**: advancing past the close ends the
 show rather than walking into them. To reach one during questions, type its
 number and press Enter while presenting. They look greyed out with a struck
 -through number in the editing view — that is correct, not broken.

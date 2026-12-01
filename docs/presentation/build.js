@@ -313,7 +313,7 @@ s.addText(
    product the audience would otherwise get. */
 s.addImage({ path: __dirname + "/img/patient-findings.jpg",
   x: 3.70, y: 3.30, w: 5.90, h: 3.90 });   // 1.513, the image's own aspect
-s.addNotes(`[1:50-6:20 | 4.5 min] ALL THREE - full wording in PRESENTATION_SCRIPT.md s6
+s.addNotes(`[1:50-6:00 | 4 min 10] ALL THREE - full wording in PRESENTATION_SCRIPT.md s6
 
 VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
           with a green badge: resolved to an RxNorm identifier, not the
@@ -381,7 +381,7 @@ s.addImage({ path: __dirname + "/img/bug-two-names.png",
   x: 8.40, y: 4.00, w: 4.00, h: 2.88 });   // 1.388
 s.addText("Today, in the running app", { x: 8.40, y: 6.92, w: 4.00, h: 0.28,
   fontSize: 11, italic: true, align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[6:20-7:10] VICTORY
+s.addNotes(`[6:00-6:50] VICTORY
 
 "I want to show you the bug, because it taught us more than the features did.
 
@@ -399,6 +399,38 @@ found tells her she is fine, and she stops looking."
 The strongest moment in the talk. Slow down.
 
 HAND OVER: "Chima has the numbers we got out of that." `);
+
+// recalls: confirmed vs possible  (VICTORY, slide 6)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
+s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
+s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
+card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
+s.addText([
+  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "The recall names the exact product code on her record. We can say it affects her." },
+], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
+s.addText([
+  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
+  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
+], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
+s.addNotes(`[6:50-7:30] VICTORY
+
+"Recalls are the other half, and they are harder, because the FDA does not
+always say which product is affected.
+
+This one says the recall affects her. The recall names the exact product
+code on her record - Cardinal Health, D-0435-2021, a real recall.
+
+This one says it may affect her, check the label. Same drug, but the
+manufacturer code on her record does not identify the recalled product, so
+we will not tell her she is affected.
+
+45 of 100 FDA recalls carry no usable product identifier. That is the common
+case, not the edge case. A system that cried wolf on every recall would be
+switched off inside a week."
+
+HAND OVER: "Chima has what we measured."`);
 
 // 7 — measured: 25%
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we found" });
@@ -431,7 +463,7 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[7:10-8:00] CHIMA
+s.addNotes(`[7:30-8:15] CHIMA
 
 "So we stopped guessing and measured it. Across a fifteen-medication panel,
 name matching alone finds 63 of the 84 interactions the dataset actually
@@ -483,7 +515,7 @@ s.addImage({ path: __dirname + "/img/ai-panel.png",
 s.addText("The model's words sit under the source's, never instead of them",
   { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
     color: "9FD9D2", isTextBox: true, margin: 0 });
-s.addNotes(`[8:00-8:45] CHIMA
+s.addNotes(`[8:15-9:00] CHIMA
 
 "There is a language model in this system, and the interesting part is what
 it is not allowed to do.
@@ -539,7 +571,7 @@ s.addText(
   { x: M + 0.35, y: 5.72, w: W - 2 * M - 0.7, h: 0.6, fontSize: 16, bold: true,
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 }
 );
-s.addNotes(`[8:45-9:20] CHIMA
+s.addNotes(`[9:00-9:30] CHIMA
 
 "Four things we are not claiming.
 
@@ -572,7 +604,7 @@ s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
 s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSize: 14,
   color: "7FA3B8", isTextBox: true });
-s.addNotes(`[9:20-9:50] PACIFIQUE
+s.addNotes(`[9:30-9:55] PACIFIQUE
 
 "SafeMed delivers medication management, continuous safety and recall
 monitoring, consent-based caregiver alerting, role-based access control and
@@ -619,24 +651,6 @@ s.addText([
 s.addNotes("Fallback for a failed demo, and the slide for beat 3 if the projector cannot show the browser. Say the same words either way.");
 
 
-// A2 - fallback: recalls, confirmed vs possible
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
-s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
-card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
-s.addText([
-  { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "The recall names the exact product code on her record. We can say it affects her." },
-], { x: 7.75, y: 1.7, w: 4.6, h: 2.1, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-card(s, { x: 7.5, y: 4.2, w: 5.1, h: 2.55, fill: "FBF4E6", line: THEME.colors.accent3 });
-s.addText([
-  { text: "Recall may affect your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
-  { text: "Same drug, manufacturer unknown. She is asked to check the label, not told she is affected. 45 of 100 FDA recalls carry no usable product identifier, so this is the common case, not the edge case." },
-], { x: 7.75, y: 4.45, w: 4.6, h: 2.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addNotes("The false-alarm argument. A system that cried wolf on every recall would be switched off inside a week.");
-
-
 // A3 - fallback: the caregiver screen
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
@@ -654,264 +668,6 @@ s.addText([
 ], { x: 7.55, y: 1.7, w: 4.8, h: 4.8, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
 s.addNotes("70% reduction, measured on the ten interaction findings reduced to three. Quote that denominator, not the fifteen on screen after the recall beat.");
 
-// 3 — why a system
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Why this is a system, not a prompt", { placeholder: "title" });
-s.addText(
-  "Anyone can ask a chatbot about one drug pair once. That is a question, and it is answered and forgotten.",
-  { x: M, y: 1.45, w: W - 2 * M, h: 0.6, fontSize: 16, color: THEME.colors.accent5, isTextBox: true, italic: true }
-);
-const steps = [
-  ["Recall published", "03:00 on a Tuesday, nobody is awake"],
-  ["Checked automatically", "Against one patient's specific product code"],
-  ["Routed by severity", "Only serious findings reach a caregiver"],
-  ["Recorded", "Who saw what, and when, append-only"],
-];
-steps.forEach(([k, v], i) => {
-  const x = M + i * 3.017;
-  card(s, { x, y: 2.4, w: 2.85, h: 2.5 });
-  s.addShape(pres.ShapeType.ellipse, { x: x + 0.25, y: 2.65, w: 0.6, h: 0.6,
-    fill: { color: THEME.colors.accent1 }, line: { width: 0 }, objectName: "step-dot" });
-  s.addText(String(i + 1), { x: x + 0.25, y: 2.72, w: 0.6, h: 0.45, fontSize: 18, bold: true,
-    align: "center", color: "FFFFFF", isTextBox: true, margin: 0 });
-  s.addText(k, { x: x + 0.25, y: 3.4, w: 2.35, h: 0.6, fontSize: 15, bold: true,
-    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-  s.addText(v, { x: x + 0.25, y: 4.0, w: 2.35, h: 0.8, fontSize: 12,
-    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-});
-s.addText(
-  "That is scheduling, idempotency, normalisation, authorization and auditability - a systems problem.",
-  { x: M, y: 5.3, w: W - 2 * M, h: 0.5, fontSize: 15, bold: true, color: THEME.colors.dk2, isTextBox: true }
-);
-s.addNotes("The 'couldn't ChatGPT do this?' question, answered before it is asked.");
-
-// 5 — the stack
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("What it is built from", { placeholder: "title" });
-const stack = [
-  ["Frontend", "React 19 · TypeScript · Vite", "2,862 lines"],
-  ["API", "FastAPI · Pydantic v2", "4,234 lines"],
-  ["Data", "PostgreSQL 16 · SQLAlchemy · Alembic", "4 migrations"],
-  ["Background", "Celery · Celery Beat · Redis", "3 scheduled jobs"],
-  ["Quality", "pytest · GitHub Actions CI", "201 tests"],
-];
-stack.forEach(([layer, tech, metric], i) => {
-  const y = 1.55 + i * 0.92;
-  card(s, { x: M, y, w: 8.1, h: 0.78 });
-  s.addText(layer, { x: M + 0.22, y: y + 0.2, w: 1.7, h: 0.4, fontSize: 14, bold: true,
-    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
-  s.addText(tech, { x: M + 2.0, y: y + 0.2, w: 4.0, h: 0.4, fontSize: 13,
-    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-  s.addText(metric, { x: M + 6.1, y: y + 0.2, w: 1.9, h: 0.4, fontSize: 13, bold: true,
-    align: "right", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-});
-card(s, { x: 9.3, y: 1.55, w: 3.3, h: 4.15, fill: THEME.colors.dk2 });
-s.addText("Modular monolith", { x: 9.52, y: 1.8, w: 2.9, h: 0.4, fontSize: 15, bold: true,
-  color: THEME.colors.accent2, isTextBox: true, margin: 0 });
-s.addText(
-  "Microservices were considered and rejected.\n\nA three-person team cannot operate a distributed system and also build the thing being distributed.\n\nModule boundaries are still real - no service imports the HTTP layer.",
-  { x: 9.52, y: 2.3, w: 2.9, h: 3.2, fontSize: 12, color: "DCEAF2", isTextBox: true, margin: 0 }
-);
-s.addNotes("Keep this brief - 30 seconds. The interesting slides come next.");
-
-// 8 — recalls
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Recalls: saying how sure we are", { placeholder: "title" });
-s.addText(
-  "We sampled 100 current FDA enforcement reports. 45 carry no product identifier at all.",
-  { x: M, y: 1.4, w: W - 2 * M, h: 0.5, fontSize: 16, color: THEME.colors.dk1, isTextBox: true }
-);
-card(s, { x: M, y: 2.1, w: 5.9, h: 3.4, fill: "E9F6F2", line: THEME.colors.accent2 });
-s.addText("CONFIRMED", { x: M + 0.3, y: 2.35, w: 5.3, h: 0.45, fontSize: 18, bold: true,
-  color: "02765E", isTextBox: true, margin: 0 });
-s.addText("The recall names the exact product code the patient holds.",
-  { x: M + 0.3, y: 2.85, w: 5.3, h: 0.6, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addText("\u201CRecall affects your Metformin\u201D", { x: M + 0.3, y: 3.6, w: 5.3, h: 0.5,
-  fontSize: 17, bold: true, italic: true, color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText("55 of 100 sampled recalls", { x: M + 0.3, y: 4.75, w: 5.3, h: 0.4, fontSize: 13,
-  color: THEME.colors.accent5, isTextBox: true, margin: 0 });
-
-card(s, { x: 6.9, y: 2.1, w: 5.7, h: 3.4, fill: "FBF3DC", line: THEME.colors.accent3 });
-s.addText("POSSIBLE", { x: 7.2, y: 2.35, w: 5.1, h: 0.45, fontSize: 18, bold: true,
-  color: "8A6D12", isTextBox: true, margin: 0 });
-s.addText("Same drug, but the notice identifies no manufacturer. We genuinely do not know.",
-  { x: 7.2, y: 2.85, w: 5.1, h: 0.6, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addText("\u201CMay affect - check the label\u201D", { x: 7.2, y: 3.6, w: 5.1, h: 0.5,
-  fontSize: 17, bold: true, italic: true, color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText("45 of 100 sampled recalls", { x: 7.2, y: 4.75, w: 5.1, h: 0.4, fontSize: 13,
-  color: THEME.colors.accent5, isTextBox: true, margin: 0 });
-
-s.addText(
-  "Alert on drug name alone and you tell a patient they are affected 45% of the time without knowing. Two false alarms and they stop reading all of them - including the one that was real.",
-  { x: M, y: 5.7, w: W - 2 * M, h: 0.7, fontSize: 14, bold: true, color: THEME.colors.dk2, isTextBox: true }
-);
-s.addNotes("The false-alarm argument is the one non-technical markers find most persuasive.");
-
-// 9 — consent and routing
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Consent is the authorization rule", { placeholder: "title" });
-bullets(s, [
-  "A caregiver sees a patient only through a grant the patient created and can revoke",
-  "The grant is re-checked on every single request - revocation bites on the next one, not at session expiry",
-  "A revoked grant is kept, greyed out: who had access and until when is part of what makes consent meaningful",
-  "An unknown patient and an unauthorized one return identical 403s, so status codes cannot be used to enumerate who exists",
-], { y: 1.5, w: 7.4, h: 3.0, fontSize: 15 });
-card(s, { x: 8.4, y: 1.5, w: 4.2, h: 4.1, fill: THEME.colors.lt2 });
-s.addText("Severity routing", { x: 8.65, y: 1.72, w: 3.7, h: 0.4, fontSize: 16, bold: true,
-  color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText("Maria sees", { x: 8.65, y: 2.3, w: 3.7, h: 0.3, fontSize: 12,
-  color: THEME.colors.accent5, isTextBox: true, margin: 0 });
-s.addText("10 findings", { x: 8.65, y: 2.58, w: 3.7, h: 0.55, fontSize: 30, bold: true,
-  color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText("3 severe · 5 moderate · 2 mild", { x: 8.65, y: 3.12, w: 3.7, h: 0.3, fontSize: 11,
-  color: THEME.colors.accent5, isTextBox: true, margin: 0 });
-s.addText("Her daughter sees", { x: 8.65, y: 3.65, w: 3.7, h: 0.3, fontSize: 12,
-  color: THEME.colors.accent5, isTextBox: true, margin: 0 });
-s.addText("3 findings", { x: 8.65, y: 3.93, w: 3.7, h: 0.55, fontSize: 30, bold: true,
-  color: THEME.colors.accent1, isTextBox: true, margin: 0 });
-s.addText("a 70% reduction - and the screen says so out loud rather than letting her assume she sees everything",
-  { x: 8.65, y: 4.55, w: 3.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-s.addNotes("Ten warnings of equal weight is the same as no warnings.");
-
-// 10 — audit
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Consent says what is allowed. The audit log says what happened", { placeholder: "title" });
-const log = [
-  ["consent.invited", "Maria invited Elena", THEME.colors.accent5],
-  ["consent.accepted", "Elena accepted", THEME.colors.accent5],
-  ["patient_record.viewed", "Elena read the record", THEME.colors.accent1],
-  ["consent.revoked", "Maria removed her access", THEME.colors.accent3],
-  ["patient_record.access_denied", "Elena tried again anyway", THEME.colors.accent4],
-];
-log.forEach(([action, meaning, col], i) => {
-  const y = 1.5 + i * 0.75;
-  card(s, { x: M, y, w: 7.6, h: 0.62 });
-  s.addShape(pres.ShapeType.ellipse, { x: M + 0.18, y: y + 0.19, w: 0.24, h: 0.24,
-    fill: { color: col }, line: { width: 0 }, objectName: "dot" });
-  s.addText(action, { x: M + 0.55, y: y + 0.14, w: 3.5, h: 0.35, fontSize: 12.5, bold: true,
-    color: THEME.colors.dk2, fontFace: "Courier New", isTextBox: true, margin: 0 });
-  s.addText(meaning, { x: M + 4.2, y: y + 0.14, w: 3.2, h: 0.35, fontSize: 12.5,
-    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-});
-card(s, { x: 8.7, y: 1.5, w: 3.9, h: 3.85, fill: THEME.colors.dk2 });
-s.addText("Why the last row matters", { x: 8.95, y: 1.72, w: 3.4, h: 0.4, fontSize: 15, bold: true,
-  color: THEME.colors.accent2, isTextBox: true, margin: 0 });
-s.addText(
-  "A log that records only successes cannot answer \u201Cdid anyone try?\u201D - and that is usually the question you actually have.\n\nAppend-only is enforced by the ORM, not promised in a comment. Two tests prove it.\n\nAn audit row is written in the same transaction as the action, so there is never an entry for something that did not happen.",
-  { x: 8.95, y: 2.2, w: 3.4, h: 3.0, fontSize: 11.5, color: "DCEAF2", isTextBox: true, margin: 0 }
-);
-s.addNotes("Run the psql query live here if the terminal is already up. Read the log bottom to top.");
-
-// 13 — testing
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("Testing and continuous integration", { placeholder: "title" });
-stat(s, { x: M, y: 1.5, w: 2.7, value: "201", label: "automated tests" });
-stat(s, { x: M + 2.9, y: 1.5, w: 2.7, value: "16", label: "test files" });
-stat(s, { x: M + 5.8, y: 1.5, w: 2.7, value: "4", label: "CI checks per push" });
-stat(s, { x: M + 8.7, y: 1.5, w: 2.7, value: "0", label: "duplicates over\n3 full re-runs" });
-bullets(s, [
-  "Tests run against a real PostgreSQL, not SQLite - the application depends on real constraint behaviour, and a suite testing something you do not ship is not testing",
-  "Access control is tested through real HTTP with real tokens: a unit test proves the permission function works, not that the route uses it",
-  "Every test runs in a transaction that is rolled back, so the suite is safe to run a hundred times",
-  "CI runs tests, type checking, linting and a migration check on every push - as parallel jobs, so one cannot mask the other",
-], { y: 3.5, h: 2.3, fontSize: 14 });
-s.addNotes("Mention that CI was added late and immediately found a real defect - next slide.");
-
-// 14 — the CI catch
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("CI tested the app, but not the thing that deploys it", { placeholder: "title" });
-card(s, { x: M, y: 1.5, w: 5.9, h: 2.1, fill: THEME.colors.lt2 });
-s.addText("What we found", { x: M + 0.3, y: 1.72, w: 5.3, h: 0.35, fontSize: 14, bold: true,
-  color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText(
-  "The test suite builds its schema from the models and never runs Alembic. So a broken migration had always passed CI.",
-  { x: M + 0.3, y: 2.12, w: 5.3, h: 1.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
-);
-card(s, { x: 6.9, y: 1.5, w: 5.7, h: 2.1, fill: "FBE9EB", line: THEME.colors.accent4 });
-s.addText("The defect it exposed", { x: 7.2, y: 1.72, w: 5.1, h: 0.35, fontSize: 14, bold: true,
-  color: "8C2430", isTextBox: true, margin: 0 });
-s.addText(
-  "The initial migration dropped its tables but left all 11 ENUM types behind. The second upgrade died on \u201Ctype user_role already exists\u201D.",
-  { x: 7.2, y: 2.12, w: 5.1, h: 1.2, fontSize: 14, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
-);
-card(s, { x: M, y: 3.9, w: W - 2 * M, h: 1.9, fill: THEME.colors.dk2 });
-s.addText("The migration chain was one-way", { x: M + 0.35, y: 4.15, w: 11.3, h: 0.5,
-  fontSize: 20, bold: true, color: THEME.colors.accent2, isTextBox: true, margin: 0 });
-s.addText(
-  "A deploy could be rolled back but never re-applied - and you would discover that at the exact moment you were already rolling back. CI now runs upgrade, downgrade, upgrade on every push.",
-  { x: M + 0.35, y: 4.7, w: 11.3, h: 0.9, fontSize: 15, color: "DCEAF2", isTextBox: true, margin: 0 }
-);
-s.addNotes("A good answer to 'what would you have done differently' - test the deployment path, not just the app.");
-
-// 15 — evaluation summary
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("What we measured, and what it does not prove", { placeholder: "title" });
-const results = [
-  ["25%", "of real interactions missed by name matching alone", THEME.colors.accent4],
-  ["45 / 100", "FDA recalls carry no product identifier", THEME.colors.accent3],
-  ["70%", "fewer findings reach a caregiver", THEME.colors.accent1],
-  ["7.2 ms", "median evaluation time", THEME.colors.accent1],
-];
-results.forEach(([v, l, col], i) => {
-  const x = M + i * 3.017;
-  card(s, { x, y: 1.5, w: 2.85, h: 2.0 });
-  s.addText(v, { x: x + 0.15, y: 1.72, w: 2.55, h: 0.75, fontSize: 32, bold: true,
-    align: "center", color: col, isTextBox: true, margin: 0 });
-  s.addText(l, { x: x + 0.15, y: 2.5, w: 2.55, h: 0.85, fontSize: 12, align: "center",
-    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-});
-card(s, { x: M, y: 3.8, w: W - 2 * M, h: 2.0, fill: "FBF3DC", line: THEME.colors.accent3 });
-s.addText("Threats to validity", { x: M + 0.35, y: 4.0, w: 11.3, h: 0.4, fontSize: 16, bold: true,
-  color: "8A6D12", isTextBox: true, margin: 0 });
-s.addText(
-  [
-    { text: "The 15-medication panel was chosen, not sampled. It is realistic, not representative.", options: { bullet: true, breakLine: true } },
-    { text: "One interaction dataset, so this measures internal consistency and never completeness.", options: { bullet: true, breakLine: true } },
-    { text: "The recall sample is a snapshot of one day, not a longitudinal study.", options: { bullet: true, breakLine: true } },
-    { text: "No clinical validation. Nothing here says SafeMed improves anyone's health.", options: { bullet: true } },
-  ],
-  { x: M + 0.35, y: 4.45, w: 11.3, h: 1.25, fontSize: 13, color: THEME.colors.dk1, isTextBox: true, paraSpaceAfter: 4 }
-);
-s.addNotes("State the limits yourself. A marker who finds a limitation you did not mention stops believing the rest.");
-
-// 17 — team and process
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-s.hidden = true;
-s.addText("How we worked", { placeholder: "title" });
-const team = [
-  ["Victory Orobosa", "Project Leader, Full-Stack", "Data model, safety engine, RxNorm and recall integration, dose scheduling, AI guardrails, both frontends, CI, evaluation"],
-  ["Chima Onochie", "Backend and Data Integration", "JWT authentication, consent grants and RBAC, caregiver endpoints, the append-only audit log"],
-  ["Pacifique Mugisha", "Security, Testing and Deployment", "Accessible login and registration, form validation and its tests, API client error handling"],
-];
-team.forEach(([n, r, c], i) => {
-  const y = 1.5 + i * 1.3;
-  card(s, { x: M, y, w: 8.3, h: 1.15 });
-  s.addText(n, { x: M + 0.25, y: y + 0.12, w: 2.6, h: 0.35, fontSize: 14, bold: true,
-    color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-  s.addText(r, { x: M + 0.25, y: y + 0.48, w: 2.6, h: 0.5, fontSize: 11,
-    color: THEME.colors.accent1, isTextBox: true, margin: 0 });
-  s.addText(c, { x: M + 3.0, y: y + 0.15, w: 5.1, h: 0.9, fontSize: 11.5,
-    color: THEME.colors.dk1, isTextBox: true, margin: 0 });
-});
-card(s, { x: 9.5, y: 1.5, w: 3.1, h: 3.95, fill: THEME.colors.lt2 });
-s.addText("Process", { x: 9.72, y: 1.7, w: 2.7, h: 0.35, fontSize: 15, bold: true,
-  color: THEME.colors.dk2, isTextBox: true, margin: 0 });
-s.addText(
-  "47 commits\nFeature branches and pull requests\nCI green on every push\nCode review before merge, with findings addressed in follow-up commits rather than silently amended\nGitHub Issues and a project board",
-  { x: 9.72, y: 2.15, w: 2.7, h: 3.1, fontSize: 11.5, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
-);
-s.addNotes("Mention the integration conflict honestly - duplicated work, what caused it, what changed.");
-
-// PPTX_OUT lets you build somewhere else when PowerPoint has the real file
-// open - Windows locks it, and the build fails with EBUSY.
 const out = process.env.PPTX_OUT || path.join(__dirname, "..", "SafeMed_Final_Presentation.pptx");
 pres.writeFile({ fileName: out }).then(async () => {
   if (applyTheme) await applyTheme(out, THEME);
