@@ -195,7 +195,7 @@ s.addText(
 );
 s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
-s.addNotes("[0:00-0:20] " +
+s.addNotes("[0:00-0:20 · Pacifique] " +
   "Introduce the team and roles in one sentence each. Do not open the app yet - the problem has to land first."
 );
 
@@ -228,7 +228,7 @@ s.addText(
   "None of this information is anywhere near the person actually taking the tablets.\n\nAnd none of it is watching continuously.",
   { x: 8.75, y: 2.3, w: 3.6, h: 3.4, fontSize: 15, color: "E8F2F7", isTextBox: true, margin: 0 }
 );
-s.addNotes("[0:20-1:05] " +
+s.addNotes("[0:20-1:05 · Pacifique] " +
   "45 seconds, no screen. The information is public - the gap is distribution and monitoring, not knowledge."
 );
 
@@ -263,7 +263,7 @@ bullets(s, [
   "Severity would be invented rather than read from a source",
   "Turn the AI off in SafeMed and every finding still works - the full test suite passes with it disabled",
 ], { y: 4.15, h: 2.1, fontSize: 15 });
-s.addNotes("[1:05-1:50] " +"This single slide is the thesis of the project. Do not rush it.");
+s.addNotes("[1:05-1:50 · Victory] " +"This single slide is the thesis of the project. Do not rush it.");
 
 pres.addSection({ title: "Live demonstration" });
 
@@ -274,8 +274,8 @@ s.addText(
   "Maria's list and what it found  ·  the daily check-in  ·  a live FDA recall  ·  her daughter's view  ·  consent revoked  ·  the audit log",
   { placeholder: "body" }
 );
-s.addNotes("[1:50-6:20 | 4.5 min] " +
-  "Six beats, 4.5 min - PRESENTATION_SCRIPT.md section 6. B1 her list and B2 the findings (Victory), B3 the daily check-in (Pacifique), B4 the live FDA recall (Victory), B5 the caregiver view and B6 revoke plus the audit log (Chima). If a beat fails, say one sentence and move on - never debug live. Slides 5, 6 and 7 carry the talk on their own, and appendix slides 10-12 are this demo as screenshots."
+s.addNotes("[1:50-6:20 · 4.5 min · all three] " +
+  "Six beats, 4.5 min - PRESENTATION_SCRIPT.md section 6. B1 her list and B2 the findings (Victory), B3 the daily check-in and B4 the live FDA recall (both Pacifique), B5 the caregiver view and B6 revoke plus the audit log (Chima). If a beat fails, say one sentence and move on - never debug live. Slides 5, 6 and 7 carry the talk on their own, and appendix slides 10-12 are this demo as screenshots."
 );
 
 pres.addSection({ title: "What we found" });
@@ -304,7 +304,7 @@ s.addText(
   "A safety check that quietly finds zero looks exactly like good news. That is the failure mode that matters here - and it is why every medication is resolved to an RXCUI and matched by identifier, not by name.",
   { x: M + 0.3, y: 4.85, w: 11.4, h: 0.9, fontSize: 15, color: "F6DDE1", isTextBox: true, margin: 0 }
 );
-s.addNotes("[6:20-7:10] " +
+s.addNotes("[6:20-7:10 · Victory] " +
   "This is the strongest moment in the whole presentation. Slow down. Markers have seen projects that work; they have seen few students explain an invisible bug and what changed so it cannot recur."
 );
 
@@ -339,7 +339,7 @@ s.addText(
   "Acetylsalicylic acid + Warfarin  (Major)\nAcetylsalicylic acid + Ibuprofen  (Major)\nAcetaminophen + Warfarin  (Moderate)",
   { x: 7.82, y: 4.62, w: 4.7, h: 0.9, fontSize: 12, color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
-s.addNotes("[7:10-8:00] " +"Name matching recovers only 75% of what the same dataset holds for the same patient.");
+s.addNotes("[7:10-8:00 · Chima] " +"Name matching recovers only 75% of what the same dataset holds for the same patient.");
 
 // 11 — AI boundary
 s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "What we found" });
@@ -365,7 +365,7 @@ s.addText(
   "Turn the AI off completely and every finding still works. The AI makes SafeMed easier to understand. It is never what makes it correct.",
   { x: M, y: 5.0, w: W - 2 * M, h: 0.8, fontSize: 17, bold: true, color: THEME.colors.accent3, isTextBox: true }
 );
-s.addNotes("[8:00-8:45] " +"If asked how much is AI-generated: answer honestly and specifically, and point at the handbook.");
+s.addNotes("[8:00-8:45 · Chima] " +"If asked how much is AI-generated: answer honestly and specifically, and point at the handbook.");
 
 pres.addSection({ title: "Closing" });
 
@@ -390,7 +390,7 @@ bullets(s, [
   "Notification delivery with status and retry",
   "Alerting on repeated refused access attempts",
 ], { x: 6.9, y: 1.9, w: 5.7, h: 3.4, fontSize: 14 });
-s.addNotes("[8:45-9:20] " +"Having a precise answer here is worth more than having fewer limitations.");
+s.addNotes("[8:45-9:20 · Chima] " +"Having a precise answer here is worth more than having fewer limitations.");
 
 // 18 — close
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Closing" });
@@ -409,7 +409,7 @@ s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
 s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSize: 14,
   color: "7FA3B8", isTextBox: true });
-s.addNotes("[9:20-9:50] " +"End here. Take questions - two minutes, so about three of them. PRESENTATION_SCRIPT.md section 7 has prepared answers for seven; say an appendix slide number out loud if an answer needs a screen.");
+s.addNotes("[9:20-9:50 · Pacifique] " +"End here. Take questions - two minutes, so about three of them. PRESENTATION_SCRIPT.md section 7 has prepared answers for seven; say an appendix slide number out loud if an answer needs a screen.");
 
 pres.addSection({ title: "Appendix" });
 // ---- APPENDIX SLIDES INSERTED BELOW ----

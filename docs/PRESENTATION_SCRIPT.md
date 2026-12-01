@@ -40,10 +40,10 @@ The demo is cut from eight minutes to four and a half. What came out:
 | Slide 3 | 1:05 | 0:45 | The architecture is one arrow | Victory |
 | Slide 4 | 1:50 | **4:30** | **Live demonstration** | all three |
 | Slide 5 | 6:20 | 0:50 | The bug that defined the project | Victory |
-| Slide 6 | 7:10 | 0:50 | What we measured | Victory |
-| Slide 7 | 8:00 | 0:45 | Where the AI is, and where it is not | Victory |
+| Slide 6 | 7:10 | 0:50 | What we measured | Chima |
+| Slide 7 | 8:00 | 0:45 | Where the AI is, and where it is not | Chima |
 | Slide 8 | 8:45 | 0:35 | What we did not build | Chima |
-| Slide 9 | 9:20 | 0:30 | What SafeMed argues | Victory |
+| Slide 9 | 9:20 | 0:30 | What SafeMed argues | Pacifique |
 | | 9:50 | | **ten seconds of slack** | |
 | Q&A | | 2:00 | | whoever owns the area |
 
@@ -55,33 +55,72 @@ arithmetic.
 
 ## 3. Who says what, and why
 
-The split follows who built what, which is the only split you can defend if a
-marker asks.
+Nine minutes fifty, three people: **3:17 each.** The split below is within
+twenty seconds of that, and it keeps each person's demo beats together,
+because a demo that changes presenter every forty seconds loses more time to
+handovers than it gains in fairness.
 
-**Victory** — the safety engine, interactions, recalls, the background
-workers, the AI layer, CI and the documents. 51 of the 61 commits. Takes the
-framing, the demo's safety half, and the close.
+| | Total | Takes |
+|---|---|---|
+| **Pacifique** | **3:20** | Slide 1, Slide 2, demo B3–B4, Slide 9 |
+| **Victory** | **3:05** | Slide 3, demo B1–B2, Slide 5 |
+| **Chima** | **3:25** | demo B5–B6, Slide 6, Slide 7, Slide 8 |
 
-**Chima** — authentication and JWT, consent grants, caregiver views and
-role-based access, and the append-only audit log. Takes the consent, caregiver
-and audit section of the demo, and slide 8, because the audit review interface
-is the first thing he would build next.
+**What each person owns in the code**, which is what you say if asked why the
+split is what it is:
 
-**Pacifique** — the account pages, accessibility and the welcome animation,
-the API client, and the integration conflict. Takes the daily check-in part of
-the demo, which is the patient-facing interface he built.
+- **Victory** — the safety engine, interaction matching, recall monitoring,
+  the background workers, the AI layer, CI and the documents. 51 of 61
+  commits.
+- **Chima** — authentication and JWT, consent grants, caregiver views,
+  role-based access and the append-only audit log.
+- **Pacifique** — the account pages, accessibility, the API client, and the
+  integration conflict.
 
-That gives Victory roughly six minutes, Chima two, Pacifique one. **If your
-instructor expects equal speaking time, say so now and we will rebalance** —
-the honest way to do it is to move slides 2 and 3 to Pacifique and slide 6 to
-Chima, not to invent contributions.
+### Three parts you will be presenting outside your own code
 
-**Handovers must be rehearsed.** Three people swapping a clicker mid-demo is
-where team presentations lose thirty seconds. Agree one sentence each:
+Equal time means two of you present material someone else built. That is
+normal and fine — but **learn it properly, because a follow-up question goes
+to the presenter first.**
 
-- Victory → Pacifique: *"Pacifique built the screen she actually uses every day."*
-- Pacifique → Chima: *"Chima will show you what her daughter can see."*
-- Chima → Victory: *"Back to Victory for what nearly went wrong."*
+- **Pacifique, slide 9 and demo B4 (the live recall).** You need the
+  CONFIRMED-versus-POSSIBLE rule cold: a recall is confirmed only when it
+  names the exact product code on her record, and 45 of 100 FDA recalls carry
+  no usable identifier. Read [EVALUATION.md](EVALUATION.md) once.
+- **Chima, slides 6 and 7.** You need where the 25%, 45% and 70% came from,
+  and the three AI rules. Read EVALUATION.md and `app/services/ai_explainer.py`
+  — the eleven forbidden patterns are a list you can skim in two minutes.
+
+**If a question goes past what you know, hand it over out loud:** *"Victory
+measured that — Victory?"* That reads as a team that knows its own work. What
+reads badly is guessing.
+
+### The running order, and the six handovers
+
+| | Who | What | Length |
+|---|---|---|---|
+| 1 | Pacifique | Slides 1–2 | 1:05 |
+| 2 | Victory | Slide 3, then demo B1–B2 | 2:15 |
+| 3 | Pacifique | demo B3–B4 | 1:45 |
+| 4 | Chima | demo B5–B6 | 1:15 |
+| 5 | Victory | Slide 5 | 0:50 |
+| 6 | Chima | Slides 6–8 | 2:10 |
+| 7 | Pacifique | Slide 9 | 0:30 |
+
+Six handovers is the price of an equal split. They cost about four seconds
+each if rehearsed and twenty if not, so rehearse them — with the actual laptop
+and the actual clicker:
+
+1. Pacifique → Victory: *"Victory built the engine that decides what counts as dangerous."*
+2. Victory → Pacifique: *"Pacifique built the screen she actually uses every day."*
+3. Pacifique → Chima: *"Chima will show you what her daughter can see."*
+4. Chima → Victory: *"Back to Victory for what nearly went wrong."*
+5. Victory → Chima: *"Chima has the numbers we got out of that."*
+6. Chima → Pacifique: *"Pacifique will close."*
+
+**Decide who holds the clicker.** Simplest is one driver the whole way —
+Victory, since he drives the demo — with the other two speaking while he
+advances. Passing a laptop three times is three chances to lose the display.
 
 ---
 
@@ -126,16 +165,16 @@ Then, before anyone is watching:
 Say these in your own words. The sentences in **bold** are the ones that carry
 the argument — those, say close to verbatim.
 
-### Slide 1 — Title · 0:00–0:20 · Victory
+### Slide 1 — Title · 0:00–0:20 · Pacifique
 
 > "SafeMed is continuous medication safety monitoring with caregiver alerts.
-> I'm Victory — I built the safety engine, the recall monitoring and the
-> background jobs. Chima built authentication, consent and the audit log.
-> Pacifique built the patient interface and the API client."
+> I'm Pacifique — I built the patient interface and the API client. Chima
+> built authentication, consent and the audit log. Victory built the safety
+> engine, the recall monitoring and the background jobs."
 
 Do not open the app yet. Twenty seconds, then move.
 
-### Slide 2 — The problem · 0:20–1:05 · Victory
+### Slide 2 — The problem · 0:20–1:05 · Pacifique
 
 > "The FDA estimates medication errors injure around 1.3 million people a year
 > in the United States. **Most of that is not one bad prescription. It is two
@@ -183,7 +222,7 @@ See section 6. Come back to slide 5 when the demo ends.
 > wrong and sends her to a pharmacist. A green screen that says 'no safety
 > concerns found' tells her she is fine, and she stops looking."
 
-### Slide 6 — What we measured · 7:10–8:00 · Victory
+### Slide 6 — What we measured · 7:10–8:00 · Chima
 
 > "So we stopped guessing and measured it. Across a fifteen-medication panel,
 > name matching alone finds 63 of the 84 interactions the dataset actually
@@ -201,7 +240,7 @@ See section 6. Come back to slide 5 when the demo ends.
 Say that last sentence. A marker who finds a limitation you did not name stops
 trusting the numbers you did.
 
-### Slide 7 — Where the AI is, and where it is not · 8:00–8:45 · Victory
+### Slide 7 — Where the AI is, and where it is not · 8:00–8:45 · Chima
 
 > "There is a language model in this system, and the interesting part is what
 > it is not allowed to do.
@@ -237,7 +276,7 @@ trusting the numbers you did.
 > the application, not in the database: direct database access can still alter
 > history. Real tamper-evidence needs cryptographic chaining."
 
-### Slide 9 — What SafeMed argues · 9:20–9:50 · Victory
+### Slide 9 — What SafeMed argues · 9:20–9:50 · Pacifique
 
 > "SafeMed delivers medication management, continuous safety and recall
 > monitoring, consent-based caregiver alerting, role-based access control and
@@ -257,7 +296,8 @@ trusting the numbers you did.
 
 ## 6. The demo, compressed to 4:30
 
-Six beats. Times are elapsed within the demo.
+Six beats, in three contiguous blocks: **Victory B1–B2, Pacifique B3–B4,
+Chima B5–B6.** Times are elapsed within the demo.
 
 ### B1 · 0:00–0:20 · Maria's list · Victory
 
@@ -307,9 +347,9 @@ Tap **I took it** on one dose. Read the number off the screen before and after.
 > information than one who says nothing — penalising her for honesty would
 > teach her to stop."
 
-*Handover: "Back to Victory for the part that is live."*
+Stay on the clicker — B4 is yours too.
 
-### B4 · 2:05–3:15 · A live FDA recall · Victory
+### B4 · 2:05–3:15 · A live FDA recall · Pacifique
 
 Run the command in the visible terminal:
 
@@ -367,12 +407,26 @@ docker compose exec db psql -U safemed -d safemed -c "SELECT created_at, action,
 
 Stop. Go to slide 5.
 
+*Handover: "Back to Victory for what nearly went wrong."*
+
 ---
 
 ## 7. Q&A — two minutes
 
 That is roughly **three questions**. Answer in forty seconds each. If an answer
 needs a screen, say the appendix slide number out loud to your clicker-holder.
+
+**Who answers what.** Agree this beforehand so you are not looking at each
+other. Interactions, recalls, measurement, AI, CI, deployment → Victory.
+Authentication, consent, caregiver access, the audit log → Chima. The
+interface, accessibility, the API client, how the team worked → Pacifique.
+Anything else → whoever the question was aimed at, and **hand over out loud if
+it is not yours.**
+
+The questions below are grouped. The first six are the likely ones; the rest
+are there so nothing lands cold.
+
+### The ones you will almost certainly get
 
 **"Couldn't ChatGPT just tell you about drug interactions?"**
 
@@ -420,6 +474,127 @@ needs a screen, say the appendix slide number out loud to your clicker-holder.
 > the stack, because the compose file mounts the source over the container's
 > own copy, which means `compose up` alone never proves the image works.
 
+### On the engineering
+
+**"Why PostgreSQL and not SQLite?"** *(Victory)*
+
+> The application depends on server-side defaults and real constraint
+> enforcement. A test suite running against a different database is testing
+> something we do not ship. It cost us a container and bought us tests that
+> mean something.
+
+**"Why a background worker? Why not just check when she opens the app?"** *(Victory)*
+
+> Because the whole claim is continuous monitoring. A recall published on
+> Tuesday should be found on Tuesday, whether or not she opens the app. The
+> recall job runs hourly and nothing about it depends on a user being present.
+
+**"How do you know your tests are testing anything?"** *(Victory)*
+
+> The best evidence is a test that asserts a failure. `test_interactions.py`
+> has one that asserts name matching returns an empty list for aspirin and
+> warfarin — the bug, pinned so it cannot come back silently. And the tests run
+> against real PostgreSQL in CI, not a stub.
+
+**"What happens if DDInter or openFDA goes down?"** *(Victory)*
+
+> Every external call returns empty rather than raising. A missed polling cycle
+> is recoverable; a crashed worker is not. The trade is that a failure is
+> quiet, which is exactly the thing that bit us once — so the import now
+> reports counts, and the seed refuses to run against an empty dataset.
+
+**"Could a caregiver see a patient they aren't connected to?"** *(Chima)*
+
+> No, and it is re-checked on every request rather than at login. A caregiver
+> asking for a patient they have no grant for, and a caregiver asking for a
+> patient who does not exist, get byte-identical 403s — so the error cannot be
+> used to discover who exists.
+
+**"Why 'append-only' if it's just a normal table?"** *(Chima)*
+
+> Fair. The application cannot update or delete a row — that is enforced in
+> code and tested. Anyone with direct database access still can. Real
+> tamper-evidence needs cryptographic chaining, and we say so in the
+> limitations rather than claiming more than we built.
+
+### On the AI, which this course cares about
+
+**"How much of this is AI-generated?"** *(whoever is asked — answer for yourself)*
+
+> Be specific and do not hedge. Name what you decided, and demonstrate that you
+> can explain it. The honest framing: AI was used as a tool throughout, under
+> the rule that we had to understand and be able to defend everything — and
+> the handbook exists because of that rule. Then invite the follow-up: "ask me
+> about any file."
+
+**"If the AI wrote code, how do you know it's right?"** *(Victory)*
+
+> The same way we would with any code we did not write from scratch: 197 tests,
+> type checking and linting on every push, and a measurement of the thing we
+> were most likely to get wrong. The 25% figure exists because we did not trust
+> our own assumption about drug names.
+
+**"What stops the model giving medical advice?"** *(Chima)*
+
+> Three layers. It never decides severity — that is settled before any model
+> runs. It never receives patient data. And every response is matched against
+> eleven forbidden patterns and discarded if it hits one. That last layer fires
+> in practice: on the recall findings the model wrote "do not stop taking your
+> medication" and we threw the whole explanation away.
+
+**"Isn't throwing away a correct answer a bug?"** *(Chima)*
+
+> It is a false positive we chose. A rejected explanation costs nicer wording.
+> An accepted one that told a patient to stop a medication costs something
+> else. We could special-case the negation, but a filter that reasons about
+> "not" is a filter that can be talked around.
+
+### On process and scope
+
+**"How did the three of you actually divide the work?"** *(Pacifique)*
+
+> By feature, on separate branches: Chima took authentication, consent and
+> audit; I took the account pages and the API client; Victory took the safety
+> engine and the workers. The git history shows it.
+
+**"Did you hit any integration problems?"** *(Pacifique — answer honestly)*
+
+> Yes. We both wrote an API client for the same screens on the same day and
+> neither of us had pulled first. We resolved it by hand and agreed on file
+> ownership afterwards. It cost us a few hours and it is written up in the
+> report as a retrospective, not an excuse.
+
+**"What would you do differently?"** *(Victory)*
+
+> Add CI on day one. We added it late, and the first thing it found was that
+> our migrations had never been run against an empty database — the tests were
+> building the schema a different way, so two paths had disagreed for weeks
+> with no symptom.
+
+**"What is the single biggest weakness?"** *(Victory)*
+
+> One interaction dataset. Everything we measure is internal consistency. We
+> cannot make a claim about completeness, and a second source is the thing that
+> would change that.
+
+**"Who is this for? Would a real patient use it?"** *(Pacifique)*
+
+> It is designed for someone like Maria — 18px minimum text, 44px touch
+> targets, colour never carrying meaning on its own, and plain language. We
+> have not done user testing with older adults, which is the honest limit on
+> that claim.
+
+### If you are asked something you did not prepare
+
+Say one of these, and mean it:
+
+> "I don't know — what I do know is X, and I'd want to check before I guessed."
+
+> "We didn't measure that, so I'd be speculating."
+
+Markers reward a student who can mark the edge of their own knowledge. They
+punish a confident wrong answer, and so does the subject matter.
+
 ---
 
 ## 8. If something breaks
@@ -460,7 +635,82 @@ agree with them and say which number you measured.
 
 ---
 
-## 10. What to actually rehearse
+## 10. The documents, and what each one is for
+
+Nine documents exist. **Check the syllabus for what is actually required** —
+this list is what the project has, not what the course asks for, and only you
+can match the two.
+
+| Document | What it is | Who needs it |
+|---|---|---|
+| `FINAL_REPORT.pdf` | The main deliverable: problem, design, implementation, evaluation, retrospective, limitations | Submission |
+| `REQUIREMENTS.pdf` | BR / UR / FR / NFR / AIR, each with the test that proves it | Submission |
+| `DESIGN.pdf` | Architecture, four views, ER diagram, sequence diagrams | Submission |
+| `EVALUATION.pdf` | Method and results for the 25%, 45%, 70% figures | Submission |
+| `SafeMed_Final_Presentation.pptx` | The deck | The day |
+| `README.md` | How a stranger runs it, in five steps | Whoever opens the repo first |
+| `PRESENTATION_SCRIPT.pdf` | This file | You, rehearsing |
+| `DEMO.md` | Setup checklist and the full nine-beat demo | You, on the day |
+| `HANDBOOK.pdf` | The 42-page explanation of every decision | You, preparing for questions |
+
+The PDFs are **generated** from the Markdown — the Markdown is the source of
+truth, and `docs/*.pdf` is git-ignored precisely so the two cannot drift. That
+means **you must rebuild them after any edit**, and before you submit:
+
+```powershell
+cd ~/dev/safemed; foreach ($d in "FINAL_REPORT","REQUIREMENTS","DESIGN","EVALUATION","PRESENTATION_SCRIPT","HANDBOOK") { docker compose exec -T api python -m scripts.build_report $d }
+```
+
+---
+
+## 11. Three days: Dec 1, 2, 3
+
+### Monday — make it true
+
+1. **Rebuild every PDF** with the command above, and open two of them to check
+   the tables did not break.
+2. **Clean-checkout test.** This is the one that matters, because it is the
+   path your marker takes:
+   ```powershell
+   cd ~/dev/safemed; docker compose down -v; .\scripts\setup.ps1 -Demo
+   ```
+   It destroys the database and rebuilds everything from nothing — schema,
+   160,235 interactions, demo data. Expect fifteen minutes, mostly the
+   dataset download. If it works, NFR-11 is true and you can say so. **Do this
+   Monday, not Wednesday**, so there is time if it does not.
+3. Regenerate the explanations afterwards (`explain_findings`, expect
+   `'ok': 10`), because `down -v` took them with the database.
+4. **Send this script to Chima and Pacifique** and tell them which slides are
+   theirs.
+
+### Tuesday — make it fluent
+
+1. **Each person reads their own parts out loud, alone, three times.** Not in
+   their head.
+2. **Chima** reads `EVALUATION.md` and skims `ai_explainer.py`. **Pacifique**
+   reads `EVALUATION.md`. Twenty minutes each; they are presenting it.
+3. **One full run-through together, timed**, with the real laptop, the real
+   two browser windows, and the real handovers. Expect it to overrun — that is
+   what the run-through is for.
+4. Fix what overran. The demo is the usual culprit, and B2 is where to cut.
+5. **Second full run-through.** Aim for 9:30, not 10:00.
+
+### Wednesday — presentation day
+
+Two hours before: charge the laptop, confirm Docker starts, test the HDMI or
+USB-C adapter on any screen.
+
+Twenty minutes before, in the room, section 4 of this document. In order, no
+improvising.
+
+Five minutes before: both browser windows positioned, terminal sized and
+visible, Do Not Disturb on, notifications off, **phone silent**.
+
+Then stop touching it. Re-seeding at T-minus-two-minutes is how demos die.
+
+---
+
+## 12. What to actually rehearse
 
 In priority order, because you will not have time for all of it.
 
@@ -468,9 +718,9 @@ In priority order, because you will not have time for all of it.
    the bug are what the presentation is. Everything else is support.
 2. **The demo, twice, end to end, on the clock.** Not reading it — doing it.
    Clicking the wrong thing is what costs you the minute you do not have.
-3. **The three handover sentences**, with the actual laptop and the actual
+3. **The six handover sentences**, with the actual laptop and the actual
    clicker.
-4. **The first three Q&A answers**, out loud once each.
+4. **The first six Q&A answers**, out loud once each, by whoever owns them.
 5. Everything else once.
 
 The strongest moment in this talk is not a feature. It is slide 5 — when you
