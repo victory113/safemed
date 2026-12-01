@@ -275,7 +275,7 @@ s.addText(
   { placeholder: "body" }
 );
 s.addNotes("[1:50-6:20 | 4.5 min] " +
-  "Follow DEMO.md. If a beat fails, say one sentence and move on - never debug live. Beats 3, 6 and 7 carry the presentation on their own."
+  "Six beats, 4.5 min - PRESENTATION_SCRIPT.md section 6. B1 her list and B2 the findings (Victory), B3 the daily check-in (Pacifique), B4 the live FDA recall (Victory), B5 the caregiver view and B6 revoke plus the audit log (Chima). If a beat fails, say one sentence and move on - never debug live. Slides 5, 6 and 7 carry the talk on their own, and appendix slides 10-12 are this demo as screenshots."
 );
 
 pres.addSection({ title: "What we found" });
@@ -409,7 +409,7 @@ s.addShape(pres.ShapeType.rect, { x: M, y: 1.95, w: 1.2, h: 0.09,
   fill: { color: THEME.colors.accent2 }, line: { width: 0 }, objectName: "rule" });
 s.addText("github.com/victory113/safemed", { x: M, y: 6.3, w: 8, h: 0.4, fontSize: 14,
   color: "7FA3B8", isTextBox: true });
-s.addNotes("[9:20-9:50] " +"End here. Take questions. The Q&A section of DEMO.md has prepared answers for the six most likely.");
+s.addNotes("[9:20-9:50] " +"End here. Take questions - two minutes, so about three of them. PRESENTATION_SCRIPT.md section 7 has prepared answers for seven; say an appendix slide number out loud if an answer needs a screen.");
 
 pres.addSection({ title: "Appendix" });
 // ---- APPENDIX SLIDES INSERTED BELOW ----
