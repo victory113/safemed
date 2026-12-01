@@ -15,13 +15,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# The $# guard is for macOS, which still ships bash 3.2: there, "$@" with no
+# positional parameters can trip "unbound variable" under set -u.
 DEMO=0
-for arg in "$@"; do
-    case "$arg" in
-        --demo) DEMO=1 ;;
-        *) echo "unknown option: $arg" >&2; exit 2 ;;
-    esac
-done
+if [ "$#" -gt 0 ]; then
+    for arg in "$@"; do
+        case "$arg" in
+            --demo) DEMO=1 ;;
+            *) echo "unknown option: $arg" >&2; exit 2 ;;
+        esac
+    done
+fi
 
 step() { printf '\n[%s] %s\n' "$1" "$2"; }
 ok()   { printf '    %s\n' "$1"; }
