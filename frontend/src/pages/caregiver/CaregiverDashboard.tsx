@@ -22,6 +22,7 @@ import type {
 } from "../../api/types";
 import { Alert, Badge, Button, Card } from "../../components";
 import { errorMessage } from "../../session/errors";
+import { AppShell } from "../../shell/AppShell";
 import { useSession } from "../../session/useSession";
 import { doseLabel, doseTime, percent, timestamp } from "../dashboard/format";
 import "../dashboard/dashboard.css";
@@ -315,7 +316,7 @@ function PatientDetail({ patient }: { patient: CaregiverPatient }) {
 }
 
 export function CaregiverDashboard() {
-  const { user, logOut } = useSession();
+  const { user } = useSession();
   const [patients, setPatients] = useState<CaregiverPatient[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -358,44 +359,8 @@ export function CaregiverDashboard() {
   const selected = patients?.find((p) => p.id === selectedId) ?? null;
 
   return (
-    <div className="dash">
-      <a className="sr-only dash-skip" href="#cg-main">
-        Skip to content
-      </a>
-
-      <header className="dash-header">
-        <div className="dash-header__brand">
-          <span className="dash-header__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path
-                d="M16 3 27 7v8c0 7-11 14-11 14S5 22 5 15V7l11-4Z"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="M16 10v12m-6-6h12"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="dash-header__name">SafeMed</span>
-        </div>
-        <div className="dash-header__account">
-          {user && (
-            <span className="dash-header__who">
-              {user.full_name}
-              <span className="dash-header__role">Caregiver</span>
-            </span>
-          )}
-          <button type="button" className="dash-header__out" onClick={logOut}>
-            Log out
-          </button>
-        </div>
-      </header>
-
-      <main id="cg-main" className="dash-main">
+    <AppShell sections={[]} mainId="cg-main">
+      <>
         <div className="dash-greeting">
           <h1>Hello, {user?.full_name?.split(" ")[0] ?? ""}.</h1>
           <p>The people you help look after.</p>
@@ -458,15 +423,15 @@ export function CaregiverDashboard() {
             </>
           )}
         </div>
-      </main>
 
-      <footer className="dash-footer">
-        <span>SafeMed</span>
-        <span>
-          Not a medical device. Does not diagnose or prescribe. Always speak to a
-          doctor or pharmacist.
-        </span>
-      </footer>
-    </div>
+        <footer className="dash-footer">
+          <span>SafeMed</span>
+          <span>
+            Not a medical device. Does not diagnose or prescribe. Always speak to
+            a doctor or pharmacist.
+          </span>
+        </footer>
+      </>
+    </AppShell>
   );
 }

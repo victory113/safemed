@@ -6,6 +6,8 @@
  * SafeMed has to say. The daily check-in comes next, because it is what a
  * patient opens the app to do. Adherence and the medication list follow.
  */
+import { AppShell, type Section } from "../../shell/AppShell";
+import { icons } from "../../shell/icons";
 import { useSession } from "../../session/useSession";
 import { AdherenceSummary } from "./AdherenceSummary";
 import { Caregivers } from "./Caregivers";
@@ -15,8 +17,18 @@ import { TodayDoses } from "./TodayDoses";
 import { useDashboard } from "./useDashboard";
 import "./dashboard.css";
 
+/* The rail's destinations. Every one is a section that exists on this page -
+   there is no entry here for something we have not built. */
+const SECTIONS: Section[] = [
+  { id: "safety", label: "Safety checks", icon: icons.shield },
+  { id: "today", label: "Today's doses", icon: icons.clock },
+  { id: "adherence", label: "Last 7 days", icon: icons.chart },
+  { id: "medications", label: "Medications", icon: icons.pill },
+  { id: "caregivers", label: "Who can see this", icon: icons.people },
+];
+
 export function Dashboard() {
-  const { user, logOut } = useSession();
+  const { user } = useSession();
   const { doses, adherence, findings, medications, loading, error, reload } =
     useDashboard();
 
@@ -33,86 +45,55 @@ export function Dashboard() {
   });
 
   return (
-    <div className="dash">
-      <a className="sr-only dash-skip" href="#dash-main">
-        Skip to content
-      </a>
+    <AppShell sections={SECTIONS}>
+      <div className="dash-greeting">
+        <h1>{firstName ? `Hello, ${firstName}.` : "Hello."}</h1>
+        <p>Here is where things stand today, {today}.</p>
+      </div>
 
-      <header className="dash-header">
-        <div className="dash-header__brand">
-          <span className="dash-header__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path
-                d="M16 3 27 7v8c0 7-11 14-11 14S5 22 5 15V7l11-4Z"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="M16 10v12m-6-6h12"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="dash-header__name">SafeMed</span>
-        </div>
-
-        <div className="dash-header__account">
-          {user && (
-            <span className="dash-header__who">
-              {user.full_name}
-              <span className="dash-header__role">
-                {user.role === "CAREGIVER" ? "Caregiver" : "Patient"}
-              </span>
-            </span>
-          )}
-          <button type="button" className="dash-header__out" onClick={logOut}>
-            Log out
+      {/* A failed load is reported in place. The alternative - an empty
+          dashboard with no explanation - would read as "nothing is wrong",
+          which is the one thing a safety screen must never imply when it
+          does not actually know. */}
+      {error && (
+        <div className="dash-error" role="alert">
+          <p className="dash-error__title">We could not load your information</p>
+          <p>{error}</p>
+          <button type="button" onClick={() => void reload()}>
+            Try again
           </button>
         </div>
-      </header>
+      )}
 
-      <main id="dash-main" className="dash-main">
-        <div className="dash-greeting">
-          <h1>{firstName ? `Hello, ${firstName}.` : "Hello."}</h1>
-          <p>Here is where things stand today, {today}.</p>
-        </div>
-
-        {/* A failed load is reported in place. The alternative - an empty
-            dashboard with no explanation - would read as "nothing is wrong",
-            which is the one thing a safety screen must never imply when it
-            does not actually know. */}
-        {error && (
-          <div className="dash-error" role="alert">
-            <p className="dash-error__title">We could not load your information</p>
-            <p>{error}</p>
-            <button type="button" onClick={() => void reload()}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        {loading ? (
-          <p className="dash-loading" role="status">
-            Loading your information...
-          </p>
-        ) : (
-          !error && (
-            <div className="dash-grid">
-              <div className="dash-col dash-col--main">
+      {loading ? (
+        <p className="dash-loading" role="status">
+          Loading your information...
+        </p>
+      ) : (
+        !error && (
+          <div className="dash-grid">
+            <div className="dash-col dash-col--main">
+              <div id="safety">
                 <SafetyFindings findings={findings} onChange={reload} />
+              </div>
+              <div id="today">
                 <TodayDoses doses={doses} onChange={reload} />
               </div>
-              <div className="dash-col dash-col--side">
+            </div>
+            <div className="dash-col dash-col--side">
+              <div id="adherence">
                 <AdherenceSummary adherence={adherence} />
+              </div>
+              <div id="medications">
                 <Medications medications={medications} onChange={reload} />
+              </div>
+              <div id="caregivers">
                 <Caregivers />
               </div>
             </div>
-          )
-        )}
-      </main>
+          </div>
+        )
+      )}
 
       <footer className="dash-footer">
         <span>SafeMed</span>
@@ -121,6 +102,6 @@ export function Dashboard() {
           your doctor or pharmacist.
         </span>
       </footer>
-    </div>
+    </AppShell>
   );
 }
