@@ -671,6 +671,38 @@ means **you must rebuild them after any edit**, and before you submit:
 cd ~/dev/safemed; foreach ($d in "FINAL_REPORT","REQUIREMENTS","DESIGN","EVALUATION","PRESENTATION_SCRIPT","HANDBOOK") { docker compose exec -T api python -m scripts.build_report $d }
 ```
 
+### Packaging the submission
+
+```powershell
+cd ~/dev/safemed; .\scripts\make-submission.ps1
+```
+
+Writes `SafeMed-submission.zip` beside the repository. It builds from
+`git archive`, so the zip contains exactly what is committed — **`.env` cannot
+travel with it**, and neither can `node_modules` or the database volume — and
+then adds the generated PDFs back, because `docs/*.pdf` is git-ignored and a
+`git archive` on its own would hand your marker the report's source without
+the report.
+
+It refuses to build on an uncommitted tree, on a PDF older than its Markdown,
+or if an API key appears anywhere in the staged files. Commit first, rebuild
+the PDFs first, and it will run clean.
+
+Open the zip once before you submit and check `docs\` holds the four PDFs and
+the `.pptx`.
+
+### The deck plays 1 → 9
+
+The twelve appendix slides are **hidden**: advancing past the close ends the
+show rather than walking into them. To reach one during questions, type its
+number and press Enter while presenting. They look greyed out with a struck
+-through number in the editing view — that is correct, not broken.
+
+**The deck is frozen and Victory owns the file.** A `.pptx` cannot be merged;
+two people editing it means one person's work disappears silently. Send him
+wording changes instead. And nobody runs `build.js` before Wednesday — it
+overwrites the file and discards every PowerPoint edit.
+
 ---
 
 ## 11. Three days: Dec 1, 2, 3
