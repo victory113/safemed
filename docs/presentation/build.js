@@ -278,7 +278,10 @@ bullets(s, [
   "Patient data into a model, asking \"is this safe?\", answers confidently whether or not it is right",
   "No citation, so a pharmacist has nothing to check",
   "Severity would be invented rather than read from a source",
-  "Turn the AI off in SafeMed and every finding still works - the full test suite passes with it disabled",
+  /* The fourth bullet here used to be "turn the AI off and everything still
+     works", which is slide 7's closing line word for word. Saying it twice
+     does not make it twice as true; it just spends the audience's attention
+     on something they are about to hear again. */
 ], { y: 4.15, h: 2.1, fontSize: 15 });
 s.addNotes(`[1:05-1:50] VICTORY
 
@@ -304,6 +307,12 @@ s.addText(
   "Maria's list and what it found  ·  the daily check-in  ·  a live FDA recall  ·  her daughter's view  ·  consent revoked  ·  the audit log",
   { placeholder: "body" }
 );
+/* The screen they are about to see. This slide is up while the presenter
+   switches windows, which is the one moment in the talk with nothing to look
+   at - and if the demo will not start, it is also the only picture of the
+   product the audience would otherwise get. */
+s.addImage({ path: __dirname + "/img/patient-findings.jpg",
+  x: 3.70, y: 3.30, w: 5.90, h: 3.90 });   // 1.513, the image's own aspect
 s.addNotes(`[1:50-6:20 | 4.5 min] ALL THREE - full wording in PRESENTATION_SCRIPT.md s6
 
 VICTORY   B1 Maria's list (20s). Five medications, two prescribers, every one
@@ -357,13 +366,21 @@ s.addText("What the dataset calls it", { x: 7.15, y: 2.42, w: 5.2, h: 0.35, font
   color: "9FD9D2", isTextBox: true, margin: 0 });
 s.addText("Acetylsalicylic acid", { x: 7.15, y: 2.8, w: 5.2, h: 0.6, fontSize: 26, bold: true,
   color: THEME.colors.accent3, isTextBox: true, margin: 0 });
-card(s, { x: M, y: 4.0, w: W - 2 * M, h: 1.9, fill: "5A1F28", line: THEME.colors.accent4 });
-s.addText("No error. No warning. No exception.", { x: M + 0.3, y: 4.25, w: 11.4, h: 0.5,
+card(s, { x: M, y: 4.0, w: 7.2, h: 2.6, fill: "5A1F28", line: THEME.colors.accent4 });
+s.addText("No error. No warning. No exception.", { x: M + 0.3, y: 4.25, w: 6.6, h: 0.5,
   fontSize: 22, bold: true, color: "FFD9DE", isTextBox: true, margin: 0 });
 s.addText(
   "A safety check that quietly finds zero looks exactly like good news. That is the failure mode that matters here - and it is why every medication is resolved to an RXCUI and matched by identifier, not by name.",
-  { x: M + 0.3, y: 4.85, w: 11.4, h: 0.9, fontSize: 15, color: "F6DDE1", isTextBox: true, margin: 0 }
+  { x: M + 0.3, y: 4.85, w: 6.6, h: 1.5, fontSize: 15, color: "F6DDE1", isTextBox: true, margin: 0 }
 );
+/* The fix, in the product. One card carries both names at once: the title
+   is what DDInter calls the drug, the line underneath is what Maria typed.
+   Saying it is one thing; the audience reading both on the same card is
+   another. */
+s.addImage({ path: __dirname + "/img/bug-two-names.png",
+  x: 8.40, y: 4.00, w: 4.00, h: 2.88 });   // 1.388
+s.addText("Today, in the running app", { x: 8.40, y: 6.92, w: 4.00, h: 0.28,
+  fontSize: 11, italic: true, align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
 s.addNotes(`[6:20-7:10] VICTORY
 
 "I want to show you the bug, because it taught us more than the features did.
@@ -454,8 +471,18 @@ guards.forEach(([t, d], i) => {
 });
 s.addText(
   "Turn the AI off completely and every finding still works. The AI makes SafeMed easier to understand. It is never what makes it correct.",
-  { x: M, y: 5.0, w: W - 2 * M, h: 0.8, fontSize: 17, bold: true, color: THEME.colors.accent3, isTextBox: true }
+  { x: M, y: 4.95, w: 7.6, h: 1.1, fontSize: 17, bold: true, color: THEME.colors.accent3, isTextBox: true }
 );
+/* What the boundary looks like on screen: the finding's own text, then the
+   model's rewrite underneath it, labelled. The picture makes the point the
+   three rules argue - the AI is an addition, never a replacement. */
+s.addImage({ path: __dirname + "/img/ai-panel.png",
+  x: 8.60, y: 4.75, w: 3.90, h: 2.42 });   // 1.613
+/* Caption sits above the image here: at the image's corrected height there
+   is no room below it, and the alternative was squashing the screenshot. */
+s.addText("The model's words sit under the source's, never instead of them",
+  { x: 8.0, y: 4.40, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
+    color: "9FD9D2", isTextBox: true, margin: 0 });
 s.addNotes(`[8:00-8:45] CHIMA
 
 "There is a language model in this system, and the interesting part is what
@@ -501,6 +528,17 @@ bullets(s, [
   "Notification delivery with status and retry",
   "Alerting on repeated refused access attempts",
 ], { x: 6.9, y: 1.9, w: 5.7, h: 3.4, fontSize: 14 });
+/* The slide had 1.7 inches of nothing under the two lists. This is the line
+   that explains why the slide exists at all, and it is worth saying out
+   loud: a marker who finds a limitation you did not name stops believing
+   the parts you did claim. */
+card(s, { x: M, y: 5.5, w: W - 2 * M, h: 1.0, fill: THEME.colors.lt2,
+  line: THEME.colors.accent1 });
+s.addText(
+  "Every one of these is in the report. We would rather you heard them from us than found them yourselves.",
+  { x: M + 0.35, y: 5.72, w: W - 2 * M - 0.7, h: 0.6, fontSize: 16, bold: true,
+    align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 }
+);
 s.addNotes(`[8:45-9:20] CHIMA
 
 "Four things we are not claiming.
@@ -568,7 +606,7 @@ pres.addSection({ title: "Appendix" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
 s.addText("If the demo will not start: the patient screen", { placeholder: "title" });
-s.addImage({ path: __dirname + "/img/patient-findings.jpg", x: M, y: 1.45, w: 6.1, h: 5.3 });
+s.addImage({ path: __dirname + "/img/patient-findings.jpg", x: M, y: 1.45, w: 6.10, h: 4.03 });
 card(s, { x: 7.2, y: 1.45, w: 5.4, h: 5.3 });
 s.addText([
   { text: "Narrate this exactly as you would the live screen.", options: { breakLine: true } },
@@ -585,7 +623,7 @@ s.addNotes("Fallback for a failed demo, and the slide for beat 3 if the projecto
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
 s.addText("Two recalls, two levels of certainty", { placeholder: "title" });
-s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.4, h: 5.3 });
+s.addImage({ path: __dirname + "/img/recall-confirmed-vs-possible.jpg", x: M, y: 1.45, w: 6.40, h: 4.50 });
 card(s, { x: 7.5, y: 1.45, w: 5.1, h: 2.5, fill: "EAF4F2", line: THEME.colors.accent2 });
 s.addText([
   { text: "Recall affects your Metformin", options: { bold: true, color: THEME.colors.dk2, breakLine: true } },
@@ -603,7 +641,7 @@ s.addNotes("The false-alarm argument. A system that cried wolf on every recall w
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.hidden = true;
 s.addText("The same data, a deliberately smaller view", { placeholder: "title" });
-s.addImage({ path: __dirname + "/img/caregiver-view.jpg", x: M, y: 1.45, w: 6.2, h: 5.3 });
+s.addImage({ path: __dirname + "/img/caregiver-view.jpg", x: M, y: 1.45, w: 6.20, h: 4.09 });
 card(s, { x: 7.3, y: 1.45, w: 5.3, h: 5.3 });
 s.addText([
   { text: "Elena sees three findings. Maria has ten.", options: { bold: true, breakLine: true } },
