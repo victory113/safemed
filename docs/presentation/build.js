@@ -570,13 +570,16 @@ s.addText(
   "Accessibility here is not a checklist item at the end. It decided the type scale, the colours and the wording.",
   { x: M, y: 1.45, w: W - 2 * M, h: 0.45, fontSize: 17, color: THEME.colors.dk1, isTextBox: true }
 );
+/* Short on the slide, long in the notes. These are read at four metres by
+   people who are also listening to Pacifique speak - the detail belongs in
+   his mouth, not on the wall behind him. */
 const ui = [
   ["18px body text",
-   "Not the usual 16. Every text and background pair in the app meets WCAG AA contrast, and the figures are checked into tokens.css with the ratio written beside them."],
+   "Not the usual 16. Every text and background pair meets WCAG AA contrast, with the ratio written into the tokens file."],
   ["44px touch targets",
-   "The minimum a hand with reduced dexterity can hit reliably. I took it as a floor, not a target - the dose buttons are larger."],
-  ["Colour is never the only signal",
-   "Every severity chip says its level in words as well. A red card that only means danger because it is red means nothing to the 8% of men who cannot see it."],
+   "What a hand with reduced dexterity can hit reliably. Treated as a floor, not a target."],
+  ["Colour is never alone",
+   "Every severity chip states its level in words too. A card that only means danger because it is red means nothing to someone who cannot see red."],
 ];
 ui.forEach(([t, d], i) => {
   const x = M + i * 4.05;
@@ -592,7 +595,7 @@ s.addText("The hardest part was the words, not the pixels",
   { x: M + 0.35, y: 5.28, w: W - 2 * M - 0.7, h: 0.4, fontSize: 17, bold: true,
     color: THEME.colors.dk2, isTextBox: true, margin: 0 });
 s.addText(
-  "A dose she did not take says \u201cMissed\u201d, not \u201cnon-adherent\u201d. A failed request says we could not load her information - because a blank screen on a safety app reads as nothing is wrong, and that is the one thing it must never imply when it does not know.",
+  "A dose she did not take says \u201cMissed\u201d, not \u201cnon-adherent\u201d. And a failed request says so - because a blank screen on a safety app reads as nothing is wrong.",
   { x: M + 0.35, y: 5.68, w: W - 2 * M - 0.7, h: 0.65, fontSize: 13,
     color: THEME.colors.dk1, isTextBox: true, margin: 0 }
 );
