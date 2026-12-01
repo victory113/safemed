@@ -29,7 +29,8 @@ Submitted 24 November 2026
 9. [Challenges and Lessons Learned](#9-challenges-and-lessons-learned)
 10. [Limitations and Future Work](#10-limitations-and-future-work)
 11. [Conclusion](#11-conclusion)
-12. [References](#12-references)
+12. [Use of Generative AI](#12-use-of-generative-ai)
+13. [References](#13-references)
 
 ---
 
@@ -102,6 +103,68 @@ Section 5.5 describes the mechanism.
 All development, testing and demonstration uses synthetic data. No real
 patient record has been processed at any point.
 
+### 2.4 Objectives
+
+Four objectives, each stated so that it can be shown to have been met or not:
+
+1. **Hold the whole list.** Let one patient record every medication they
+   take, resolved to a standard identifier rather than to the words they
+   typed, so that two prescribers' decisions can be evaluated together.
+2. **Check it continuously, not on demand.** Evaluate that list against
+   authoritative interaction data, and poll the FDA for recalls on a
+   schedule, without the patient having to open anything.
+3. **Tell the right person the right amount.** Route findings by severity so
+   a caregiver receives what is serious and not what is routine, and only
+   with the patient's explicit, revocable consent.
+4. **Make every claim checkable.** Attribute each finding to a named source
+   and version, so that a pharmacist can verify it and a language model is
+   never the thing that decides whether something is dangerous.
+
+### 2.5 Intended users
+
+**The patient.** Modelled on an adult in their seventies taking five or more
+medications from more than one prescriber. This assumption drove concrete
+decisions: 18px base text rather than the conventional 16, 44px minimum
+touch targets, and severity never signalled by colour alone.
+
+**The caregiver.** An adult child or other nominated person who needs to
+know when something serious happens and does not need to see everything
+else. They have read-only access, granted and revocable by the patient.
+
+A pharmacist or physician is **not** a user of this system. They are the
+destination: every finding ends by directing the reader to one.
+
+### 2.6 Chosen SDLC model
+
+**Agile, in two-week iterations, with elements of DevOps.** The choice was
+not ceremonial; three properties of this project made it the right one.
+
+**The requirements were not knowable in advance.** The most important
+decision in the system — matching drugs by identifier rather than by name —
+came from a defect found during implementation, not from analysis. Section
+9.1 describes it. A Waterfall sequence that froze requirements before coding
+would have carried a name-matching specification all the way to delivery,
+and the defect was invisible: it produced a plausible, wrong, silent result
+rather than a failure.
+
+**The external dependencies were unstable.** The RxNav interaction API was
+retired in January 2024, partway through our planning. An iterative model
+let that become a design change rather than a project crisis.
+
+**Quality had to be continuous, not a phase.** CI runs the full test suite,
+type checking, linting and a migration check on every push, and the pipeline
+itself found defects that review had not — Section 9.5. That is the DevOps
+element: testing and integration are part of each iteration rather than a
+stage that follows them.
+
+What we did not adopt: formal sprint ceremonies, story points, or a burndown
+chart. With a three-person team and a shared repository, the overhead would
+have exceeded the benefit. Work was tracked as GitHub issues against
+milestones, which Section 8 documents. Where that lightweight approach cost
+us something, it is reported honestly in Section 9.3 — two of us
+independently built the same API client on the same day because neither
+pulled before starting.
+
 ---
 
 ## 3. Requirements Analysis
@@ -144,6 +207,59 @@ through its user requirements to its functional requirements and test count.
 REQUIREMENTS.md §9 lists six, including the absence of an interface for
 reading the audit log and the unused `notifications` table. These are stated
 in the specification rather than discovered by a reader.
+
+### 3.5 Use cases
+
+Two actors, nine use cases. `Check safety` is shaded because no actor
+triggers it: it is invoked by the system, both after any change to a
+medication list and on a schedule, which is what distinguishes continuous
+monitoring from a lookup tool.
+
+```
+                            SafeMed
+        ┌──────────────────────────────────────────────┐
+        │                                              │
+        │   ( Register / sign in )                     │
+        │   ( Record a medication )                    │
+        │   ( Log or skip a dose )                     │
+ Patient│   ( View safety findings )                   │
+   ──── │   ( Invite a caregiver )                     │
+        │   ( Revoke caregiver access )                │
+        │                                              │
+        │   ( Accept an invitation )                   │
+Caregiver   ( View serious findings only )  ◄──────────┤ read-only
+   ──── │                                              │
+        │   ╔══════════════════════════════╗           │
+        │   ║ Check safety   (system)      ║ ◄── openFDA, hourly
+        │   ║  «includes» Evaluate pairs   ║ ◄── on medication change
+        │   ║  «includes» Match recalls    ║           │
+        │   ║  «extends»  Explain in       ║           │
+        │   ║             plain language   ║           │
+        │   ╚══════════════════════════════╝           │
+        └──────────────────────────────────────────────┘
+```
+
+**Explain in plain language** is an `«extends»` relationship, not
+`«includes»`: the use case completes successfully without it. That is the
+same statement as AIR-05, drawn rather than written.
+
+### 3.6 User stories
+
+Functional requirements were written from these. The right-hand column is
+how each one is proven, which is what makes a story a specification rather
+than a wish.
+
+| As a… | I want… | so that… | Verified by |
+|---|---|---|---|
+| patient | to record what I take by typing its everyday name | I do not need to know its clinical name | FR-04, FR-05 · `test_rxnorm.py` |
+| patient | to be told when two of my medicines interact | I can raise it with my pharmacist | FR-08…FR-12 · `test_safety_engine.py` |
+| patient | to be told when one of my medicines is recalled, without checking | I find out on the day, not at my next appointment | FR-13…FR-16 · `test_recall_monitor.py` |
+| patient | to see which of my own medicines a warning involves | I know what it is actually about | FR-10 · `test_safety_engine.py` |
+| patient | to tick off a dose in one tap | keeping the record is not a burden | FR-17, FR-18 · `test_doses_api.py` |
+| patient | to choose who can see my information, and change my mind | the decision stays mine | FR-21…FR-24 · `test_consent.py` |
+| caregiver | to see only what is serious | I keep paying attention to the alerts I do get | FR-25 · `test_caregiver_views.py` |
+| caregiver | to be unable to change anything | my role is unambiguous to both of us | FR-26 · `test_caregiver_views.py` |
+| patient | a record of who read my information and when | the access is accountable rather than assumed | FR-28…FR-33 · `test_audit_hooks.py` |
 
 ---
 
@@ -305,7 +421,50 @@ instance rather than an in-memory substitute.
 | AI guardrails | 15 |
 | Repositories | 10 |
 
-### 6.2 Two fixture decisions
+**Testing levels.** *Unit* tests cover pure functions and single services
+with their collaborators faked — name normalisation, severity mapping, the
+AI guardrails. *Integration* tests exercise services against a real
+PostgreSQL instance through the repository layer — the safety engine, the
+dose scheduler, the audit hooks. *System* tests drive the HTTP API through
+FastAPI's test client with real authentication, which is where consent and
+access control are proven. *Acceptance* was manual: the nine-beat
+demonstration in DEMO.md, rehearsed against the running stack, with the
+defects it found recorded in Section 9.
+
+### 6.2 Test cases
+
+A representative case from each level. Every one is in the repository, runs
+in CI on every push, and can be executed by name with
+`pytest -k <test name>`.
+
+| # | Level | Test | Input | Expected | Actual | Result |
+|---|---|---|---|---|---|---|
+| 1 | Unit | `test_exact_match_returns_rxcui_and_canonical_name` | `"aspirin"` | RXCUI `1191`, canonical name returned | RXCUI `1191`, `"aspirin"` | Pass |
+| 2 | Unit | `test_low_scoring_approximate_match_is_rejected` | A fuzzy term scoring below the threshold | No match; the medication is still saved | `NormalizationResult(found=False)` | Pass |
+| 3 | Unit | `test_timeout_returns_no_match_and_does_not_raise` | RxNorm times out | No match, no exception | Returned `None`, warning logged | Pass |
+| 4 | Unit | `test_unknown_level_does_not_claim_a_severity` | DDInter level `"Unknown"` | MILD, and `severity_is_established` False | MILD, False | Pass |
+| 5 | Integration | `test_rxcui_matching_finds_what_names_would_miss` *(assertion 1)* | `["aspirin", "warfarin"]`, **no identifiers** | **Nothing found** — the defect, pinned in place | `[]` | Pass (asserts the failure) |
+| 6 | Integration | the same test *(assertion 2)* | The same pair with `rxcuis=["1191", "11289"]` | One hit, severity SEVERE | 1 hit, SEVERE | Pass |
+| 7 | Integration | `test_doses_at_the_same_time_come_back_in_a_stable_order` | Two doses scheduled at 08:00 | Same order on every call | Stable across repeated calls | Pass |
+| 8 | System | `test_caregiver_sees_only_severe_findings` | Caregiver token, patient with 10 findings | Exactly the 3 SEVERE | 3 returned | Pass |
+| 9 | System | `test_revoking_consent_closes_the_findings_view` | Revoke, then request as the caregiver | 403 on the *next* request | 403 | Pass |
+| 10 | System | `test_a_refusal_does_not_confirm_the_patient_exists` | Request a real patient without a grant, then a non-existent id | Byte-identical 403s; audit rows with `patient_id` NULL | Identical responses, NULL recorded | Pass |
+| 11 | System | `test_an_audit_row_cannot_be_updated` | Attempt to modify an audit row | Rejected | Raised, row unchanged | Pass |
+| 12 | Unit (AI) | `test_advice_is_rejected` | Model output containing *"stop taking"* | Discarded; finding keeps its own text | Discarded, status `rejected` | Pass |
+| 13 | Unit (AI) | `test_no_api_key_is_a_normal_state` | `ANTHROPIC_API_KEY` unset | Status `disabled`; finding still complete | `disabled`, finding displayable | Pass |
+| 14 | Unit (AI) | `test_running_out_of_tokens_is_reported_as_truncation_not_rejection` | Response truncated at `max_tokens` | Status `truncated`, not `rejected` | `truncated` | Pass |
+| 15 | Integration | `test_an_empty_dataset_stops_the_seed` | Empty `drug_interactions` | Seed refuses and explains | Returned 0, message printed | Pass |
+
+Case 5 is the one worth reading twice. It asserts that the system **fails**
+under name-only matching, which is what stops the defect in Section 9.1
+reappearing silently. A test that only asserts success would pass again the
+day the bug came back.
+
+Cases 12–14 are the AI failure-handling evidence: a model that strays into
+advice, a model that is not configured at all, and a model whose answer was
+cut off. All three degrade to a complete, displayable finding.
+
+### 6.3 Two fixture decisions
 
 **Every test runs inside a transaction that is rolled back.** Tests cannot
 see each other's data, so they pass in any order, and the suite is safe to
@@ -317,7 +476,7 @@ existing tables, so without the drop, the first model change makes every test
 fail with "column does not exist", and the cause looks like the new code
 rather than a stale test database.
 
-### 6.3 Testing authorization at the boundary
+### 6.4 Testing authorization at the boundary
 
 Access-control tests do not call the permission functions directly. They
 start the application, register real users, log in for real tokens, and make
@@ -325,7 +484,7 @@ real HTTP requests. A unit test of a permission function proves the function
 works; it proves nothing about whether the route *uses* it — and a route that
 forgets its dependency is exactly how authorization is bypassed in practice.
 
-### 6.4 Continuous integration
+### 6.5 Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request: the backend
 suite against a PostgreSQL service container, frontend type checking, linting
@@ -341,7 +500,7 @@ PostgreSQL ENUM types behind, so the second upgrade failed on
 could be rolled back but never re-applied — discovered, had it not been
 caught, at the exact moment of rolling back.
 
-### 6.5 When the test is wrong
+### 6.6 When the test is wrong
 
 While adding dose history, a test was written asserting that history returns
 nothing for days before any doses existed. It failed. The code was right and
@@ -881,7 +1040,80 @@ its own limits is one a pharmacist could begin to trust.
 
 ---
 
-## 12. References
+## 12. Use of Generative AI
+
+This section concerns AI used **to build** SafeMed. The AI *inside* SafeMed
+is a separate matter, specified as AIR-01…AIR-05 and described in Sections
+5.5 and 7.
+
+### 12.1 What was used, and for what
+
+We used **Anthropic's Claude**, through the Claude Code command-line tool,
+throughout development. It was used substantially, in these ways:
+
+| Area | What the tool did | What we did |
+|---|---|---|
+| Implementation | Drafted and revised code across the backend, frontend and tests | Specified the behaviour, chose the architecture, reviewed and accepted or rejected every change |
+| Documentation | Drafted prose for this report, REQUIREMENTS.md, DESIGN.md and HANDBOOK.md | Supplied the arguments, decisions and facts; cut claims we could not defend |
+| Testing | Drafted test cases and fixtures | Decided what needed proving, and what a failing test should assert |
+| Review | Found defects we had not, including those in 12.3 | Judged which findings were real and what to do about them |
+
+The slide deck in `docs/presentation/` is generated by a script also written
+with the tool.
+
+### 12.2 The rule we worked under
+
+AI assistance was permitted on the condition that we understand and can
+defend everything submitted. We took one rule from that: **nothing enters
+the repository that the person committing it cannot explain.**
+
+In practice that meant rejecting work that was correct but not understood,
+and asking for the reasoning rather than the result. HANDBOOK.md — 42 pages
+covering every significant decision in this project, written as explanation
+rather than reference — exists because of that rule, and is the artifact
+that makes the claim checkable.
+
+Section 9 is the strongest evidence we can offer. It is a retrospective of
+what we got wrong, including a defect that produced a plausible and silently
+incorrect result for weeks, and it is written from the git history rather
+than from memory.
+
+### 12.3 Where it was wrong, and what that cost
+
+Stating this matters more than the table above, because a tool used without
+scepticism is a tool used badly.
+
+- It produced a passing test suite against a schema built by `create_all()`
+  while the application used Alembic migrations. Two schema paths disagreed
+  for weeks with no symptom. CI found it; we had not (Section 9.5).
+- It asserted that CI built the Docker image. It did not. Checking the
+  workflow file rather than the claim is what surfaced the gap.
+- It set a token ceiling on the explanation layer that silently discarded
+  roughly a quarter of the model's answers and recorded them as safety
+  rejections — conflating a configuration bug with the guardrail working.
+- It produced a setup script that ran cleanly, exited zero, and left the
+  system unusable: the dataset imported but was never resolved to
+  identifiers, so a fresh installation reported six findings instead of ten
+  and raised no error. This is the same failure class as Section 9.1, and it
+  was caught only by running the clean-checkout path and counting the
+  result.
+
+The pattern is consistent. The tool is strongest at producing work that
+looks finished and weakest at noticing that it is not. Every item above was
+found by running something and checking a number, never by reading the
+output and believing it.
+
+### 12.4 What it was not used for
+
+Deciding what SafeMed should do, where the AI boundary sits, which risks
+were acceptable, or what to tell a reader about our own limitations. The
+position argued in Section 11 — that a sourced question deserves a sourced
+answer, and that a language model belongs on the explanation rather than the
+judgement — is ours, and the architecture follows from it.
+
+---
+
+## 13. References
 
 1. **DDInter 2.0** — Xiong, G. et al. *DDInter: an online drug–drug
    interaction database.* Nucleic Acids Research. Open-access curated
