@@ -148,6 +148,16 @@ docker compose exec db psql -U safemed -d safemed -c "DELETE FROM audit_events;"
 npm run dev --prefix frontend
 ```
 
+**Read the port it prints — it must be 5173.** If another dev server already
+holds it, Vite starts on 5174 or 5175 instead, and the API accepts
+cross-origin requests from 5173 only. The app then loads, looks completely
+normal, and fails every request with *Could not reach SafeMed*. Kill the other
+server and start again:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5173 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+```
+
 Then, before anyone is watching:
 
 - **Two browser windows, not two tabs.** Tabs share storage and will sign one
@@ -602,7 +612,7 @@ punish a confident wrong answer, and so does the subject matter.
 | Symptom | Do this |
 |---|---|
 | Dashboard spinner forever | API is down. `docker compose restart api`, wait 10s, reload |
-| "Could not reach SafeMed" | Same — and it is *supposed* to say that rather than show a blank screen. Say so |
+| "Could not reach SafeMed" | **Check the port Vite printed.** Anything but 5173 and every request fails on CORS — kill the other dev server and restart. Otherwise the API is down, and the message is *supposed* to appear rather than a blank screen. Say so |
 | Recall command hangs | Worker, or the network. **Skip to B5.** Do not debug |
 | Recall returns `findings_created: 0` | openFDA is unreachable. Jump to appendix slide 11 and narrate the screenshot |
 | Login fails | Re-run `scripts.seed_demo`, then regenerate explanations |

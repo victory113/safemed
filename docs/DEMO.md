@@ -62,6 +62,18 @@ caveat: append-only is enforced in the application, not in the database.
 npm run dev --prefix frontend
 ```
 
+**Read the port it prints.** It must say `5173`. If something else already
+holds that port, Vite quietly starts on 5174 or 5175 instead — and the API
+allows cross-origin requests from 5173 only, so the app will load, look
+normal, and fail every single request with *Could not reach SafeMed*. It is a
+convincing impression of a broken backend.
+
+If the port is wrong, stop the other dev server and start again:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5173 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+```
+
 Then open `http://localhost:5173`, log in as Maria, and confirm the dashboard
 loads. **Log out again** so you start the demo on the login screen.
 
@@ -359,7 +371,7 @@ actually did:
 | Symptom | Do this |
 |---|---|
 | Dashboard won't load, spinner forever | API is down. `docker compose restart api`, wait 10s, reload |
-| "Could not reach SafeMed" | Same — and it is *supposed* to say that rather than show a blank screen. You can say so |
+| "Could not reach SafeMed" | **Check the port first.** If Vite printed anything but `5173`, that is the cause — see below. Otherwise the API is down, and the message is *supposed* to appear rather than a blank screen. You can say so |
 | Recall command hangs | Worker is down. `docker compose restart worker`. If it still hangs, **skip beat 5** and move to Elena — do not debug on stage |
 | Login fails | Re-run `scripts.seed_demo` |
 | Findings are duplicated | You re-seeded mid-demo. Harmless, but re-seed cleanly |
