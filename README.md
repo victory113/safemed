@@ -92,7 +92,25 @@ running it twice is harmless. If DDInter is unreachable, download the eight
 `ddinter_downloads_code_*.csv` files by hand and pass
 `--from-dir /app/data` instead.
 
-**5. Start the frontend.**
+**5. Resolve the dataset to RxNorm identifiers.** Importing is not enough, and
+this is the step whose absence is hardest to notice.
+
+```bash
+docker compose exec api python -m scripts.resolve_rxcuis
+```
+
+DDInter is keyed on its own drug names; medications here are keyed on RXCUI.
+Until each DDInter name is resolved, the safety engine falls back to matching
+names — and the two sources do not agree on them. DDInter calls aspirin
+*Acetylsalicylic acid*, so on an unresolved dataset a patient taking aspirin
+and warfarin is told she has no aspirin problem at all. The screen fills with
+findings and the missing ones are simply absent.
+
+About 1,900 distinct drug names, so it takes a few minutes. It is idempotent
+and only needs running once per dataset version. `scripts.seed_demo` refuses
+to run until it has.
+
+**6. Start the frontend.**
 
 ```bash
 npm install --prefix frontend && npm run dev --prefix frontend
@@ -109,7 +127,7 @@ Then open:
 
 Stop the frontend with Ctrl+C, then `docker compose down`. Use `down -v` only
 when you want the database destroyed — it deletes the imported dataset too,
-and steps 3 and 4 have to be repeated.
+and steps 3, 4 and 5 have to be repeated.
 
 ## Running the checks
 
@@ -170,7 +188,7 @@ safemed/
 │   ├── Dockerfile
 │   ├── alembic/             database migrations
 │   ├── scripts/             data import, RXCUI resolution, seeding, evaluation
-│   ├── tests/               16 files, 197 tests
+│   ├── tests/               17 files, 201 tests
 │   └── app/
 │       ├── main.py          application entry point
 │       ├── api/             HTTP routes and dependencies

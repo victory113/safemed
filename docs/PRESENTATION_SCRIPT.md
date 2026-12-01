@@ -280,7 +280,7 @@ trusting the numbers you did.
 
 > "SafeMed delivers medication management, continuous safety and recall
 > monitoring, consent-based caregiver alerting, role-based access control and
-> an append-only audit trail, with 197 automated tests running in CI.
+> an append-only audit trail, with 201 automated tests running in CI.
 >
 > But the contribution is not any one feature. It is a position about where
 > machine learning belongs in a safety system. **Whether a drug combination is
@@ -529,7 +529,7 @@ are there so nothing lands cold.
 
 **"If the AI wrote code, how do you know it's right?"** *(Victory)*
 
-> The same way we would with any code we did not write from scratch: 197 tests,
+> The same way we would with any code we did not write from scratch: 201 tests,
 > type checking and linting on every push, and a measurement of the thing we
 > were most likely to get wrong. The 25% figure exists because we did not trust
 > our own assumption about drug names.
@@ -626,7 +626,7 @@ Memorise these six. Do not quote a number that is not on this list.
 | **25%** | of real interactions missed by name matching alone — two of them severe |
 | **45 of 100** | FDA recalls carry no usable product identifier |
 | **70%** | reduction in what reaches a caregiver — **ten findings down to three** |
-| **197** | automated tests, run by CI on every push |
+| **201** | automated tests, run by CI on every push |
 
 The 70% denominator is the one that trips people. It is measured on the ten
 interaction findings. After the recall beat the screen shows fifteen findings
@@ -669,15 +669,27 @@ cd ~/dev/safemed; foreach ($d in "FINAL_REPORT","REQUIREMENTS","DESIGN","EVALUAT
 
 1. **Rebuild every PDF** with the command above, and open two of them to check
    the tables did not break.
-2. **Clean-checkout test.** This is the one that matters, because it is the
-   path your marker takes:
+2. **Clean-checkout test — run on Dec 1, and it failed.** Worth knowing what
+   it caught, because it is the best answer you have to "did you really learn
+   that lesson":
    ```powershell
    cd ~/dev/safemed; docker compose down -v; .\scripts\setup.ps1 -Demo
    ```
-   It destroys the database and rebuilds everything from nothing — schema,
-   160,235 interactions, demo data. Expect fifteen minutes, mostly the
-   dataset download. If it works, NFR-11 is true and you can say so. **Do this
-   Monday, not Wednesday**, so there is time if it does not.
+   It destroys the database and rebuilds everything from nothing. The first
+   run exited 0, reported success at every step, imported all 160,235
+   interactions — and produced **six findings instead of ten**, with every
+   aspirin interaction missing, both severe ones included, and no error
+   anywhere.
+
+   The setup was missing `scripts/resolve_rxcuis`, which bridges DDInter's
+   drug names to RXCUIs. Without it the engine falls back to matching names,
+   and DDInter calls aspirin *Acetylsalicylic acid*. **It reproduced section
+   9.1 exactly, on the path a marker takes.** Setup now runs it as step 6, the
+   seed refuses to run against an unresolved dataset, and four tests pin the
+   guard.
+
+   Re-run it if you change anything before Wednesday. Allow **twenty-five
+   minutes** — the dataset download plus about 1,900 RxNorm lookups.
 3. Regenerate the explanations afterwards (`explain_findings`, expect
    `'ok': 10`), because `down -v` took them with the database.
 4. **Send this script to Chima and Pacifique** and tell them which slides are

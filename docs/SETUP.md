@@ -313,6 +313,27 @@ which is the most dangerous way for this particular system to be broken.
 
 Running it twice is harmless — it skips rows it already has.
 
+### 7.3 — Resolve the drug names to identifiers
+
+> **Type this:**
+> ```
+> docker compose exec api python -m scripts.resolve_rxcuis
+> ```
+
+**Another few minutes** — it looks up about 1,900 distinct drug names.
+
+**Do not skip this either, and this one is sneakier than 7.2.** DDInter is
+keyed on its own drug names. The medications a patient enters are keyed on
+RxNorm identifiers. Until the two are bridged, SafeMed compares *names*, and
+the two sources do not use the same ones — DDInter calls aspirin
+"Acetylsalicylic acid".
+
+Skip it and nothing looks broken. The app fills with findings. The aspirin
+ones, including two rated severe, are just missing, and nobody counts the
+warnings they did not get.
+
+Running it twice is harmless — already-resolved names are skipped.
+
 ✅ **Checkpoint 7 complete.**
 
 ---

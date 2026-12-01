@@ -155,17 +155,26 @@ def build_dose_history(db, patient: User, days_back: int = 7) -> dict:
 
 
 def require_interaction_data(db) -> int:
-    """Refuse to seed into an empty interaction dataset.
+    """Refuse to seed into a dataset that is absent, or present but unusable.
 
-    Without this check the seed succeeds, the safety engine runs, and it
-    correctly reports no interactions - because there is nothing to compare
-    against. The dashboard then shows "No safety concerns found", which is
-    indistinguishable from a working system that happens to have good news.
+    Two failure modes, and the second is the dangerous one.
 
-    That is the same false negative this project's own report is about
-    (FINAL_REPORT.md section 9.1), one layer out: an empty result must never
-    be allowed to look like a clean result. So we stop here and say why,
-    rather than producing a patient whose safety screen is reassuringly blank.
+    Empty table: the safety engine runs, correctly reports no interactions
+    because there is nothing to compare against, and the dashboard shows "No
+    safety concerns found" - indistinguishable from a working system that
+    happens to have good news.
+
+    Imported but unresolved: worse, because it produces a plausible answer.
+    DDInter is keyed on its own drug names and our medications are keyed on
+    RXCUI, so until scripts/resolve_rxcuis.py has run, the engine falls back
+    to matching names. The two sources do not agree on them. DDInter calls
+    aspirin "Acetylsalicylic acid", so the screen fills with findings and the
+    aspirin ones - including two rated severe - are simply absent. Nobody
+    counts the findings they did not get.
+
+    Both are the false negative this project's report is about (section 9.1),
+    one layer out: an incomplete result must never be allowed to look like a
+    complete one.
     """
     rows = db.scalar(select(func.count()).select_from(DrugInteraction)) or 0
     if rows == 0:
@@ -181,7 +190,29 @@ def require_interaction_data(db) -> int:
         print()
         print("  That takes a few minutes and ends with 160,235 interactions.")
         return 0
-    print(f"  dataset   : {rows:,} interactions loaded")
+
+    resolved = db.scalar(
+        select(func.count(DrugInteraction.drug_a_rxcui))
+    ) or 0
+    if resolved == 0:
+        print()
+        print(f"  STOPPING: {rows:,} interactions are loaded, but none of them")
+        print("  carry an RxNorm identifier.")
+        print()
+        print("  Nothing has been changed. Seeding now would appear to work and")
+        print("  would be wrong: the engine would fall back to matching drug")
+        print("  names, and DDInter does not call aspirin aspirin. Maria would")
+        print("  get six findings instead of ten, missing both of her severe")
+        print("  aspirin interactions, with no error anywhere.")
+        print()
+        print("  Resolve the dataset first, then seed again:")
+        print("    docker compose exec api python -m scripts.resolve_rxcuis")
+        print()
+        print("  That takes a few minutes - about 1,900 distinct drug names.")
+        return 0
+
+    pct = resolved / rows * 100
+    print(f"  dataset   : {rows:,} interactions, {pct:.1f}% identifier-resolved")
     return rows
 
 

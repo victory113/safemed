@@ -111,9 +111,42 @@ else
     ok "Dataset loaded"
 fi
 
-# ---- 6. Demo data (optional) ---------------------------------------------
+# ---- 6. Resolve the dataset to RxNorm identifiers -------------------------
+# Importing is not enough, and this is the step whose absence is hardest to
+# see. DDInter is keyed on its own drug names; patients' medications are keyed
+# on RXCUI. Until each DDInter name is resolved to an identifier, the safety
+# engine falls back to matching names - and the two sources do not agree on
+# them. DDInter calls aspirin "Acetylsalicylic acid", so on an unresolved
+# dataset a patient taking aspirin and warfarin is told she has no aspirin
+# problem at all.
+#
+# That is this project's defining bug (FINAL_REPORT.md section 9.1), and
+# leaving this step out of setup reproduced it exactly: 160,235 rows loaded,
+# zero resolved, six findings where there should have been ten - with both
+# severe aspirin interactions among the four that vanished.
+step 6 "Resolving drug names to RxNorm identifiers"
+resolved="$(docker compose exec -T db psql -U safemed -d safemed -t -A \
+    -c 'SELECT count(drug_a_rxcui) FROM drug_interactions;' 2>/dev/null | tr -d '[:space:]')"
+case "$resolved" in
+    ''|*[!0-9]*) resolved=0 ;;
+esac
+
+if [ "$resolved" -gt 0 ]; then
+    ok "$resolved rows already resolved - skipping"
+else
+    echo "    about 1,900 distinct drugs to look up - a few minutes"
+    if ! docker compose exec -T api python -m scripts.resolve_rxcuis; then
+        echo "    Resolution failed. Do not demo this: the safety engine will" >&2
+        echo "    fall back to name matching and miss roughly a quarter of" >&2
+        echo "    real interactions without reporting an error." >&2
+        exit 1
+    fi
+    ok "Identifiers resolved"
+fi
+
+# ---- 7. Demo data (optional) ---------------------------------------------
 if [ "$DEMO" -eq 1 ]; then
-    step 6 "Seeding demo data"
+    step 7 "Seeding demo data"
     docker compose exec -T api python -m scripts.seed_demo
 fi
 

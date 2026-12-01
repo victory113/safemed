@@ -502,7 +502,7 @@ const stack = [
   ["API", "FastAPI · Pydantic v2", "4,234 lines"],
   ["Data", "PostgreSQL 16 · SQLAlchemy · Alembic", "4 migrations"],
   ["Background", "Celery · Celery Beat · Redis", "3 scheduled jobs"],
-  ["Quality", "pytest · GitHub Actions CI", "197 tests"],
+  ["Quality", "pytest · GitHub Actions CI", "201 tests"],
 ];
 stack.forEach(([layer, tech, metric], i) => {
   const y = 1.55 + i * 0.92;
@@ -614,7 +614,7 @@ s.addNotes("Run the psql query live here if the terminal is already up. Read the
 // 13 — testing
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
 s.addText("Testing and continuous integration", { placeholder: "title" });
-stat(s, { x: M, y: 1.5, w: 2.7, value: "197", label: "automated tests" });
+stat(s, { x: M, y: 1.5, w: 2.7, value: "201", label: "automated tests" });
 stat(s, { x: M + 2.9, y: 1.5, w: 2.7, value: "16", label: "test files" });
 stat(s, { x: M + 5.8, y: 1.5, w: 2.7, value: "4", label: "CI checks per push" });
 stat(s, { x: M + 8.7, y: 1.5, w: 2.7, value: "0", label: "duplicates over\n3 full re-runs" });

@@ -117,9 +117,42 @@ if ($rows -gt 0) {
     Write-Ok "Dataset loaded"
 }
 
-# ---- 6. Demo data (optional) ---------------------------------------------
+# ---- 6. Resolve the dataset to RxNorm identifiers -------------------------
+# Importing is not enough, and this is the step whose absence is hardest to
+# see. DDInter is keyed on its own drug names; patients' medications are keyed
+# on RXCUI. Until each DDInter name is resolved to an identifier, the safety
+# engine falls back to matching names - and the two sources do not agree on
+# them. DDInter calls aspirin "Acetylsalicylic acid", so on an unresolved
+# dataset a patient taking aspirin and warfarin is told she has no aspirin
+# problem at all.
+#
+# That is this project's defining bug (FINAL_REPORT.md section 9.1), and
+# leaving this step out of setup reproduced it exactly: 160,235 rows loaded,
+# zero resolved, six findings where there should have been ten - with both
+# severe aspirin interactions among the four that vanished.
+Write-Step 6 "Resolving drug names to RxNorm identifiers"
+$resolvedOut = (docker compose exec -T db psql -U safemed -d safemed -t -A -c `
+    "SELECT count(drug_a_rxcui) FROM drug_interactions;" 2>$null | Out-String).Trim()
+$resolved = 0
+[void][int]::TryParse($resolvedOut, [ref]$resolved)
+
+if ($resolved -gt 0) {
+    Write-Ok "$resolved rows already resolved - skipping"
+} else {
+    Write-Host "    about 1,900 distinct drugs to look up - a few minutes"
+    docker compose exec -T api python -m scripts.resolve_rxcuis
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warn "Resolution failed. Do not demo this: the safety engine will"
+        Write-Warn "fall back to name matching and miss roughly a quarter of"
+        Write-Warn "real interactions without reporting an error."
+        exit 1
+    }
+    Write-Ok "Identifiers resolved"
+}
+
+# ---- 7. Demo data (optional) ---------------------------------------------
 if ($Demo) {
-    Write-Step 6 "Seeding demo data"
+    Write-Step 7 "Seeding demo data"
     docker compose exec -T api python -m scripts.seed_demo
     if ($LASTEXITCODE -ne 0) { exit 1 }
 }
