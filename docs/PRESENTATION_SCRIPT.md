@@ -7,59 +7,86 @@ clock.
 
 ---
 
-## 1. The constraint, and what it forced
+## 1. Read this first: the deck changed after this script was written
 
-The deck had eighteen slides. The demo script had nine beats and ran about
-eight minutes. Eighteen slides at a realistic thirty seconds each is nine
-minutes **before** the demo starts. The two documents together described a
-sixteen-minute talk, and you have ten.
+On Dec 1 the deck went from eleven presented slides to **fifteen**, to cover
+three rubric criteria it was missing. This document has been reconciled to
+the deck that will actually play. Two things follow from that history, and
+both of them matter more than anything else on this page.
 
-The deck is now **ten slides that carry the talk** — three each for
-Pacifique, Victory and Chima, with the demo shared. Behind them sit **two
-hidden slides**: the patient screen and the caregiver screen as screenshots,
-so a demo that will not start costs you nothing but the word "live". Reach
-one by typing its number and pressing Enter in presenter view.
+**The deck is the authority on slide numbers and timings, not this file.**
+Every window below was read out of the deck's own speaker notes.
 
-Nine further appendix slides were deleted rather than carried. Nobody jumps
-to slide 19 under pressure, and what was on them is in the report, which is
-where a marker looks anyway.
+**Five of the deck's speaker notes are stale, and you read those off
+presenter view.** They were written when Pacifique opened the talk and
+Victory presented the bug. The deck is frozen, so they have not been
+corrected in the file — you override them out loud. Five slides, seven
+corrections. Memorise them:
 
-The demo is cut from eight minutes to four and a half. What came out:
+| Slide | What the note says | What you say instead |
+|---|---|---|
+| **1** | *"I'm Pacifique, I built the patient interface"* | **"I'm Victory — I built the safety engine, the recall monitoring and the background jobs."** This is the first sentence of the talk. Do not read it off the screen |
+| **2** | HAND OVER: *"Victory built the engine…"* | Nothing. You are Victory and slide 3 is yours. Keep going |
+| **6** | *"the bug on slide 5"* | the bug on **slide 7** |
+| **6** | HAND OVER: *"Back to Victory for what nearly went wrong"* | Nothing. Chima presents slide 7. He carries straight on from B6 |
+| **6** | *"Appendix slides 10, 11 and 12"* | **18 and 19** — and there are two, not three |
+| **7** | HAND OVER: *"Chima has the numbers we got out of that"* | Nothing. Chima has slide 8 as well. Keep going |
+| **9** | *"the defect Victory described"* | *"the defect I described"* — Chima presents the bug now |
 
-| Cut | Why it is safe to cut |
-|---|---|
-| Beat 1, the spoken problem | Slide 2 does it, with the sources on screen |
-| Beat 8, where the AI is | Promoted to its own slide, slide 7 |
-| The long form of beat 7b | Compressed; the audit log is shown, not narrated line by line |
+Four of the seven are phantom handovers: a note telling you to hand over to
+someone when the next slide is still yours. **If a note says HAND OVER and
+the next slide carries your own name, ignore it.** Slide 5 is the one that
+was updated correctly ("the bug Chima will tell you about in two minutes") —
+trust that one.
+
+Nine further appendix slides were deleted in an earlier pass rather than
+carried. Nobody digs through a long appendix under pressure, and what was on
+them is in the report, which is where a marker looks anyway. The four that
+survived are there for a reason: sources, the recall comparison, and the demo
+as screenshots.
 
 ---
 
 ## 2. Run of show
 
-Victory opens, leads the demo and closes. Chima has the middle. Pacifique
-has the run-in to the close.
+Victory opens with five slides, leads the demo, and closes. Chima has the
+engineering middle. Pacifique has the human half and the run-in to the close.
 
 | | Time | Length | What | Who |
 |---|---|---|---|---|
 | Slide 1 | 0:00 | 0:20 | SafeMed — title and team | **Victory** |
-| Slide 2 | 0:20 | 0:40 | Two safe prescriptions, nobody holding the list | **Victory** |
-| Slide 3 | 1:00 | 0:45 | The architecture is one arrow | **Victory** |
-| Slide 4 | 1:45 | **3:40** | **Live demonstration** — two accounts, one database | **all three** |
-| Slide 5 | 5:25 | 0:50 | The bug that defined the project | **Chima** |
-| Slide 6 | 6:15 | 0:45 | So we measured what name matching misses | **Chima** |
-| Slide 7 | 7:00 | 0:40 | Consent is a switch only the patient holds | **Chima** |
-| Slide 8 | 7:40 | 0:40 | Designed for someone who is seventy-two | **Pacifique** |
-| Slide 9 | 8:20 | 0:45 | Where the AI is, and where it is not | **Pacifique** |
-| Slide 10 | 9:05 | 0:30 | What we did not build, and what comes next | **Pacifique** |
-| Slide 11 | 9:35 | 0:20 | What SafeMed argues | **Victory** |
+| Slide 2 | 0:20 | 0:30 | Two safe prescriptions, nobody holding the list | **Victory** |
+| Slide 3 | 0:50 | 0:40 | The architecture is one arrow | **Victory** |
+| Slide 4 | 1:30 | 0:40 | What it had to do, and what it is made of | **Victory** |
+| Slide 5 | 2:10 | 0:35 | Two functions carry the whole argument | **Victory** |
+| Slide 6 | 2:45 | **2:10** | **Live demonstration** — two accounts, one database | **all three** |
+| Slide 7 | 4:55 | 0:45 | The bug that defined the project | **Chima** |
+| Slide 8 | 5:40 | 0:40 | So we measured what name matching misses | **Chima** |
+| Slide 9 | 6:20 | 0:40 | How we know it works | **Chima** |
+| Slide 10 | 7:00 | 0:35 | Consent is a switch only the patient holds | **Chima** |
+| Slide 11 | 7:35 | 0:30 | Designed for someone who is seventy-two | **Pacifique** |
+| Slide 12 | 8:05 | 0:35 | Where the AI is, and where it is not | **Pacifique** |
+| Slide 13 | 8:40 | 0:35 | How the three of us worked | **Pacifique** |
+| Slide 14 | 9:15 | 0:20 | What we did not build, and what comes next | **Pacifique** |
+| Slide 15 | 9:35 | 0:20 | What SafeMed argues | **Victory** |
 | | 9:55 | | **five seconds of slack** | |
 | Q&A | | 2:00 | | whoever owns the area |
 
+**Hidden slides 16–19.** Advancing past slide 15 ends the show rather than
+walking into them. To reach one, type its number and press Enter while
+presenting.
+
+| Slide | What it is | When you reach for it |
+|---|---|---|
+| 16 | Sources | the four citations, if anyone asks |
+| 17 | Two recalls, two levels of certainty | if a recall question needs a screen |
+| 18 | The patient screen | demo fallback, and for B3 if the projector will not show the browser |
+| 19 | The caregiver view | demo fallback |
+
 Each slide carries its presenter's name in the top right, for the audience
 and for the marker filling in an individual grade. The timings are in the
-speaker notes as `[0:20-1:00] VICTORY` prefixes, so presenter view tells you
-whose turn it is and whether you are ahead, without
-arithmetic.
+speaker notes as `[0:20-0:50] VICTORY` prefixes, so presenter view tells you
+whose turn it is and whether you are ahead, without arithmetic.
 
 ---
 
@@ -76,34 +103,49 @@ forty seconds loses more to handovers than it gains in fairness.
 
 | | Total | Takes |
 |---|---|---|
-| **Victory** | **3:30** | Slides 1, 2, 3 · demo B1–B2 · Slide 11, the close |
-| **Chima** | **3:15** | demo B5–B6 · Slides 5, 6 · **7 consent & the audit log, his own** |
-| **Pacifique** | **3:05** | demo B3–B4 · **8 the interface, his own** · Slides 9, 10 |
+| **Victory** | **3:48** | Slides 1–5 · demo B1–B2 · Slide 15, the close |
+| **Chima** | **3:16** | demo B5–B6 · Slides 7, 8, 9, **10 consent & the audit log, his own** |
+| **Pacifique** | **2:51** | demo B3–B4 · **11 the interface, his own** · Slides 12, 13, 14 |
+
+Those totals assume the demo lands on its 2:10 window, with each pair of
+beats taking its share of it. Victory's block is the longest because it now
+carries the two rubric slides — requirements and the code walkthrough — on
+top of the opening, and Pacifique's is the shortest at 2:51. If a marker
+asks why the split is uneven, that is the answer, and the code ownership
+below is the evidence.
 
 **What each person owns in the code**, which is what you say if asked why the
 split is what it is:
 
 - **Victory** — the safety engine, interaction matching, recall monitoring,
-  the background workers, the AI layer, CI and the documents. 51 of 61
+  the background workers, the AI layer, CI and the documents. 78 of 88
   commits.
 - **Chima** — authentication and JWT, consent grants, caregiver views,
   role-based access and the append-only audit log.
 - **Pacifique** — the account pages, accessibility, the API client, and the
   integration conflict.
 
-### Three parts you will be presenting outside your own code
+> **Slide 13 says 84 commits. The repository is at 88** — four landed after
+> the deck was built. Pacifique presents that slide. Either say "eighty-four
+> at the point we built this" or do not say a commit number at all; what you
+> must not do is say 84 and have a marker count 88.
+
+### Four parts you will be presenting outside your own code
 
 Equal time means two of you present material someone else built. That is
 normal and fine — but **learn it properly, because a follow-up question goes
 to the presenter first.**
 
-- **Pacifique, slide 9 and demo B4 (the live recall).** You need the
+- **Chima, slides 7, 8 and 9.** Slide 7 is Victory's bug and you are telling
+  it in the first person — "I want to show you the bug" — so own it. You need
+  where the 25%, 45% and 70% came from, and the four test levels on slide 9.
+  Read [EVALUATION.md](EVALUATION.md) once.
+- **Pacifique, slide 12 and demo B4 (the live recall).** You need the
   CONFIRMED-versus-POSSIBLE rule cold: a recall is confirmed only when it
   names the exact product code on her record, and 45 of 100 FDA recalls carry
-  no usable identifier. Read [EVALUATION.md](EVALUATION.md) once.
-- **Chima, slides 6 and 7.** You need where the 25%, 45% and 70% came from,
-  and the three AI rules. Read EVALUATION.md and `app/services/ai_explainer.py`
-  — the eleven forbidden patterns are a list you can skim in two minutes.
+  no usable identifier. You also need the three AI rules and the eleven
+  forbidden patterns — skim `app/services/ai_explainer.py`, it is a list you
+  can read in two minutes.
 
 **If a question goes past what you know, hand it over out loud:** *"Victory
 measured that — Victory?"* That reads as a team that knows its own work. What
@@ -113,21 +155,24 @@ reads badly is guessing.
 
 | | Who | What | Length |
 |---|---|---|---|
-| 1 | **Victory** | Slides 1–3, then demo B1–B2 | 2:50 |
-| 2 | **Pacifique** | demo B3–B4 | 1:25 |
-| 3 | **Chima** | demo B5–B6, then slides 5–7 | 3:10 |
-| 4 | **Pacifique** | Slides 8–10 | 1:55 |
-| 5 | **Victory** | Slide 11, the close | 0:20 |
+| 1 | **Victory** | Slides 1–5, then demo B1–B2 | 3:28 |
+| 2 | **Pacifique** | demo B3–B4 | 0:51 |
+| 3 | **Chima** | demo B5–B6, then slides 7–10 | 3:16 |
+| 4 | **Pacifique** | Slides 11–14 | 2:00 |
+| 5 | **Victory** | Slide 15, the close | 0:20 |
 
-**Four handovers, down from six.** Victory holding the opening block and the
-close means the talk starts and ends in one voice, and each person's slides
-now sit in one run instead of being scattered. Rehearse them with the actual
-laptop and the actual clicker:
+**Four handovers.** Victory holding the opening block and the close means the
+talk starts and ends in one voice, and each person's slides sit in one run
+instead of being scattered. Rehearse them with the actual laptop and the
+actual clicker:
 
-1. Victory → Pacifique, during the demo: *"Pacifique built the screen she actually uses every day."*
-2. Pacifique → Chima, during the demo: *"Chima will show you what her daughter can see."*
-3. Chima → Pacifique, after slide 7: *"Pacifique will show you who all of this was built for."*
-4. Pacifique → Victory, after slide 10: *"Victory opened, and he'll close."*
+1. Victory → Pacifique, during the demo, after B2: *"Pacifique built the screen she actually uses every day."*
+2. Pacifique → Chima, during the demo, after B4: *"Chima will show you what her daughter can see."*
+3. Chima → Pacifique, after slide 10: *"Pacifique will show you who all of this was built for."*
+4. Pacifique → Victory, after slide 14: *"Victory opened, and he'll close."*
+
+**There is no handover between the demo and slide 7.** Chima finishes B6 and
+walks straight into the bug. The deck's note says otherwise; it is wrong.
 
 **Decide who holds the clicker.** Simplest is one driver the whole way —
 Victory, since he drives the demo — with the other two speaking while he
@@ -175,27 +220,32 @@ Then, before anyone is watching:
   account out mid-demo. Window 1 logged out on the login page, window 2 ready.
 - **A terminal visible**, large font, for the recall command and the audit log.
 - **Browser zoom about 125%.** The back row cannot read the source citations,
-  and slide 5 depends on them reading *Involves: Aspirin, Warfarin*.
+  and slide 7 depends on them reading *Involves: Aspirin, Warfarin*.
 - **Do Not Disturb on.** You are projecting a login screen.
 - Laptop plugged in, sleep disabled.
+
 
 ---
 
 ## 5. The script
 
 Say these in your own words. The sentences in **bold** are the ones that carry
-the argument — those, say close to verbatim.
+the argument — those, say close to verbatim. These are the deck's speaker
+notes, with the five stale ones from section 1 corrected.
 
 ### Slide 1 — Title · 0:00–0:20 · VICTORY
 
 > "SafeMed is continuous medication safety monitoring with caregiver alerts.
-> I'm Victory — I built the safety engine, the recall monitoring and the
-> background jobs. Chima built authentication, consent and the audit log.
+> **I'm Victory — I built the safety engine, the recall monitoring and the
+> background jobs.** Chima built authentication, consent and the audit log.
 > Pacifique built the patient interface and the API client."
+
+⚠ **The note on this slide says "I'm Pacifique".** It is stale. Do not read
+the opening sentence of the talk off the screen — know it.
 
 Do not open the app yet. Twenty seconds, then move.
 
-### Slide 2 — The problem · 0:20–1:00 · VICTORY
+### Slide 2 — The problem · 0:20–0:50 · VICTORY
 
 > "The FDA estimates medication errors injure around 1.3 million people a year
 > in the United States. **Most of that is not one bad prescription. It is two
@@ -209,7 +259,10 @@ Do not open the app yet. Twenty seconds, then move.
 > **None of it is anywhere near the person actually taking the tablets, and
 > none of it is watching continuously.** That gap is the project."
 
-### Slide 3 — The architecture is one arrow · 1:00–1:45 · VICTORY
+⚠ The note ends with a handover to Victory. You *are* Victory. Ignore it and
+go to slide 3.
+
+### Slide 3 — The architecture is one arrow · 0:50–1:30 · VICTORY
 
 > "The whole design is one rule about ordering.
 >
@@ -224,11 +277,60 @@ Do not open the app yet. Twenty seconds, then move.
 
 Do not rush this slide. It is the thesis.
 
-### Slide 4 — Live demonstration · 1:45–5:25 · ALL THREE
+### Slide 4 — What it had to do, and what it is made of · 1:30–2:10 · VICTORY
 
-See section 6. Come back to slide 5 when the demo ends.
+> "Sixty-six requirements, layered. Five business requirements describe the
+> harm we are trying to reduce. Ten user requirements say it from Maria's and
+> Elena's point of view. Thirty-seven functional requirements implement them,
+> eleven non-functional ones cover security, privacy, reliability and
+> accessibility, and five more are specifically about what the AI may never
+> do.
+>
+> **The part that matters is the right-hand column: every single functional
+> requirement names the test that proves it.** So when we say we built
+> something, that is a command you can run rather than a claim you have to
+> take on trust.
+>
+> On the right is the domain model — six entities, which is the whole schema.
+> The full class, sequence and ER diagrams are in the design document.
+>
+> One non-functional requirement worth naming: safety evaluation had to
+> complete within a second. **It runs in seven milliseconds.**"
 
-### Slide 5 — The bug that defined the project · 5:25–6:15 · CHIMA
+This slide and slide 9 are what the rubric asks for. Do not skip them to buy
+time for the demo.
+
+### Slide 5 — Two functions carry the whole argument · 2:10–2:45 · VICTORY
+
+> "I want to show you two functions, because between them they are the whole
+> argument.
+>
+> On the left, severity. DDInter grades every pair — major, moderate, minor.
+> **We translate that into our own enum and nothing else. We never decide how
+> serious something is; we read it.** And notice 'unknown' maps to mild, not
+> to moderate — the interaction is documented but its seriousness is not
+> established, so it can never escalate to a caregiver on its own. Guessing
+> upward there would be inventing a warning.
+>
+> On the right, matching. Both paths run: identifiers first, names as a
+> fallback. Name matching alone misses a quarter of real interactions, because
+> the dataset calls aspirin acetylsalicylic acid. **That is the bug Chima will
+> tell you about in two minutes, and this is the line that fixes it.**
+>
+> And underneath, the dataset sits behind a Protocol — four things the engine
+> is allowed to use. Any class implementing them is a valid source. Our
+> instructor asked what happens if DDInter's licence turns out unusable, and
+> that interface is the answer: it makes it a risk rather than a blocker."
+
+If asked why so little code: the safety-critical parts are small on purpose.
+Small enough to read in a meeting is small enough to be reviewed.
+
+### Slide 6 — Live demonstration · 2:45–4:55 · ALL THREE
+
+See section 6. Come back to slide 7 when the demo ends — **Chima, straight
+on, no handover.**
+
+### Slide 7 — The bug that defined the project · 4:55–5:40 · CHIMA
 
 > "I want to show you the bug, because it taught us more than the features did.
 >
@@ -243,7 +345,12 @@ See section 6. Come back to slide 5 when the demo ends.
 > wrong and sends her to a pharmacist. A green screen that says 'no safety
 > concerns found' tells her she is fine, and she stops looking."
 
-### Slide 6 — So we measured what name matching misses · 6:15–7:00 · CHIMA
+The strongest moment in the talk. Slow down.
+
+⚠ The note hands over to Chima. You *are* Chima, and slide 8 is yours too.
+Ignore it.
+
+### Slide 8 — So we measured what name matching misses · 5:40–6:20 · CHIMA
 
 > "So we stopped guessing and measured it. Across a fifteen-medication panel,
 > name matching alone finds 63 of the 84 interactions the dataset actually
@@ -261,10 +368,35 @@ See section 6. Come back to slide 5 when the demo ends.
 Say that last sentence. A marker who finds a limitation you did not name stops
 trusting the numbers you did.
 
-### Slide 7 — Consent is a switch only the patient holds · 7:00–7:40 · CHIMA
+### Slide 9 — How we know it works · 6:20–7:00 · CHIMA
+
+> "Two hundred and one automated tests across four levels: unit, integration
+> against a real PostgreSQL instance, system tests through the HTTP API, and
+> acceptance by rehearsing the demonstration you just saw. All of it runs on
+> every push.
+>
+> One case in full, on the left. Aspirin and warfarin with no identifiers: the
+> expected result is nothing found. **That test asserts a failure on purpose —
+> it pins the defect I described so it cannot come back quietly.** Give it the
+> identifiers and the same call returns one hit, rated severe.
+>
+> On the right, the AI. Three ways the model can fail and all three are
+> tested: it gives advice and we discard it, it is not configured at all, or
+> its answer gets cut off. **Every one of them ends with a complete, readable
+> finding. None of them blanks the screen.**
+>
+> And at the bottom, the honest part: continuous integration found defects our
+> own review had not. Our tests built the database one way and the application
+> built it another, and the two disagreed for weeks with no symptom at all."
+
+⚠ The note says "the defect **Victory** described". You described it, on slide
+7. Say "I".
+
+### Slide 10 — Consent is a switch only the patient holds · 7:00–7:35 · CHIMA
 
 > "Maria invites her daughter. Elena can accept that invitation — **she can
-> never create one.** Only the patient grants access.
+> never create one.** Only the patient grants access, and only the patient and
+> the caregiver can end it.
 >
 > Three things about how that is enforced.
 >
@@ -287,7 +419,7 @@ This is your own code. If a question goes deep here, it is yours to answer.
 
 *Handover: "Pacifique will show you who all of this was built for."*
 
-### Slide 8 — Designed for someone who is seventy-two · 7:40–8:20 · PACIFIQUE
+### Slide 11 — Designed for someone who is seventy-two · 7:35–8:05 · PACIFIQUE
 
 > "I built the screen Maria actually touches, and the constraint that shaped
 > it is that she is seventy-two.
@@ -308,7 +440,7 @@ This is your own code. If a question goes deep here, it is yours to answer.
 
 Your own code. Stay on — the AI slide is yours too.
 
-### Slide 9 — Where the AI is, and where it is not · 8:20–9:05 · PACIFIQUE
+### Slide 12 — Where the AI is, and where it is not · 8:05–8:40 · PACIFIQUE
 
 > "There is a language model in this system, and the interesting part is what
 > it is not allowed to do.
@@ -330,7 +462,34 @@ Your own code. Stay on — the AI slide is yours too.
 > Turn the AI off completely and every finding here still works. It makes
 > SafeMed easier to understand. It is never what makes it correct."
 
-### Slide 10 — What we did not build, and what comes next · 9:05–9:35 · PACIFIQUE
+### Slide 13 — How the three of us worked · 8:40–9:15 · PACIFIQUE
+
+> "Eighty-four commits over five weeks, twelve issues and all of them closed,
+> four pull requests. Work was tracked as GitHub issues against milestones,
+> one branch per feature, and reviewed on a pull request before merging.
+>
+> Victory led and wrote most of it: the safety engine, the matching, the
+> recall monitoring, the background workers, the AI layer, CI.
+>
+> Chima owned security: authentication, consent, the caregiver views, the role
+> checks and the audit log.
+>
+> I built the interface and the API client.
+>
+> And the line at the bottom is our worst day. **Two of us wrote the same API
+> client on the same afternoon because neither of us pulled before starting.**
+> It cost about four hours. What we changed afterwards was agreeing file
+> ownership, and it did not happen again — it is written up in section 9.3 of
+> the report rather than left out of it."
+
+⚠ The slide says 84 commits; the repository is at 88. Say "eighty-four at the
+point we built this deck", or do not say a number.
+
+This slide is a rubric criterion — process and teamwork. The worst-day line is
+the strongest thing on it. Do not skip it out of embarrassment; a team that
+names its own integration failure reads as a team that learned something.
+
+### Slide 14 — What we did not build, and what comes next · 9:15–9:35 · PACIFIQUE
 
 > "Four things we are not claiming.
 >
@@ -344,7 +503,9 @@ Your own code. Stay on — the AI slide is yours too.
 > the application, not in the database: direct database access can still alter
 > history. Real tamper-evidence needs cryptographic chaining."
 
-### Slide 11 — What SafeMed argues · 9:35–9:55 · VICTORY
+*Handover: "Victory opened, and he'll close."*
+
+### Slide 15 — What SafeMed argues · 9:35–9:55 · VICTORY
 
 > "SafeMed delivers medication management, continuous safety and recall
 > monitoring, consent-based caregiver alerting, role-based access control and
@@ -362,12 +523,59 @@ Your own code. Stay on — the AI slide is yours too.
 
 ---
 
-## 6. The demo, compressed to 3:40
+## 6. The demo — and the one number nobody has verified
 
-Six beats, in three contiguous blocks: **Victory B1–B2, Pacifique B3–B4,
-Chima B5–B6.** Times are elapsed within the demo.
+> ### The demo's budget does not fit its slot
+>
+> The deck gives slide 6 the window **2:45–4:55, which is 2:10**. Every slide
+> window after it is derived from that, and the talk lands on 9:55 because of
+> it.
+>
+> The same speaker note then lists six beats at 20 + 70 + 35 + 70 + 40 + 35
+> seconds, which is **4:30**. The beats are over the window by 2:20.
+>
+> One of those two numbers is wrong and **the only thing that settles it is
+> doing the demo on a clock.** Do that before you touch anything else. Until
+> then, treat the per-beat seconds below as the plan and 2:10 as the
+> constraint they have to fit.
 
-### B1 · 0:00–0:20 · Maria's list · VICTORY
+### Start the recall command early
+
+The single largest cost in the demo is waiting for `simulate_recall` to come
+back from openFDA. **Run it at the start of B2, not at B4.** It then finishes
+while Victory is still talking about interactions, and B4 becomes a page
+reload rather than a wait.
+
+This keeps the live claim intact — it is still a real call to the real FDA
+API, made in front of the room — and it is the difference between a demo that
+fits and one that does not. Rehearse it this way.
+
+### The 2:10 plan
+
+Six beats, three contiguous blocks: **Victory B1–B2, Pacifique B3–B4, Chima
+B5–B6.** Times are elapsed within the demo.
+
+| Beat | Who | Window | Length |
+|---|---|---|---|
+| B1 Maria's list | Victory | 0:00–0:15 | 15s |
+| B2 What it found | Victory | 0:15–0:50 | 35s |
+| B3 The daily check-in | Pacifique | 0:50–1:05 | 15s |
+| B4 A live FDA recall | Pacifique | 1:05–1:40 | 35s |
+| B5 Her daughter's view | Chima | 1:40–1:55 | 15s |
+| B6 Consent and the audit log | Chima | 1:55–2:10 | 15s |
+
+**If rehearsal says 2:10 is impossible** — and it may well — the honest fix is
+not to rush. It is to cut a beat. **B3 is the one to cut**: it is the only
+beat that demonstrates a feature rather than the argument, and slide 11 makes
+the adherence point in words anyway. Cutting it buys 15 seconds and loses
+nothing a marker is scoring. Decide that in rehearsal, not on the day.
+
+Do **not** buy time by cutting B2 or B4. B2 is where the audience sees
+*Acetylsalicylic acid* and *Aspirin* on one card, which is the setup for
+slide 7, the strongest moment in the talk. B4 is the only live external call
+in the whole presentation.
+
+### B1 · 0:00–0:15 · Maria's list · VICTORY
 
 Log in as Maria. Let the dashboard land.
 
@@ -375,24 +583,28 @@ Log in as Maria. Let the dashboard land.
 > green badge — that is her entry resolved to an RxNorm identifier, not to the
 > string she typed."
 
-### B2 · 0:20–1:20 · What it found · VICTORY
+### B2 · 0:15–0:50 · What it found · VICTORY
 
-Scroll to the top of Safety checks.
+**First, start the recall command in the visible terminal** so it runs while
+you talk:
+
+```powershell
+docker compose exec api python -c "from app.workers.tasks import simulate_recall; print(simulate_recall.delay('metformin').get(timeout=120))"
+```
+
+Then scroll to the top of Safety checks.
 
 > "Three serious interactions — aspirin and warfarin, aspirin and ibuprofen,
 > ibuprofen and warfarin. All three raise bleeding risk, all three rated Major
-> in the source data."
+> in the source data. Every finding says where it came from and which of her
+> own medicines are involved."
 
-Point at the line under a finding.
-
-> "Every finding says where it came from and which of her own medicines are
-> involved. It cites its source, so a pharmacist can check it."
-
-Point at the card title, then the *Involves* line.
+Point at the card title, then the *Involves* line. **This is the beat that
+sets up slide 7 — do not drop it.**
 
 > "And look at the two names on this one card. The title says **Acetylsalicylic
 > acid**. The line below says **Aspirin**. Those are the same drug, and getting
-> that wrong is the bug I'll come back to in a minute."
+> that wrong is the bug Chima will come back to in a minute."
 
 Scroll to *Also worth knowing*.
 
@@ -401,93 +613,84 @@ Scroll to *Also worth knowing*.
 
 *Handover: "Pacifique built the screen she actually uses every day."*
 
-### B3 · 1:20–1:50 · The daily check-in · PACIFIQUE
+### B3 · 0:50–1:05 · The daily check-in · PACIFIQUE
 
-Scroll to Today's doses.
+**The first beat to cut if the clock demands it.**
 
-> "This is the part she touches. Her doses for today, each one button. Watch
-> the adherence figure."
+Scroll to Today's doses. Tap **I took it** on one dose. Read the adherence
+number off the screen before and after.
 
-Tap **I took it** on one dose. Read the number off the screen before and after.
-
-> "One tap, and it updates. Deliberate skips are counted separately from missed
-> doses, because a patient who tells you she skipped one is giving you better
-> information than one who says nothing — penalising her for honesty would
-> teach her to stop."
+> "This is the part she touches. One tap, and it updates. Deliberate skips are
+> counted separately from missed doses, because a patient who tells you she
+> skipped one is giving you better information than one who says nothing."
 
 Stay on the clicker — B4 is yours too.
 
-### B4 · 1:50–2:45 · A live FDA recall · PACIFIQUE
+### B4 · 1:05–1:40 · A live FDA recall · PACIFIQUE
 
-Run the command in the visible terminal:
+The command Victory started in B2 should have returned `findings_created: 5`
+by now. Point at it, then reload Maria's dashboard.
 
-```powershell
-docker compose exec api python -c "from app.workers.tasks import simulate_recall; print(simulate_recall.delay('metformin').get(timeout=120))"
-```
-
-> "That is a background worker querying openFDA — the real FDA enforcement
-> API, right now, not a fixture."
-
-When it returns `findings_created: 5`, reload Maria's dashboard.
-
-> "Five findings, and they are not all the same. **This one says the recall
-> affects her** — the recall names the exact product code on her record:
-> Cardinal Health, D-0435-2021, a real recall. **This one says it may affect
-> her, check the label** — same drug, but the manufacturer code on her record
-> does not identify the recalled product, so we will not tell her she is
-> affected.
+> "That was a background worker querying openFDA — the real FDA enforcement
+> API, live, not a fixture. Five findings, and they are not all the same.
+> **This one says the recall affects her** — it names the exact product code on
+> her record: Cardinal Health, D-0435-2021, a real recall. **This one says it
+> may affect her, check the label** — same drug, but the manufacturer code on
+> her record does not identify the recalled product, so we will not tell her
+> she is affected.
 >
 > 45 of 100 FDA recalls have no usable product identifier. **A system that
 > cried wolf on every recall would be switched off inside a week.**"
 
+If the command has not returned, say *"that is still coming back from the
+FDA"* once, and go to B5. Do not stand and watch it.
+
 *Handover: "Chima will show you what her daughter can see."*
 
-### B5 · 2:45–3:15 · Her daughter's view · CHIMA
+### B5 · 1:40–1:55 · Her daughter's view · CHIMA
 
 Switch to the second window, already logged in as Elena.
 
 > "This is Elena, Maria's daughter. Maria has ten findings. **Elena sees
-> three** — and the screen says so in words: serious alerts only.
->
-> That is not a filter in the browser. The server decides, on every single
-> request, and it re-checks the consent grant each time. Ten warnings of equal
-> weight is the same as no warnings."
+> three** — and the screen says so in words: serious alerts only. That is not a
+> filter in the browser. The server decides, on every single request, and it
+> re-checks the consent grant each time."
 
-### B6 · 3:15–3:40 · Consent and the audit log · CHIMA
+### B6 · 1:55–2:10 · Consent and the audit log · CHIMA
 
 In Maria's window, revoke Elena's access. Reload Elena's screen — her patient
-list is now empty.
-
-> "Maria revokes it, and it takes effect on Elena's **next request**, not when
-> her session expires. The grant is kept, not deleted — it shows as access
-> removed, with the time."
-
-Run the audit query in the terminal:
+list is now empty. Run the audit query in the terminal:
 
 ```powershell
 docker compose exec db psql -U safemed -d safemed -c "SELECT created_at, action, patient_id FROM audit_events ORDER BY created_at DESC LIMIT 8;"
 ```
 
-> "And every one of those actions is in an append-only log: the invitation, the
-> acceptance, each time Elena read the record, and the revocation. **The
-> application cannot update or delete a row in this table.** We know who saw
-> what, and when."
+> "Maria revokes it, and it takes effect on Elena's **next request**, not when
+> her session expires. The grant is kept, not deleted. And every one of those
+> actions is in an append-only log: the invitation, the acceptance, each time
+> Elena read the record, and the revocation. **The application cannot update or
+> delete a row in this table.**"
 
-Stop. Chima stays on for slide 5.
-
-
+**Then go straight to slide 7 and keep talking.** It is yours. The deck's note
+says to hand back to Victory; that is left over from an older running order.
 
 ---
 
 ## 7. Q&A — two minutes
 
 That is roughly **three questions**. Answer in forty seconds each. If an answer
-needs a screen, say the appendix slide number out loud to your clicker-holder.
+needs a screen, say the hidden slide number out loud to your clicker-holder —
+16 sources, 17 recalls, 18 the patient screen, 19 the caregiver view.
 
 **Who answers what.** Agree this beforehand so you are not looking at each
-other. Interactions, recalls, measurement, AI, CI, deployment → Victory.
+other. Interactions, recalls, measurement, CI, deployment → Victory.
 Authentication, consent, caregiver access, the audit log → Chima. The
 interface, accessibility, the API client, how the team worked → Pacifique.
+
+**The AI is split.** Pacifique presents slide 12, so an AI question lands on
+him first and he answers the three rules and the eleven patterns. Anything
+about how the guardrails are implemented is Victory's — he wrote them. Hand
+over out loud rather than guessing.
 Anything else → whoever the question was aimed at, and **hand over out loud if
 it is not yours.**
 
@@ -602,7 +805,7 @@ are there so nothing lands cold.
 > were most likely to get wrong. The 25% figure exists because we did not trust
 > our own assumption about drug names.
 
-**"What stops the model giving medical advice?"** *(Chima)*
+**"What stops the model giving medical advice?"** *(Pacifique — he presents slide 12)*
 
 > Three layers. It never decides severity — that is settled before any model
 > runs. It never receives patient data. And every response is matched against
@@ -610,7 +813,7 @@ are there so nothing lands cold.
 > in practice: on the recall findings the model wrote "do not stop taking your
 > medication" and we threw the whole explanation away.
 
-**"Isn't throwing away a correct answer a bug?"** *(Chima)*
+**"Isn't throwing away a correct answer a bug?"** *(Pacifique, or Victory on the implementation)*
 
 > It is a false positive we chose. A rejected explanation costs nicer wording.
 > An accepted one that told a patient to stop a medication costs something
@@ -671,14 +874,18 @@ punish a confident wrong answer, and so does the subject matter.
 |---|---|
 | Dashboard spinner forever | API is down. `docker compose restart api`, wait 10s, reload |
 | "Could not reach SafeMed" | **Check the port Vite printed.** Anything but 5173 and every request fails on CORS — kill the other dev server and restart. Otherwise the API is down, and the message is *supposed* to appear rather than a blank screen. Say so |
-| Recall command hangs | Worker, or the network. **Skip to B5.** Do not debug |
-| Recall returns `findings_created: 0` | openFDA is unreachable. Jump to appendix slide 11 and narrate the screenshot |
+| Recall command hangs | Worker, or the network. Say "that is still coming back from the FDA" and **skip to B5.** Do not debug |
+| Recall returns `findings_created: 0` | openFDA is unreachable. Jump to **slide 17** — the two match levels side by side — and narrate it |
 | Login fails | Re-run `scripts.seed_demo`, then regenerate explanations |
-| No *In plain language* panels | You re-seeded and did not re-run `explain_findings`. Harmless — say the AI layer is off and the findings still work. That is slide 7's point |
-| Nothing starts at all | Appendix slides 10, 11, 12 are the demo as screenshots. Narrate them with the same words |
+| No *In plain language* panels | You re-seeded and did not re-run `explain_findings`. Harmless — say the AI layer is off and the findings still work. That is slide 12's point |
+| Nothing starts at all | **Slides 18 and 19** are the demo as screenshots. Narrate them with the same words |
+
+**The hidden slides are 16, 17, 18 and 19.** Type the number and press Enter.
+The deck's own demo note says "appendix slides 10, 11 and 12" — that is wrong,
+and slide 10 is Chima's consent slide. Do not type 10 during the demo.
 
 **The rule: one sentence, then move on.** "The worker isn't responding — I'll
-come back to that." Never debug in front of the room. Slides 5, 6 and 7 carry
+come back to that." Never debug in front of the room. Slides 7, 8 and 9 carry
 the presentation on their own.
 
 ---
@@ -695,6 +902,15 @@ Memorise these six. Do not quote a number that is not on this list.
 | **45 of 100** | FDA recalls carry no usable product identifier |
 | **70%** | reduction in what reaches a caregiver — **ten findings down to three** |
 | **201** | automated tests, run by CI on every push |
+
+Three more are on slides and worth having straight, because they are rubric
+material and a marker may well ask:
+
+| | |
+|---|---|
+| **66 requirements** | 5 business · 10 user · 37 functional · 11 non-functional · 5 AI (slide 4) |
+| **7 milliseconds** | safety evaluation, against a one-second requirement (slide 4) |
+| **84 commits** | what slide 13 shows. **The repository is at 88.** Say "at the point we built the deck", or say no number |
 
 The 70% denominator is the one that trips people. It is measured on the ten
 interaction findings. After the recall beat the screen shows fifteen findings
@@ -749,63 +965,80 @@ the PDFs first, and it will run clean.
 Open the zip once before you submit and check `docs\` holds the four PDFs and
 the `.pptx`.
 
-### The deck plays 1 → 10
+### The deck plays 1 → 15
 
-The two appendix slides are **hidden**: advancing past the close ends the
+The four appendix slides are **hidden**: advancing past the close ends the
 show rather than walking into them. To reach one during questions, type its
-number and press Enter while presenting. They look greyed out with a struck
--through number in the editing view — that is correct, not broken.
+number and press Enter while presenting. They look greyed out with a
+struck-through number in the editing view — that is correct, not broken.
+
+| | | | |
+|---|---|---|---|
+| **16** | Sources | **17** | Recalls: confirmed vs possible |
+| **18** | The patient screen | **19** | The caregiver view |
 
 **The deck is frozen and Victory owns the file.** A `.pptx` cannot be merged;
 two people editing it means one person's work disappears silently. Send him
 wording changes instead. And nobody runs `build.js` before Wednesday — it
 overwrites the file and discards every PowerPoint edit.
 
+> **`docs/presentation/README.md` describes a ten-slide deck that no longer
+> exists.** It was written before two restructures and was never updated.
+> Ignore it until after the presentation. This file is the run sheet.
+
 ---
 
-## 11. Three days: Dec 1, 2, 3
+## 11. Two days left: Dec 2, 3
 
-### Monday — make it true
+### Tonight and Tuesday — make it fluent
 
-1. **Rebuild every PDF** with the command above, and open two of them to check
-   the tables did not break.
-2. **Clean-checkout test — run on Dec 1, and it failed.** Worth knowing what
-   it caught, because it is the best answer you have to "did you really learn
-   that lesson":
-   ```powershell
-   cd ~/dev/safemed; docker compose down -v; .\scripts\setup.ps1 -Demo
-   ```
-   It destroys the database and rebuilds everything from nothing. The first
-   run exited 0, reported success at every step, imported all 160,235
-   interactions — and produced **six findings instead of ten**, with every
-   aspirin interaction missing, both severe ones included, and no error
-   anywhere.
+1. **Time the demo.** This is the first thing, before any rehearsing. Section
+   6 explains why: the deck gives it 2:10 and its own beats add to 4:30, and
+   nobody has yet done it on a clock to find out which is true. Run it twice.
+   Decide then whether B3 gets cut.
+2. **Each person reads their own parts out loud, alone, three times.** Not in
+   their head. Victory now has five slides at the front, not three.
+3. **The seven corrections in section 1, out loud, by the person who owns
+   them.** Victory's "I'm Victory" on slide 1 is the one that cannot go wrong
+   — it is the first sentence of the talk and the note on screen says
+   something else.
+4. **Chima** reads `EVALUATION.md` and skims `ai_explainer.py` — he now
+   presents slides 7, 8 and 9, which is the bug, the measurement and the
+   testing. **Pacifique** reads `EVALUATION.md` for the recall rule and
+   `ai_explainer.py` for slide 12.
+5. **One full run-through together, timed**, with the real laptop, the real
+   two browser windows, and the real handovers. Expect it to overrun — that
+   is what the run-through is for.
+6. Fix what overran. The demo is the usual culprit, and B3 is where to cut.
+7. **Second full run-through.** Aim for 9:30, not 10:00.
+8. **Rebuild every PDF** with the command in section 10, and open two of them
+   to check the tables did not break. `PRESENTATION_SCRIPT.pdf` is now out of
+   date with this file until you do.
 
-   The setup was missing `scripts/resolve_rxcuis`, which bridges DDInter's
-   drug names to RXCUIs. Without it the engine falls back to matching names,
-   and DDInter calls aspirin *Acetylsalicylic acid*. **It reproduced section
-   9.1 exactly, on the path a marker takes.** Setup now runs it as step 6, the
-   seed refuses to run against an unresolved dataset, and four tests pin the
-   guard.
+### The clean-checkout test, already run
 
-   Re-run it if you change anything before Wednesday. Allow **twenty-five
-   minutes** — the dataset download plus about 1,900 RxNorm lookups.
-3. Regenerate the explanations afterwards (`explain_findings`, expect
-   `'ok': 10`), because `down -v` took them with the database.
-4. **Send this script to Chima and Pacifique** and tell them which slides are
-   theirs.
+Run on Dec 1 — **and it failed.** Worth knowing what it caught, because it is
+the best answer you have to "did you really learn that lesson":
 
-### Tuesday — make it fluent
+```powershell
+cd ~/dev/safemed; docker compose down -v; .\scripts\setup.ps1 -Demo
+```
 
-1. **Each person reads their own parts out loud, alone, three times.** Not in
-   their head.
-2. **Chima** reads `EVALUATION.md` and skims `ai_explainer.py`. **Pacifique**
-   reads `EVALUATION.md`. Twenty minutes each; they are presenting it.
-3. **One full run-through together, timed**, with the real laptop, the real
-   two browser windows, and the real handovers. Expect it to overrun — that is
-   what the run-through is for.
-4. Fix what overran. The demo is the usual culprit, and B2 is where to cut.
-5. **Second full run-through.** Aim for 9:30, not 10:00.
+It destroys the database and rebuilds everything from nothing. The first run
+exited 0, reported success at every step, imported all 160,235 interactions —
+and produced **six findings instead of ten**, with every aspirin interaction
+missing, both severe ones included, and no error anywhere.
+
+The setup was missing `scripts/resolve_rxcuis`, which bridges DDInter's drug
+names to RXCUIs. Without it the engine falls back to matching names, and
+DDInter calls aspirin *Acetylsalicylic acid*. **It reproduced the slide 7 bug
+exactly, on the path a marker takes.** Setup now runs it as step 6, the seed
+refuses to run against an unresolved dataset, and four tests pin the guard.
+
+Re-run it only if you change something before Wednesday. Allow **twenty-five
+minutes** — the dataset download plus about 1,900 RxNorm lookups. Regenerate
+the explanations afterwards (`explain_findings`, expect `'ok': 10`), because
+`down -v` takes them with the database.
 
 ### Wednesday — presentation day
 
@@ -826,19 +1059,22 @@ Then stop touching it. Re-seeding at T-minus-two-minutes is how demos die.
 
 In priority order, because you will not have time for all of it.
 
-1. **Slide 3 and slide 5, out loud, until they need no notes.** The thesis and
-   the bug are what the presentation is. Everything else is support.
-2. **The demo, twice, end to end, on the clock.** Not reading it — doing it.
-   Clicking the wrong thing is what costs you the minute you do not have.
-3. **The six handover sentences**, with the actual laptop and the actual
-   clicker.
-4. **The first six Q&A answers**, out loud once each, by whoever owns them.
-5. Everything else once.
+1. **The demo, on a clock, twice.** Ahead of everything else. The 2:10
+   question in section 6 is unanswered and it decides whether the talk fits.
+2. **Slide 3 and slide 7, out loud, until they need no notes.** The thesis and
+   the bug are what the presentation is. Everything else is support. Note that
+   those are Victory's and **Chima's** — the bug moved.
+3. **The seven stale notes in section 1**, by the person who reads each one.
+4. **The four handover sentences**, with the actual laptop and the actual
+   clicker. And the two places where there is *no* handover despite what the
+   note says: slide 2→3, and the demo→slide 7.
+5. **The first six Q&A answers**, out loud once each, by whoever owns them.
+6. Everything else once.
 
-The strongest moment in this talk is not a feature. It is slide 5 — when you
-say the safety check returned nothing and no error, and explain why that was
-worse than a crash. Markers have seen a lot of projects that work. They have
-seen very few students explain a bug that was invisible, why it was invisible,
-and what they changed so it could not happen again.
+The strongest moment in this talk is not a feature. It is slide 7 — when
+Chima says the safety check returned nothing and no error, and explains why
+that was worse than a crash. Markers have seen a lot of projects that work.
+They have seen very few students explain a bug that was invisible, why it was
+invisible, and what they changed so it could not happen again.
 
 Do not rush that part.

@@ -38,39 +38,45 @@ PPTX_OUT=/tmp/deck.pptx NODE_PATH="$PWD/node_modules" node build.js
 
 ## Structure
 
-12 slides, in two parts.
+**19 slides: 15 that carry the talk, then 4 hidden.** Victory has 1–5 and the
+close at 15, Chima has 7–10, Pacifique has 11–14, and slide 6 is the live
+demonstration. The hidden four are 16 sources, 17 the recall comparison, and
+18–19 the demo as screenshots.
 
-**Slides 1–10 are the talk.** They are timed for a ten-minute slot with a
-four-minute live demonstration at slide 4. Each one carries its
-window in its speaker notes, as a `[1:05-1:50]` prefix, so presenter view tells
-you whether you are ahead without doing arithmetic. The words for every slide
-are in [PRESENTATION_SCRIPT.md](../PRESENTATION_SCRIPT.md).
+**The run of show, the timings, who presents what and the words for every
+slide are in [PRESENTATION_SCRIPT.md](../PRESENTATION_SCRIPT.md), section 2.**
+That file is the single source of truth for the talk. This file is only about
+building the deck — deliberately, so that there is one place to look and not
+two that can disagree.
 
-Each person owns three of those ten, and the demo is shared:
+Every presented slide carries its presenter's name in the top right and its
+window in the speaker notes as a `[2:10-2:45] VICTORY` prefix, so presenter
+view tells you whose turn it is and whether you are ahead.
 
-| | Slides |
-|---|---|
-| **Pacifique** | 1 title · 2 the problem · 10 the close |
-| **Victory** | 3 the architecture · 5 the bug · 6 recalls |
-| **Chima** | 7 what we measured · 8 the AI boundary · 9 limitations |
+> **Seven of the speaker notes are stale** — written when Pacifique opened the
+> talk and Victory presented the bug, and not updated when the deck was
+> restructured on Dec 1. They are listed with their corrections in section 1
+> of the script. The worst is slide 1, whose note still says "I'm Pacifique".
+> Read section 1 before you present.
 
-**Slides 11 and 12 are hidden**, so advancing through the deck goes 1 → 10
-and then ends. You never walk into them by pressing Next. They are the demo
-as screenshots — the patient screen and the caregiver view — and they exist
-so that a demo which will not start costs the word "live" and nothing else.
-To reach one, **type its number and press Enter** while the show is running.
-In the editing view they appear greyed out with a line through the slide
-number; that is what hidden looks like, not a fault.
+Slides 16–19 are **hidden**, so advancing through the deck goes 1 → 15 and
+then ends. You never walk into them by pressing Next. To reach one, **type its
+number and press Enter** while the show is running. In the editing view they
+appear greyed out with a line through the slide number; that is what hidden
+looks like, not a fault.
 
-Nine further appendix slides were deleted rather than kept "in case a
-question needs them". Nobody jumps to slide 19 under pressure, and a deck is
-easier to trust when every slide in it is one somebody is going to use. What
-was on them is in the report, which is where a marker will look anyway.
+Nine further appendix slides were deleted rather than kept "in case a question
+needs them". A deck is easier to trust when every slide in it is one somebody
+is going to use, and what was on them is in the report, which is where a
+marker will look anyway.
 
 The images in `img/` are captured from the running application, not mocked.
 
-The live demonstration at slide 4 follows [DEMO.md](../DEMO.md), which also
-holds the setup checklist and the full nine-beat version of the demo.
+The live demonstration at slide 6 follows [DEMO.md](../DEMO.md), which holds
+the setup checklist and the full nine-beat version of the demo. **Note that
+the deck gives the demo a 2:10 window while its own speaker note budgets the
+six beats at 4:30** — section 6 of the script explains the conflict and which
+one to trust.
 
 Theme colours are applied by `apply_theme.js` from Claude's pptx skill. The
 build works without it — the deck simply falls back to Office's stock scheme
