@@ -433,36 +433,57 @@ defects it found recorded in Section 9.
 
 ### 6.2 Test cases
 
-A representative case from each level. Every one is in the repository, runs
-in CI on every push, and can be executed by name with
-`pytest -k <test name>`.
+A representative case from each level. The table carries the inputs and
+results; the full test names follow it, because a seven-column table of
+`snake_case` identifiers is unreadable on a printed page. Every case is in
+the repository and runs in CI on every push. Any one of them can be
+executed on its own with `pytest -k <name>`.
 
-| # | Level | Test | Input | Expected | Actual | Result |
-|---|---|---|---|---|---|---|
-| 1 | Unit | `test_exact_match_returns_rxcui_and_canonical_name` | `"aspirin"` | RXCUI `1191`, canonical name returned | RXCUI `1191`, `"aspirin"` | Pass |
-| 2 | Unit | `test_low_scoring_approximate_match_is_rejected` | A fuzzy term scoring below the threshold | No match; the medication is still saved | `NormalizationResult(found=False)` | Pass |
-| 3 | Unit | `test_timeout_returns_no_match_and_does_not_raise` | RxNorm times out | No match, no exception | Returned `None`, warning logged | Pass |
-| 4 | Unit | `test_unknown_level_does_not_claim_a_severity` | DDInter level `"Unknown"` | MILD, and `severity_is_established` False | MILD, False | Pass |
-| 5 | Integration | `test_rxcui_matching_finds_what_names_would_miss` *(assertion 1)* | `["aspirin", "warfarin"]`, **no identifiers** | **Nothing found** — the defect, pinned in place | `[]` | Pass (asserts the failure) |
-| 6 | Integration | the same test *(assertion 2)* | The same pair with `rxcuis=["1191", "11289"]` | One hit, severity SEVERE | 1 hit, SEVERE | Pass |
-| 7 | Integration | `test_doses_at_the_same_time_come_back_in_a_stable_order` | Two doses scheduled at 08:00 | Same order on every call | Stable across repeated calls | Pass |
-| 8 | System | `test_caregiver_sees_only_severe_findings` | Caregiver token, patient with 10 findings | Exactly the 3 SEVERE | 3 returned | Pass |
-| 9 | System | `test_revoking_consent_closes_the_findings_view` | Revoke, then request as the caregiver | 403 on the *next* request | 403 | Pass |
-| 10 | System | `test_a_refusal_does_not_confirm_the_patient_exists` | Request a real patient without a grant, then a non-existent id | Byte-identical 403s; audit rows with `patient_id` NULL | Identical responses, NULL recorded | Pass |
-| 11 | System | `test_an_audit_row_cannot_be_updated` | Attempt to modify an audit row | Rejected | Raised, row unchanged | Pass |
-| 12 | Unit (AI) | `test_advice_is_rejected` | Model output containing *"stop taking"* | Discarded; finding keeps its own text | Discarded, status `rejected` | Pass |
-| 13 | Unit (AI) | `test_no_api_key_is_a_normal_state` | `ANTHROPIC_API_KEY` unset | Status `disabled`; finding still complete | `disabled`, finding displayable | Pass |
-| 14 | Unit (AI) | `test_running_out_of_tokens_is_reported_as_truncation_not_rejection` | Response truncated at `max_tokens` | Status `truncated`, not `rejected` | `truncated` | Pass |
-| 15 | Integration | `test_an_empty_dataset_stops_the_seed` | Empty `drug_interactions` | Seed refuses and explains | Returned 0, message printed | Pass |
+| # | Input | Expected | Actual | Result |
+|---|---|---|---|---|
+| 1 | `"aspirin"` | RXCUI 1191 and a canonical name | RXCUI 1191, `"aspirin"` | Pass |
+| 2 | A fuzzy term scoring below the threshold | No match; medication still saved | `found=False`, row saved | Pass |
+| 3 | RxNorm times out | No match, no exception | `None`, warning logged | Pass |
+| 4 | DDInter level `"Unknown"` | MILD, severity *not* established | MILD, `False` | Pass |
+| 5 | Aspirin + warfarin, **no identifiers** | Nothing found — the defect, pinned | `[]` | Pass *(asserts the failure)* |
+| 6 | The same pair with RXCUI 1191 + 11289 | One hit, severity SEVERE | 1 hit, SEVERE | Pass |
+| 7 | Two doses scheduled at 08:00 | A stable order on every call | Order stable across calls | Pass |
+| 8 | Caregiver token; patient has 10 findings | Exactly the 3 SEVERE | 3 returned | Pass |
+| 9 | Revoke consent, then request as caregiver | 403 on the *next* request | 403 | Pass |
+| 10 | A patient with no grant, then a patient that does not exist | Byte-identical 403s; audit `patient_id` NULL | Identical; NULL recorded | Pass |
+| 11 | Attempt to modify an audit row | Rejected | Raised; row unchanged | Pass |
+| 12 | Model output containing *"stop taking"* | Discarded; finding keeps its own text | Discarded, `rejected` | Pass |
+| 13 | `ANTHROPIC_API_KEY` unset | `disabled`; finding still complete | `disabled`, displayable | Pass |
+| 14 | Response truncated at `max_tokens` | `truncated`, **not** `rejected` | `truncated` | Pass |
+| 15 | Empty `drug_interactions` table | Seed refuses and explains why | Returned 0, message printed | Pass |
+
+**The tests, by number.** Levels: U unit, I integration, S system.
+
+| # | Level | Test |
+|---|---|---|
+| 1 | U | `test_exact_match_returns_rxcui_and_canonical_name` |
+| 2 | U | `test_low_scoring_approximate_match_is_rejected` |
+| 3 | U | `test_timeout_returns_no_match_and_does_not_raise` |
+| 4 | U | `test_unknown_level_does_not_claim_a_severity` |
+| 5, 6 | I | `test_rxcui_matching_finds_what_names_would_miss` — both assertions |
+| 7 | I | `test_doses_at_the_same_time_come_back_in_a_stable_order` |
+| 8 | S | `test_caregiver_sees_only_severe_findings` |
+| 9 | S | `test_revoking_consent_closes_the_findings_view` |
+| 10 | S | `test_a_refusal_does_not_confirm_the_patient_exists` |
+| 11 | S | `test_an_audit_row_cannot_be_updated` |
+| 12 | U | `test_advice_is_rejected` |
+| 13 | U | `test_no_api_key_is_a_normal_state` |
+| 14 | U | `test_running_out_of_tokens_is_reported_as_truncation_not_rejection` |
+| 15 | I | `test_an_empty_dataset_stops_the_seed` |
 
 Case 5 is the one worth reading twice. It asserts that the system **fails**
 under name-only matching, which is what stops the defect in Section 9.1
-reappearing silently. A test that only asserts success would pass again the
-day the bug came back.
+reappearing silently. A test that only asserted success would pass again on
+the day the bug came back.
 
-Cases 12–14 are the AI failure-handling evidence: a model that strays into
-advice, a model that is not configured at all, and a model whose answer was
-cut off. All three degrade to a complete, displayable finding.
+Cases 12 to 14 are the AI failure-handling evidence: a model that strays
+into advice, a model that is not configured at all, and a model whose answer
+was cut off. All three degrade to a complete, displayable finding.
 
 ### 6.3 Two fixture decisions
 
