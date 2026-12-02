@@ -38,10 +38,11 @@ PPTX_OUT=/tmp/deck.pptx NODE_PATH="$PWD/node_modules" node build.js
 
 ## Structure
 
-**19 slides: 15 that carry the talk, then 4 hidden.** Victory has 1–5 and the
+**21 slides: 15 that carry the talk, then 6 hidden.** Victory has 1–5 and the
 close at 15, Chima has 7–10, Pacifique has 11–14, and slide 6 is the live
-demonstration. The hidden four are 16 sources, 17 the recall comparison, and
-18–19 the demo as screenshots.
+demonstration. The hidden six are 16 sources, 17 the recall comparison, 18–19
+the demo as screenshots, 20 the recall sequence diagram, and 21 the GitHub
+Projects board.
 
 **The run of show, the timings, who presents what and the words for every
 slide are in [PRESENTATION_SCRIPT.md](../PRESENTATION_SCRIPT.md), section 2.**
@@ -59,7 +60,7 @@ view tells you whose turn it is and whether you are ahead.
 > of the script. The worst is slide 1, whose note still says "I'm Pacifique".
 > Read section 1 before you present.
 
-Slides 16–19 are **hidden**, so advancing through the deck goes 1 → 15 and
+Slides 16–21 are **hidden**, so advancing through the deck goes 1 → 15 and
 then ends. You never walk into them by pressing Next. To reach one, **type its
 number and press Enter** while the show is running. In the editing view they
 appear greyed out with a line through the slide number; that is what hidden

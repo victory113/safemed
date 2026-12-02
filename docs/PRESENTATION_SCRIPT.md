@@ -79,7 +79,7 @@ engineering middle. Pacifique has the human half and the run-in to the close.
 | | 9:55 | | **five seconds of slack** | |
 | Q&A | | 2:00 | | whoever owns the area |
 
-**Hidden slides 16–20.** Advancing past slide 15 ends the show rather than
+**Hidden slides 16–21.** Advancing past slide 15 ends the show rather than
 walking into them. To reach one, type its number and press Enter while
 presenting.
 
@@ -90,6 +90,7 @@ presenting.
 | 18 | The patient screen | demo fallback, and for B3 if the projector will not show the browser |
 | 19 | The caregiver view | demo fallback |
 | 20 | **The recall sequence diagram** | **"show us a design artefact" — the UML the deck otherwise only points at** |
+| 21 | **The GitHub Projects board** | **"how did you manage the work?" — twelve issues, all closed, each card linked to its pull request** |
 
 Each slide carries its presenter's name in the top right, for the audience
 and for the marker filling in an individual grade. The timings are in the
@@ -754,6 +755,13 @@ interface, accessibility, the API client, how the team worked → Pacifique.
 him first and he answers the three rules and the eleven patterns. Anything
 about how the guardrails are implemented is Victory's — he wrote them. Hand
 over out loud rather than guessing.
+
+**"How did you manage the work?" has a screen: slide 21, the project board.**
+Pacifique presents slide 13 and owns teamwork, so by the split above it is
+his question. **Agree beforehand whether Victory takes this one instead** —
+he set the board up and he is holding the clicker, so him calling the slide
+and answering it is defensible. What is not defensible is both of you
+starting, or neither.
 Anything else → whoever the question was aimed at, and **hand over out loud if
 it is not yours.**
 
@@ -943,7 +951,7 @@ punish a confident wrong answer, and so does the subject matter.
 | No *In plain language* panels | You re-seeded and did not re-run `explain_findings`. Harmless — say the AI layer is off and the findings still work. That is slide 12's point |
 | Nothing starts at all | **Slides 18 and 19** are the demo as screenshots. Narrate them with the same words |
 
-**The hidden slides are 16, 17, 18, 19 and 20.** Type the number and press
+**The hidden slides are 16 to 21.** Type the number and press
 Enter. Nothing below 16 is a backup slide — slide 10 is Chima's consent
 slide, so do not type 10 during the demo looking for a screenshot.
 
@@ -1030,7 +1038,7 @@ the `.pptx`.
 
 ### The deck plays 1 → 15
 
-The five appendix slides are **hidden**: advancing past the close ends the
+The six appendix slides are **hidden**: advancing past the close ends the
 show rather than walking into them. To reach one during questions, type its
 number and press Enter while presenting. They look greyed out with a
 struck-through number in the editing view — that is correct, not broken.
@@ -1039,7 +1047,7 @@ struck-through number in the editing view — that is correct, not broken.
 |---|---|---|---|
 | **16** | Sources | **17** | Recalls: confirmed vs possible |
 | **18** | The patient screen | **19** | The caregiver view |
-| **20** | The recall sequence diagram | | |
+| **20** | The recall sequence diagram | **21** | The GitHub Projects board |
 
 **Victory owns the `.pptx`.** It cannot be merged — two people editing it
 means one person's work disappears silently, with no conflict and no warning.

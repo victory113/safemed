@@ -918,15 +918,16 @@ s.addText(
 /* What the boundary looks like on screen: the finding's own text, then the
    model's rewrite underneath it, labelled. The picture makes the point the
    three rules argue - the AI is an addition, never a replacement. */
-s.addImage({ path: __dirname + "/img/ai-panel.png",
-  x: 8.60, y: 4.75, w: 3.90, h: 2.42 });   // 1.613
-/* Caption sits above the image here: at the image's corrected height there
-   is no room below it, and the alternative was squashing the screenshot. */
-/* Below the three cards, which end at y=4.65 - at 4.40 this caption sat
-   inside the third one. */
+/* The caption goes in the band between the cards (which end at 4.65) and
+   the image, and the image starts below it. Two earlier positions were both
+   wrong: at 4.40 the caption sat inside the third card, and at 4.78 it sat
+   on top of the screenshot. The image is also kept clear of x=11.85 / y=7.00,
+   where the slide-number placeholder is. */
 s.addText("The model's words sit under the source's, never instead of them",
-  { x: 8.0, y: 4.78, w: 4.9, h: 0.3, fontSize: 11, italic: true, align: "center",
-    color: "9FD9D2", isTextBox: true, margin: 0 });
+  { x: 8.60, y: 4.70, w: 4.0, h: 0.26, fontSize: 9, italic: true,
+    align: "center", color: "9FD9D2", isTextBox: true, margin: 0 });
+s.addImage({ path: __dirname + "/img/ai-panel.png",
+  x: 8.60, y: 5.02, w: 3.06, h: 1.90 });   // 1.613
 s.addNotes(`[8:05-8:40] PACIFIQUE
 
 "There is a language model in this system, and the interesting part is what
@@ -1338,6 +1339,43 @@ The alt block is the honest bit - the same recall becomes CONFIRMED or
 POSSIBLE depending on whether it names her exact product, and 45 of 100 real
 recalls do not. The other two sequence diagrams, adding a medication and a
 caregiver read, are in DESIGN.md.`);
+
+/* A5 - hidden: how the work was tracked.
+   Hidden rather than presented because slide 13 already carries the process
+   criterion and has no room left, and the talk has no slack. This is the
+   screen for "how did you actually manage the work?" - a real board beats
+   the sentence "we used GitHub Projects", and the question is common enough
+   that it is worth one keystroke. */
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+s.hidden = true;
+s.addText("How we tracked the work", { placeholder: "title" });
+s.addText("GitHub Projects  ·  12 issues, all closed  ·  one card per issue, linked to the pull request that closed it",
+  { x: M, y: 1.18, w: 11.0, h: 0.28, fontSize: 11.5, italic: true,
+    color: THEME.colors.accent5, isTextBox: true, margin: 0 });
+
+/* 1910x1012, aspect 1.887. Sized so the bottom edge stops at 6.92 and the
+   right edge at 11.75 - the slide-number placeholder sits at x=11.85,
+   y=7.00 and the corner of a full-width image lands on top of it. */
+s.addImage({ path: __dirname + "/img/github-project-board.png",
+  x: 1.555, y: 1.52, w: 10.19, h: 5.40 });
+
+s.addNotes(`Backup. The screen for "how did you manage the work?" or "did you
+actually use the board, or set it up afterwards?"
+
+What to say, in one breath: twelve issues, all closed, one card each, every
+card linked to the pull request that closed it. Work moved Backlog ->
+Todo -> In Progress -> In Review -> Done.
+
+The point worth making if pressed: the issue NUMBERING follows the order the
+features were planned - authentication, data model, medication CRUD, RxNorm
+normalisation, dose events, role-based access. That is the order of the
+sprint plan, not the order the commits landed in. The issues were written
+before the work, not after it.
+
+Todo and In Progress are empty because this is the end state. Say that
+before anybody reads it as an unused board.
+
+Section 9.2 of the report has the same screenshot and the same argument.`);
 
 const out = process.env.PPTX_OUT || path.join(__dirname, "..", "SafeMed_Final_Presentation.pptx");
 pres.writeFile({ fileName: out }).then(async () => {
