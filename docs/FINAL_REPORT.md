@@ -225,8 +225,8 @@ verifies it; the full specification is in REQUIREMENTS.md.
 | NFR-06 | Reliability | Background jobs are idempotent | 0 duplicates across three full re-runs |
 | NFR-07 | Performance | Safety evaluation completes within one second | Measured at 7.2 ms median |
 | NFR-08 | Accessibility | 18px minimum body text, 44px minimum touch targets, colour never the sole carrier of meaning | `frontend/src/styles/` |
-| NFR-09 | Maintainability | The interaction data source sits behind an interface and can be replaced without altering the engine | `app/services/interactions/` |
-| NFR-10 | Verifiability | Every push runs the full suite, type checking, linting and a migration check | `.github/workflows/ci.yml` |
+| NFR-09 | Maintainability | The interaction data source sits behind an interface and can be replaced without altering the engine | `services/interactions/` |
+| NFR-10 | Verifiability | Every push runs the full suite, type checking, linting and a migration check | `workflows/ci.yml` |
 | NFR-11 | Portability | The system reaches a running, seeded state from a clean checkout with one command | `scripts/setup.ps1`, `scripts/setup.sh` |
 
 ### 3.4 Use case diagram

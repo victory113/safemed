@@ -771,6 +771,19 @@ _CARD = {
 }
 
 
+def _wrappable(s: str) -> str:
+    """Give a long enum list somewhere to break.
+
+    An enum note is written the way Mermaid writes it -
+    SCHEDULED|DUE|TAKEN|MISSED|SKIPPED - which is one unbreakable word as far
+    as the PDF converter is concerned, so it runs straight out through the
+    right-hand edge of the cell. There is no reliable word-wrap property in
+    xhtml2pdf, so the break opportunity has to be a real space. A thin space
+    would be tidier and has no glyph in the base-14 fonts.
+    """
+    return html.escape(s).replace("|", " | ")
+
+
 def _render_er_html(src: str) -> str:
     rels: list[tuple[str, str, str, str]] = []
     ents: list[tuple[str, list[tuple[str, str, str, str]]]] = []
@@ -814,12 +827,17 @@ def _render_er_html(src: str) -> str:
 
     for name, rows in ents:
         out.append(f"<p><b>{html.escape(name)}</b></p>")
-        out.append("<table><thead><tr><th>Field</th><th>Type</th><th>Key</th>"
+        # Explicit column widths. Left to itself the converter divides the
+        # width evenly, and the Note column - the only one holding a
+        # sentence - is the one that runs out.
+        out.append('<table><colgroup><col width="26%" /><col width="16%" />'
+                   '<col width="10%" /><col width="48%" /></colgroup>'
+                   "<thead><tr><th>Field</th><th>Type</th><th>Key</th>"
                    "<th>Note</th></tr></thead><tbody>")
         for fld, typ, key, note in rows:
             out.append(
                 f"<tr><td>{html.escape(fld)}</td><td>{html.escape(typ)}</td>"
-                f"<td>{html.escape(key)}</td><td>{html.escape(note)}</td></tr>")
+                f"<td>{html.escape(key)}</td><td>{_wrappable(note)}</td></tr>")
         out.append("</tbody></table>")
     return "\n".join(out)
 
