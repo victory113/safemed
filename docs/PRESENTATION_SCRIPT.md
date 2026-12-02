@@ -17,27 +17,12 @@ both of them matter more than anything else on this page.
 **The deck is the authority on slide numbers and timings, not this file.**
 Every window below was read out of the deck's own speaker notes.
 
-> ### Partly-finished edit — Dec 1, read this
->
-> The deck was rebuilt on Dec 1 at 16:34: the seven notes below are fixed in
-> it, the demo beats now add up to 2:10, slide 4 names eight key requirements
-> instead of counting them, and **slide 20 is a new hidden sequence diagram**.
-> The deck is verified and correct.
->
-> **This file is not fully caught up with that rebuild.** Specifically:
->
-> - **Sections 5 and 6 still carry ⚠ markers telling you to override notes
->   out loud. Ignore every one of them** — those notes are corrected in the
->   deck. The table immediately below is the accurate record.
-> - **Section 5's words for slide 4 are the old ones.** The deck's own
->   speaker note for slide 4 is now the right text — read it from presenter
->   view, not from here.
-> - Section 6 is headed as though the demo timing were unresolved. It is
->   resolved: 2:10, beats 15+35+15+35+15+15, and the deck agrees.
-> - Sections 8, 10 and 12 say the hidden slides are 16–19. They are **16–20**.
->
-> Nothing above this box is affected. Finish this reconciliation before
-> rebuilding `PRESENTATION_SCRIPT.pdf`.
+**What the Dec 1 rebuild changed**, if you remember the deck differently: the
+seven stale notes below are fixed, the demo beats now add up to the 2:10
+window they are given, slide 4 names eight key requirements instead of
+counting them, and **slide 20 is a new hidden sequence diagram**. Four layout
+defects were fixed at the same time. The deck was verified against the built
+file before it replaced the old one.
 
 **Seven speaker notes were stale and have been fixed in the deck itself.**
 They were written when Pacifique opened the talk and Victory presented the
@@ -141,17 +126,20 @@ below is the evidence.
 split is what it is:
 
 - **Victory** — the safety engine, interaction matching, recall monitoring,
-  the background workers, the AI layer, CI and the documents. 78 of 88
-  commits.
+  the background workers, the AI layer, CI and the documents. Around nine in
+  ten of the commits — it was 80 of 90 on Dec 1, and it moves every time
+  anybody pushes, so say the proportion rather than a count.
 - **Chima** — authentication and JWT, consent grants, caregiver views,
   role-based access and the append-only audit log.
 - **Pacifique** — the account pages, accessibility, the API client, and the
   integration conflict.
 
-> **Slide 13 says 84 commits. The repository is at 88** — four landed after
-> the deck was built. Pacifique presents that slide. Either say "eighty-four
-> at the point we built this" or do not say a commit number at all; what you
-> must not do is say 84 and have a marker count 88.
+> **Slide 13 says 84 commits and the repository has moved past it** — it was
+> 90 on Dec 1 and it climbs with every push, including the ones that fix the
+> deck. Pacifique presents that slide. Say "eighty-four at the point we built
+> this deck", or say no number and talk about the proportion instead. What
+> you must not do is read 84 off the slide as a current fact and have a
+> marker count.
 
 ### Four parts you will be presenting outside your own code
 
@@ -263,8 +251,8 @@ notes, with the five stale ones from section 1 corrected.
 > background jobs.** Chima built authentication, consent and the audit log.
 > Pacifique built the patient interface and the API client."
 
-⚠ **The note on this slide says "I'm Pacifique".** It is stale. Do not read
-the opening sentence of the talk off the screen — know it.
+Know this sentence rather than reading it. It is the first thing the room
+hears, and it is the one place a stumble costs you more than the words.
 
 Do not open the app yet. Twenty seconds, then move.
 
@@ -282,8 +270,7 @@ Do not open the app yet. Twenty seconds, then move.
 > **None of it is anywhere near the person actually taking the tablets, and
 > none of it is watching continuously.** That gap is the project."
 
-⚠ The note ends with a handover to Victory. You *are* Victory. Ignore it and
-go to slide 3.
+No handover here — slide 3 is yours as well. Keep going.
 
 ### Slide 3 — The architecture is one arrow · 0:50–1:30 · VICTORY
 
@@ -302,26 +289,38 @@ Do not rush this slide. It is the thesis.
 
 ### Slide 4 — What it had to do, and what it is made of · 1:30–2:10 · VICTORY
 
-> "Sixty-six requirements, layered. Five business requirements describe the
-> harm we are trying to reduce. Ten user requirements say it from Maria's and
-> Elena's point of view. Thirty-seven functional requirements implement them,
-> eleven non-functional ones cover security, privacy, reliability and
-> accessibility, and five more are specifically about what the AI may never
-> do.
+> "Sixty-six requirements, layered — business, user, functional,
+> non-functional, and five that exist only to constrain the AI.
 >
-> **The part that matters is the right-hand column: every single functional
-> requirement names the test that proves it.** So when we say we built
-> something, that is a command you can run rather than a claim you have to
-> take on trust.
+> Rather than read you the count, here are the eight that carry the system.
+> Four functional. **Interacting drugs are matched by identifier, with names
+> as a fallback only** — that is FR-09, and it is the requirement the bug on
+> slide 7 created. **Severity is derived from the dataset and never
+> inferred.** openFDA is polled on a schedule with nobody present, which is
+> what makes the word *continuous* honest. And a recall is confirmed only on
+> an exact product match.
+>
+> Four non-functional. **No patient identifier ever reaches a third-party AI
+> service.** An external service failing has to degrade the system, never
+> stop it. Safety evaluation had to finish within a second — **it runs in
+> seven milliseconds.** And the accessibility floor: eighteen pixel text,
+> forty-four pixel targets, colour never the only signal.
+>
+> **Every functional requirement names the test that proves it**, so when we
+> say we built something that is a command you can run, not a claim you have
+> to take on trust.
 >
 > On the right is the domain model — six entities, which is the whole schema.
-> The full class, sequence and ER diagrams are in the design document.
->
-> One non-functional requirement worth naming: safety evaluation had to
-> complete within a second. **It runs in seven milliseconds.**"
+> The full class, sequence and ER diagrams are in the design document, and
+> slide 20 is the recall sequence if anyone wants to see one."
 
 This slide and slide 9 are what the rubric asks for. Do not skip them to buy
 time for the demo.
+
+Eight requirements in forty seconds is too many to read out. Say the four
+bolded ones properly and let the slide carry the other four — they are on
+screen with their identifiers, which is what the criterion is actually
+asking for.
 
 ### Slide 5 — Two functions carry the whole argument · 2:10–2:45 · VICTORY
 
@@ -370,8 +369,7 @@ on, no handover.**
 
 The strongest moment in the talk. Slow down.
 
-⚠ The note hands over to Chima. You *are* Chima, and slide 8 is yours too.
-Ignore it.
+No handover here — slide 8, the measurement, is yours too. Keep going.
 
 ### Slide 8 — So we measured what name matching misses · 5:40–6:20 · CHIMA
 
@@ -412,8 +410,8 @@ trusting the numbers you did.
 > own review had not. Our tests built the database one way and the application
 > built it another, and the two disagreed for weeks with no symptom at all."
 
-⚠ The note says "the defect **Victory** described". You described it, on slide
-7. Say "I".
+Say "I described" — slide 7 was yours. The test that asserts a failure is the
+strongest evidence on this slide; do not rush past it.
 
 ### Slide 10 — Consent is a switch only the patient holds · 7:00–7:35 · CHIMA
 
@@ -505,8 +503,8 @@ Your own code. Stay on — the AI slide is yours too.
 > ownership, and it did not happen again — it is written up in section 9.3 of
 > the report rather than left out of it."
 
-⚠ The slide says 84 commits; the repository is at 88. Say "eighty-four at the
-point we built this deck", or do not say a number.
+The slide says 84 commits and the repository has gone past it. Say
+"eighty-four at the point we built this deck", or do not say a number.
 
 This slide is a rubric criterion — process and teamwork. The worst-day line is
 the strongest thing on it. Do not skip it out of embarrassment; a team that
@@ -546,21 +544,21 @@ names its own integration failure reads as a team that learned something.
 
 ---
 
-## 6. The demo — and the one number nobody has verified
+## 6. The demo
 
-> ### The demo's budget does not fit its slot
+> ### The budget now adds up — but it has still never been run on a clock
 >
-> The deck gives slide 6 the window **2:45–4:55, which is 2:10**. Every slide
-> window after it is derived from that, and the talk lands on 9:55 because of
-> it.
+> The deck used to give slide 6 a **2:10** window and then list six beats
+> totalling **4:30**. Every slide window after the demo derives from 2:10,
+> and the talk lands on 9:55 because of it, so 2:10 was kept and the beats
+> were trimmed to fit it: **15 + 35 + 15 + 35 + 15 + 15 = 2:10**. The deck
+> and this file now agree.
 >
-> The same speaker note then lists six beats at 20 + 70 + 35 + 70 + 40 + 35
-> seconds, which is **4:30**. The beats are over the window by 2:20.
->
-> One of those two numbers is wrong and **the only thing that settles it is
-> doing the demo on a clock.** Do that before you touch anything else. Until
-> then, treat the per-beat seconds below as the plan and 2:10 as the
-> constraint they have to fit.
+> **That is arithmetic, not evidence.** Nobody has yet done these six beats
+> with a real browser and a real `docker compose exec`. Two logins, a tap, a
+> live API call, a window switch, a revoke and a psql query inside 130
+> seconds is tight. Run it twice before you trust it, and if it will not fit,
+> cut B3 — the instruction is in the deck's own note now.
 
 ### Start the recall command early
 
@@ -903,9 +901,9 @@ punish a confident wrong answer, and so does the subject matter.
 | No *In plain language* panels | You re-seeded and did not re-run `explain_findings`. Harmless — say the AI layer is off and the findings still work. That is slide 12's point |
 | Nothing starts at all | **Slides 18 and 19** are the demo as screenshots. Narrate them with the same words |
 
-**The hidden slides are 16, 17, 18 and 19.** Type the number and press Enter.
-The deck's own demo note says "appendix slides 10, 11 and 12" — that is wrong,
-and slide 10 is Chima's consent slide. Do not type 10 during the demo.
+**The hidden slides are 16, 17, 18, 19 and 20.** Type the number and press
+Enter. Nothing below 16 is a backup slide — slide 10 is Chima's consent
+slide, so do not type 10 during the demo looking for a screenshot.
 
 **The rule: one sentence, then move on.** "The worker isn't responding — I'll
 come back to that." Never debug in front of the room. Slides 7, 8 and 9 carry
@@ -933,7 +931,7 @@ material and a marker may well ask:
 |---|---|
 | **66 requirements** | 5 business · 10 user · 37 functional · 11 non-functional · 5 AI (slide 4) |
 | **7 milliseconds** | safety evaluation, against a one-second requirement (slide 4) |
-| **84 commits** | what slide 13 shows. **The repository is at 88.** Say "at the point we built the deck", or say no number |
+| **84 commits** | what slide 13 shows. **The repository has moved past it** — 90 on Dec 1, and rising. Say "at the point we built the deck", or say no number |
 
 The 70% denominator is the one that trips people. It is measured on the ten
 interaction findings. After the recall beat the screen shows fifteen findings
@@ -990,7 +988,7 @@ the `.pptx`.
 
 ### The deck plays 1 → 15
 
-The four appendix slides are **hidden**: advancing past the close ends the
+The five appendix slides are **hidden**: advancing past the close ends the
 show rather than walking into them. To reach one during questions, type its
 number and press Enter while presenting. They look greyed out with a
 struck-through number in the editing view — that is correct, not broken.
@@ -999,11 +997,18 @@ struck-through number in the editing view — that is correct, not broken.
 |---|---|---|---|
 | **16** | Sources | **17** | Recalls: confirmed vs possible |
 | **18** | The patient screen | **19** | The caregiver view |
+| **20** | The recall sequence diagram | | |
 
-**The deck is frozen and Victory owns the file.** A `.pptx` cannot be merged;
-two people editing it means one person's work disappears silently. Send him
-wording changes instead. And nobody runs `build.js` before Wednesday — it
-overwrites the file and discards every PowerPoint edit.
+**Victory owns the `.pptx`.** It cannot be merged — two people editing it
+means one person's work disappears silently, with no conflict and no warning.
+Send him wording changes instead.
+
+**Anyone rebuilding with `build.js` must check the built file afterwards.**
+The rebuild on Dec 1 was safe because nothing had been edited in PowerPoint,
+and it was verified before it replaced the deck: presenter badges against
+note prefixes, the demo beats against their window, and the three layout
+checks. A rebuild that is not checked is how the seven stale notes survived a
+restructure in the first place.
 
 > **`docs/presentation/README.md` describes a ten-slide deck that no longer
 > exists.** It was written before two restructures and was never updated.
@@ -1082,17 +1087,22 @@ Then stop touching it. Re-seeding at T-minus-two-minutes is how demos die.
 
 In priority order, because you will not have time for all of it.
 
-1. **The demo, on a clock, twice.** Ahead of everything else. The 2:10
-   question in section 6 is unanswered and it decides whether the talk fits.
+1. **The demo, on a clock, twice.** Ahead of everything else. The beats add
+   up to 2:10 on paper and have never been run; section 6 says why that is
+   not the same thing.
 2. **Slide 3 and slide 7, out loud, until they need no notes.** The thesis and
    the bug are what the presentation is. Everything else is support. Note that
    those are Victory's and **Chima's** — the bug moved.
-3. **The seven stale notes in section 1**, by the person who reads each one.
+3. **Slide 4, out loud, once, with a timer.** Eight requirements in forty
+   seconds is the tightest slide in the talk. Decide which four you say and
+   leave the rest on screen.
 4. **The four handover sentences**, with the actual laptop and the actual
-   clicker. And the two places where there is *no* handover despite what the
-   note says: slide 2→3, and the demo→slide 7.
+   clicker. And the two places where there is deliberately *no* handover:
+   slide 2→3, and the demo→slide 7.
 5. **The first six Q&A answers**, out loud once each, by whoever owns them.
-6. Everything else once.
+6. **Type 20 and press Enter once**, so you know the sequence diagram is
+   there and what it looks like before you need it in front of a marker.
+7. Everything else once.
 
 The strongest moment in this talk is not a feature. It is slide 7 — when
 Chima says the safety check returned nothing and no error, and explains why
