@@ -61,9 +61,29 @@ def _text_w(draw, s: str, font) -> int:
     return int(draw.textlength(s, font=font))
 
 
+#: Vera covers WinAnsi only. A character outside it draws as an empty box,
+#: silently - the box-drawing rule under a class name came out as twelve
+#: little rectangles. build_report warns about this for text it lays out;
+#: text drawn into an image never reaches that check, so it is done here.
+_GLYPH_FALLBACK = {
+    "─": "-", "━": "-", "—": "-", "–": "-",
+    "→": "->", "←": "<-", "⇒": "=>",
+    "•": "*", "·": "-", "…": "...",
+    "“": '"', "”": '"', "‘": "'", "’": "'",
+    " ": " ", "≤": "<=", "≥": ">=",
+}
+
+
+def _safe(s: str) -> str:
+    """Replace characters the base font cannot draw."""
+    for bad, good in _GLYPH_FALLBACK.items():
+        s = s.replace(bad, good)
+    return s
+
+
 def _lines(label: str) -> list[str]:
     """Mermaid uses <br/> for a line break inside a node label."""
-    return [p.strip() for p in re.split(r"<br\s*/?>", label) if p.strip()]
+    return [_safe(p.strip()) for p in re.split(r"<br\s*/?>", label) if p.strip()]
 
 
 class Unsupported(Exception):
@@ -147,6 +167,9 @@ def _parse_sequence(src: str):
 
 def _render_sequence(src: str, path: Path) -> None:
     actors, events = _parse_sequence(src)
+    actors = [(k, _safe(lbl)) for k, lbl in actors]
+    for e in events:
+        e.text, e.label = _safe(e.text), _safe(e.label)
 
     f_hdr = _font(11, bold=True)
     f_msg = _font(9)
@@ -351,8 +374,128 @@ def _parse_graph(src: str):
     return direction, groups, edges, labels
 
 
+def _parse_class(src: str):
+    """classDiagram -> the same (direction, groups, edges, labels) shape.
+
+    A class box is a node whose label is its name followed by its attributes,
+    which is what the graph renderer already draws. Reusing that layout is
+    worth more than a second one that has to be debugged separately.
+    """
+    members: dict[str, list[str]] = {}
+    order: list[str] = []
+    edges: list[tuple[str, str, str, bool]] = []
+    cur = None
+
+    for raw in src.splitlines()[1:]:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+
+        m = re.match(r"class\s+(\w+)\s*\{$", line)
+        if m:
+            cur = m.group(1)
+            members.setdefault(cur, [])
+            if cur not in order:
+                order.append(cur)
+            continue
+        if line == "}":
+            cur = None
+            continue
+        if cur:
+            members[cur].append(re.sub(r"^[+\-#]\s*", "", line))
+            continue
+
+        m = re.match(r"class\s+(\w+)$", line)
+        if m:
+            members.setdefault(m.group(1), [])
+            if m.group(1) not in order:
+                order.append(m.group(1))
+            continue
+
+        # A "1" --> "*" B : label     (quoted multiplicities are optional)
+        m = re.match(
+            r'(\w+)\s*(?:"([^"]*)"\s*)?(<\|--|\*--|o--|-->|--|\.\.>)\s*'
+            r'(?:"([^"]*)"\s*)?(\w+)\s*(?::\s*(.*))?$',
+            line)
+        if m:
+            a, ma, _arrow, mb, b, lab = m.groups()
+            for n in (a, b):
+                members.setdefault(n, [])
+                if n not in order:
+                    order.append(n)
+            bits = [p for p in [ma, lab, mb] if p]
+            edges.append((a, b, "  ".join(bits), False))
+            continue
+
+        raise Unsupported(f"classDiagram: {line!r}")
+
+    labels = {
+        k: "<br/>".join([k] + (["-" * 16] if members[k] else []) + members[k])
+        for k in order
+    }
+    return "TD", [("", order)], edges, labels
+
+
+def _parse_state(src: str):
+    """stateDiagram-v2 -> the same shape. [*] becomes start/end markers."""
+    order: list[str] = []
+    edges: list[tuple[str, str, str, bool]] = []
+    labels: dict[str, str] = {}
+
+    def note(key: str, label: str | None = None):
+        if key not in order:
+            order.append(key)
+        labels.setdefault(key, label or key)
+
+    for raw in src.splitlines()[1:]:
+        line = raw.strip()
+        if not line or line.startswith("%%") or line.startswith("direction "):
+            continue
+        m = re.match(r"(\S+)\s*-->\s*(\S+)\s*(?::\s*(.*))?$", line)
+        if m:
+            a, b, lab = m.groups()
+            # One start and one end, however many [*] edges there are.
+            # Numbering them produced three separate "end" boxes for a state
+            # machine that has one terminal state.
+            if a == "[*]":
+                a = "__start"
+                note(a, "start")
+            else:
+                note(a)
+            if b == "[*]":
+                b = "__end"
+                note(b, "end")
+            else:
+                note(b)
+            edges.append((a, b, (lab or "").strip(), False))
+            continue
+        m = re.match(r"state\s+\"(.+?)\"\s+as\s+(\S+)$", line)
+        if m:
+            note(m.group(2), m.group(1))
+            continue
+        raise Unsupported(f"stateDiagram: {line!r}")
+
+    # One state per row. A state machine's value is in its transition
+    # labels, and those need somewhere to go: stacked vertically, every
+    # edge sits at its own height and its label has the whole width of the
+    # image beside it. Laid out in a grid they overlap and truncate.
+    return "TD1", [("", order)], edges, labels
+
+
 def _render_graph(src: str, path: Path) -> None:
-    direction, groups, edges, labels = _parse_graph(src)
+    head = src.strip().split("\n", 1)[0].strip()
+    if head.startswith("classDiagram"):
+        direction, groups, edges, labels = _parse_class(src)
+    elif head.startswith("stateDiagram"):
+        direction, groups, edges, labels = _parse_state(src)
+    else:
+        direction, groups, edges, labels = _parse_graph(src)
+
+    # One place, so no drawing path can reach the font with a character it
+    # cannot render.
+    groups = [(_safe(t), keys) for t, keys in groups]
+    edges = [(a, b, _safe(lab), dotted) for a, b, lab, dotted in edges]
+    labels = {k: _safe(v) for k, v in labels.items()}
 
     f_node = _font(9)
     f_title = _font(9, bold=True)
@@ -376,7 +519,8 @@ def _render_graph(src: str, path: Path) -> None:
     placed: dict[str, tuple[int, int, int, int]] = {}
     boxes: list[tuple[str, int, int, int, int]] = []
 
-    per_row = 3 if direction == "TD" else 99
+    per_row = 1 if direction == "TD1" else (3 if direction == "TD" else 99)
+    vertical_stack = direction == "TD1"
     y = pad
     max_right = 0
     for title, keys in groups:
@@ -412,6 +556,12 @@ def _render_graph(src: str, path: Path) -> None:
 
     width = max_right + pad
     height = y - 26 * SCALE + pad
+    if vertical_stack:
+        # Room to the right of the column for the transition labels, which
+        # are placed beside their arrow rather than on it.
+        longest = max((_text_w(probe, lab, f_edge)
+                       for _, _, lab, _ in edges if lab), default=0)
+        width += longest + 40 * SCALE
 
     img = Image.new("RGB", (width, height), WHITE)
     d = ImageDraw.Draw(img)
@@ -482,15 +632,7 @@ def _render_graph(src: str, path: Path) -> None:
         colour = MUTED if dotted else ACCENT
         draw_path(pts, colour, dotted)
         if elabel:
-            edge_labels.append((mx, my, elabel))
-
-    # After every line, so a later edge cannot be drawn through an earlier
-    # edge's label.
-    for mx, my, elabel in edge_labels:
-        lw = _text_w(d, elabel, f_edge)
-        d.rectangle([mx - lw // 2 - 3 * SCALE, my - 7 * SCALE,
-                     mx + lw // 2 + 3 * SCALE, my + 7 * SCALE], fill=WHITE)
-        d.text((mx, my), elabel, font=f_edge, fill=MUTED, anchor="mm")
+            edge_labels.append((pts, elabel))
 
     for key, (x, yy, w, h) in placed.items():
         d.rounded_rectangle([x, yy, x + w, yy + h], radius=5 * SCALE,
@@ -499,6 +641,67 @@ def _render_graph(src: str, path: Path) -> None:
         for i, l in enumerate(ls):
             d.text((x + w // 2, yy + (i + 0.5) * h / len(ls)), l,
                    font=f_node, fill=INK, anchor="mm")
+
+    # Last, after the lines AND the boxes. Drawn before the boxes, a label
+    # near a node is painted over and half of it disappears. Labels also
+    # avoid each other and the boxes: several edges leaving one node put
+    # their midpoints close together, and an unreadable label is easy to
+    # miss when only the picture is checked.
+    taken: list[tuple[float, float, float, float]] = [
+        (x, yy, x + w, yy + h) for x, yy, w, h in placed.values()
+    ]
+    col_right = max((x + w for x, _, w, _ in placed.values()), default=0)
+
+    def free(r):
+        return not any(r[0] < o[2] and o[0] < r[2] and r[1] < o[3] and o[1] < r[3]
+                       for o in taken)
+
+    for pts, elabel in edge_labels:
+        lw = _text_w(d, elabel, f_edge)
+        (ax, ay), (bx, by) = pts[0], pts[-1]
+
+        if vertical_stack:
+            # Beside the arrow, not on it: one state per row means the
+            # whole width to the right of the column is free. Measured from
+            # the widest box's right edge, not from the arrow - the arrow
+            # runs down the middle of the column, so offsetting from it
+            # puts short labels inside the boxes.
+            cx = col_right + lw / 2 + 14 * SCALE
+            cy = (ay + by) / 2
+            r = (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
+                 cx + lw / 2 + 3 * SCALE, cy + 7 * SCALE)
+            taken.append(r)
+            d.rectangle(list(r), fill=WHITE)
+            d.text((cx, cy), elabel, font=f_edge, fill=MUTED, anchor="mm")
+            continue
+
+        # Along the edge first, then stepped off it. Where many edges meet
+        # one box every point on the line is already taken, and a label
+        # just beside the line still reads as belonging to it.
+        dx, dy = bx - ax, by - ay
+        length = max(1.0, (dx * dx + dy * dy) ** 0.5)
+        nx, ny = -dy / length, dx / length
+        best = None
+        for off in (0, 13 * SCALE, -13 * SCALE, 26 * SCALE, -26 * SCALE):
+            for t in (0.5, 0.35, 0.65, 0.22, 0.78):
+                cx = ax + dx * t + nx * off
+                cy = ay + dy * t + ny * off
+                r = (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
+                     cx + lw / 2 + 3 * SCALE, cy + 7 * SCALE)
+                if free(r):
+                    best = (cx, cy, r)
+                    break
+            if best:
+                break
+        if best is None:
+            cx, cy = (ax + bx) / 2, (ay + by) / 2
+            best = (cx, cy, (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
+                             cx + lw / 2 + 3 * SCALE, cy + 7 * SCALE))
+        cx, cy, r = best
+        taken.append(r)
+        d.rectangle(list(r), fill=WHITE)
+        d.text((cx, cy), elabel, font=f_edge, fill=MUTED, anchor="mm")
+
 
     img.resize((width // SCALE, height // SCALE), Image.LANCZOS).save(path)
 
@@ -583,6 +786,8 @@ LABELS = {
     "graph LR": "Runtime container diagram",
     "erDiagram": "Entity-relationship model",
     "sequenceDiagram": "Sequence diagram",
+    "classDiagram": "Class diagram",
+    "stateDiagram-v2": "State diagram",
 }
 
 
@@ -598,7 +803,7 @@ def render_block(body: str, out_dir: Path, stem: str) -> str:
     png = out_dir / f"{stem}-{digest}.png"
     if kind.startswith("sequenceDiagram"):
         _render_sequence(body, png)
-    elif kind.startswith("graph"):
+    elif kind.startswith(("graph", "flowchart", "classDiagram", "stateDiagram")):
         _render_graph(body, png)
     else:
         raise Unsupported(f"diagram kind {kind!r}")

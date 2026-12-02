@@ -26,7 +26,9 @@ import markdown
 from xhtml2pdf import pisa
 from xhtml2pdf.config.resources import ResourceAccessPolicy
 
-from scripts.render_diagrams import Unsupported, render_block
+from PIL import Image
+
+from scripts.render_diagrams import MAX_H, MAX_W, Unsupported, render_block
 
 DOCS = Path("/docs")
 
@@ -88,9 +90,31 @@ def transform(md_text: str, stem: str = "doc") -> str:
 
     md_text = re.sub(r"```mermaid\n(.*?)```", draw_diagram, md_text, flags=re.S)
 
+    # Markdown cannot express a width, and xhtml2pdf draws an image at its
+    # natural pixel size in points - so an 800px screenshot runs 300pt past
+    # a 488pt text column with no warning. Measure each one and emit an
+    # <img> that fits the page in both directions.
+    def size_image(match: re.Match) -> str:
+        alt, src = match.group(1), match.group(2)
+        path = DOCS / src
+        if not path.exists():
+            raise SystemExit(f"{stem}.md references a missing image: {src}")
+        with Image.open(path) as im:
+            w, h = im.size
+        shown = min(w, MAX_W)
+        if shown * h / w > MAX_H:
+            shown = int(MAX_H * w / h)
+        return (f'<div><img src="{src}" width="{shown}" />'
+                f'<p class="note">{alt}</p></div>')
+
+    md_text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", size_image, md_text)
+
     # Links to sibling documents become plain text; a PDF reader cannot
     # follow them, and a blue word that does nothing is worse than a name.
-    md_text = re.sub(r"\[([^\]]+)\]\((?!https?:)[^)]+\)", r"\1", md_text)
+    # The negative lookbehind matters: an image is ![alt](path), which
+    # contains [alt](path). Without it every figure in the report was
+    # stripped to the plain text "!Patient dashboard wireframe".
+    md_text = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:)[^)]+\)", r"\1", md_text)
 
     # The in-page table of contents is meaningless without working anchors.
     md_text = re.sub(

@@ -3,38 +3,39 @@
 **A Continuous Medication Safety Monitoring and Caregiver Alert Platform**
 
 CSCI 4490 — Software Engineering · Fall 2026
-University of Central Arkansas · Instructor: Md Jobair Hossain Faruk, Ph.D.
+University of Central Arkansas · Department of Computer Science and Engineering
+Instructor: Md Jobair Hossain Faruk, Ph.D.
 
-| | |
-|---|---|
-| **Victory Orobosa** | Project Leader, Full-Stack Development |
-| **Chima Onochie** | Backend and Data Integration |
-| **Pacifique Mugisha** | Security, Testing and Deployment |
+| Member | Role | Responsible for |
+|---|---|---|
+| **Victory Orobosa** | Project Lead · Full-Stack Development | Safety engine, interaction matching, recall monitoring, background workers, the AI layer and its guardrails, CI, evaluation, documentation |
+| **Chima Onochie** | Security and Access Control | Authentication and JWT, consent grants, caregiver views, role-based access, the append-only audit log |
+| **Pacifique Mugisha** | Interface and Integration | Account and session pages, accessibility, the welcome flow, the API client |
 
 Repository: https://github.com/victory113/safemed
-Submitted 24 November 2026
+Date: 3 December 2026
 
 ---
 
 ## Table of Contents
 
-1. [Executive Summary](#1-executive-summary)
-2. [Introduction and Problem Statement](#2-introduction-and-problem-statement)
-3. [Requirements Analysis](#3-requirements-analysis)
-4. [Software Modeling and Design](#4-software-modeling-and-design)
-5. [Implementation](#5-implementation)
-6. [Testing and Quality Assurance](#6-testing-and-quality-assurance)
-7. [Evaluation and Results](#7-evaluation-and-results)
-8. [Project Management](#8-project-management)
-9. [Challenges and Lessons Learned](#9-challenges-and-lessons-learned)
-10. [Limitations and Future Work](#10-limitations-and-future-work)
-11. [Conclusion](#11-conclusion)
-12. [Use of Generative AI](#12-use-of-generative-ai)
-13. [References](#13-references)
+1. Abstract
+2. Introduction
+3. Requirements Phase
+4. System Design Phase
+5. Implementation Phase
+6. Testing Phase
+7. Deployment Phase
+8. Maintenance and Future Work
+9. Project Management
+10. Conclusion
+11. References
+12. Appendices
 
 ---
 
-## 1. Executive Summary
+## 1. Abstract
+
 
 SafeMed is a working software system that continuously monitors a patient's
 medication list against authoritative drug-interaction and FDA recall data,
@@ -65,7 +66,7 @@ enforcement API, consent-based role access, an append-only audit trail, and
 
 ---
 
-## 2. Introduction and Problem Statement
+## 2. Introduction
 
 ### 2.1 The problem
 
@@ -167,20 +168,37 @@ pulled before starting.
 
 ---
 
-## 3. Requirements Analysis
+---
 
-The complete specification is [REQUIREMENTS.md](REQUIREMENTS.md). This
-section summarises the method and the outcome.
+## 3. Requirements Phase
 
-### 3.1 Method
+### 3.1 Requirements elicitation
+
+SafeMed has no external client, so requirements could not be elicited by
+interviewing one. Saying so plainly matters more than naming a method we did
+not use. Four techniques were used instead, and each produced requirements
+that survived into the specification.
+
+| Method | How it was applied | What it produced |
+|---|---|---|
+| **Document and data-source analysis** | Reading the published interfaces we intended to depend on — RxNorm/RxNav, openFDA enforcement, DDInter 2.0 — including their failure modes and licensing | FR-08, FR-09, FR-13…FR-16, NFR-05, NFR-09. Discovering that the RxNav interaction API had been withdrawn in January 2024 reshaped the architecture before any code was written |
+| **Scenario walkthrough with personas** | Two personas, Maria (72, five medications, two prescribers) and her daughter Elena, walked step by step through the tasks each would perform | The ten user requirements and all nine use cases |
+| **Structured brainstorming against failure** | Asking repeatedly "what would make this unsafe, and what would make a user stop trusting it?" rather than "what features should it have?" | BR-04, FR-14, FR-15, the AI requirements AIR-01…AIR-05, and the boundary constraints |
+| **Observation of our own prototype** | Using an early build and recording where it misled us | FR-09 and FR-11. The defining defect in §9.5.1 was found this way, and became a requirement |
+
+Brainstorming against failure is the one worth defending. A feature list
+would have produced an interaction checker. Asking what would make the
+system unsafe produced the rule that severity is read from the source and
+never inferred, which is the architectural commitment the rest of the system
+is built around.
+
+### 3.2 Requirements specification and analysis
 
 Requirements were derived top-down: five business requirements describing the
 harm to be reduced, ten user requirements expressed from the patient's and
 caregiver's point of view, and thirty-seven functional requirements that
 implement them. Eleven non-functional requirements, five AI-specific
 requirements and three boundary constraints complete the set.
-
-### 3.2 Structure
 
 | Class | Count | Example |
 |---|---|---|
@@ -191,62 +209,77 @@ requirements and three boundary constraints complete the set.
 | AI (AIR) | 5 | AIR-02: AI input must contain drug names and source text only |
 | Boundary constraints (BC) | 3 | BC-01: the system must never instruct a user to change a medication |
 
-### 3.3 Verifiability
 
-Every functional requirement names the automated test that verifies it rather
-than asserting coverage in prose. FR-32, for example — that the application
-must not permit an audit record to be modified or deleted — points at
-`test_audit.py::test_an_audit_row_cannot_be_updated` and
-`::test_an_audit_row_cannot_be_deleted`. A reader can run them.
+### 3.3 Non-functional requirements
 
-The traceability matrix in REQUIREMENTS.md §8 maps every business requirement
-through its user requirements to its functional requirements and test count.
+Eleven, grouped by the quality they protect. Each names the artifact that
+verifies it; the full specification is in REQUIREMENTS.md.
 
-### 3.4 Requirements deliberately not met
+| ID | Category | Requirement | Verified by |
+|---|---|---|---|
+| NFR-01 | Security | Passwords stored only as salted hashes; the signing key has no default and the application refuses to start without it | `app/core/security.py` |
+| NFR-02 | Security | Authorization enforced server-side on every request; client routing is convenience only | `test_caregiver_views.py` |
+| NFR-03 | Privacy | No patient identifier is transmitted to any third-party AI service | `test_ai_explainer.py` |
+| NFR-04 | Privacy | Development and demonstration use synthetic data only | `scripts/seed_demo.py` |
+| NFR-05 | Reliability | Failure of any external service degrades functionality, never prevents it | `test_rxnorm.py`, `test_recall_monitor.py` |
+| NFR-06 | Reliability | Background jobs are idempotent | 0 duplicates across three full re-runs |
+| NFR-07 | Performance | Safety evaluation completes within one second | Measured at 7.2 ms median |
+| NFR-08 | Accessibility | 18px minimum body text, 44px minimum touch targets, colour never the sole carrier of meaning | `frontend/src/styles/` |
+| NFR-09 | Maintainability | The interaction data source sits behind an interface and can be replaced without altering the engine | `app/services/interactions/` |
+| NFR-10 | Verifiability | Every push runs the full suite, type checking, linting and a migration check | `.github/workflows/ci.yml` |
+| NFR-11 | Portability | The system reaches a running, seeded state from a clean checkout with one command | `scripts/setup.ps1`, `scripts/setup.sh` |
 
-REQUIREMENTS.md §9 lists six, including the absence of an interface for
-reading the audit log and the unused `notifications` table. These are stated
-in the specification rather than discovered by a reader.
+### 3.4 Use case diagram
 
-### 3.5 Use cases
+Two human actors and nine use cases. The system-initiated group is drawn
+apart because no actor triggers it: it runs after any change to a medication
+list and again on a schedule, which is the distinction between continuous
+monitoring and a lookup tool.
 
-Two actors, nine use cases. The inner box is `Check safety`, drawn separately because no actor
-triggers it: it is invoked by the system, both after any change to a
-medication list and on a schedule, which is what distinguishes continuous
-monitoring from a lookup tool.
+```mermaid
+graph TD
+    subgraph Patient["Actor: Patient"]
+        UC1["Register / sign in"]
+        UC2["Record a medication"]
+        UC3["Log or skip a dose"]
+        UC4["View safety findings"]
+        UC5["Invite a caregiver"]
+        UC6["Revoke caregiver access"]
+    end
 
+    subgraph Caregiver["Actor: Caregiver (read-only)"]
+        UC7["Accept an invitation"]
+        UC8["View serious findings only"]
+    end
+
+    subgraph System["Actor: System — clock and openFDA"]
+        UC9["Check safety"]
+        UC10["Evaluate interaction pairs"]
+        UC11["Match recalls"]
+        UC12["Explain in plain language"]
+    end
+
+    UC2 -->|triggers| UC9
+    UC3 -->|triggers| UC9
+    UC9 -->|includes| UC10
+    UC9 -->|includes| UC11
+    UC9 -.->|extends| UC12
+    UC5 -->|enables| UC7
+    UC7 -->|enables| UC8
+    UC6 -->|ends| UC8
 ```
-                            SafeMed
-        ┌──────────────────────────────────────────────┐
-        │                                              │
-        │   ( Register / sign in )                     │
-        │   ( Record a medication )                    │
-        │   ( Log or skip a dose )                     │
- Patient│   ( View safety findings )                   │
-   ──── │   ( Invite a caregiver )                     │
-        │   ( Revoke caregiver access )                │
-        │                                              │
-        │   ( Accept an invitation )                   │
-Caregiver   ( View serious findings only )  ◄──────────┤ read-only
-   ──── │                                              │
-        │   ┌──────────────────────────────┐           │
-        │   │ Check safety   (system)      │ ◄── openFDA, hourly
-        │   │  «includes» Evaluate pairs   │ ◄── on medication change
-        │   │  «includes» Match recalls    │           │
-        │   │  «extends»  Explain in       │           │
-        │   │             plain language   │           │
-        │   └──────────────────────────────┘           │
-        └──────────────────────────────────────────────┘
-```
 
-**Explain in plain language** is an `«extends»` relationship, not
-`«includes»`: the use case completes successfully without it. That is the
-same statement as AIR-05, drawn rather than written.
+**Explain in plain language** is an `«extends»` relationship, drawn as a
+dashed edge, not an `«includes»`: the use case completes successfully
+without it. That is AIR-05 drawn rather than written — disable the AI and
+every finding is still complete and displayable.
 
-### 3.6 User stories
+### 3.5 User stories
 
 Functional requirements were written from these. The right-hand column is
 how each one is proven, which is what makes a story a specification rather
+than a wish.
+
 than a wish.
 
 | As a… | I want… | so that… | Verified by |
@@ -261,14 +294,46 @@ than a wish.
 | caregiver | to be unable to change anything | my role is unambiguous to both of us | FR-26 · `test_caregiver_views.py` |
 | patient | a record of who read my information and when | the access is accountable rather than assumed | FR-28…FR-33 · `test_audit_hooks.py` |
 
+### 3.6 User story map
+
+The backbone across the top is the patient's journey in the order she lives
+it. Beneath each activity are the stories that realise it, ordered by
+release: everything in Release 1 was built, and the Release 2 row is the
+backlog that remains.
+
+| | Get set up | Keep the list current | Stay informed | Share with family | Stay accountable |
+|---|---|---|---|---|---|
+| **Backbone** | Account and session | Medications and doses | Safety findings | Consent and caregiver | Audit |
+| **Release 1** (built) | Register, sign in, sign out | Record a medication by everyday name · log or skip a dose | Interaction findings with source and severity · recall findings, confirmed or possible | Invite a caregiver · accept · revoke · serious findings only | Every access written to an append-only log |
+| **Release 1** (built) | Accessible forms, 18px / 44px | Resolution to RXCUI, name fallback | Continuous hourly recall polling · plain-language explanation | Server-side re-check on every request | Refusals logged with a null patient id |
+| **Release 2** (backlog) | Password reset | Per-user time zones | Second interaction dataset | Email and SMS alerting | **An audit review interface** |
+
+The single most valuable item in the backlog is the audit review interface,
+for the reason given in §8.2: the data exists and the people it protects
+cannot read it.
+
+### 3.7 Verifiability
+
+Every functional requirement names the automated test that verifies it rather
+than asserting coverage in prose. FR-32, for example — that the application
+must not permit an audit record to be modified or deleted — points at
+`test_audit.py::test_an_audit_row_cannot_be_updated` and
+`::test_an_audit_row_cannot_be_deleted`. A reader can run them.
+
+The traceability matrix in REQUIREMENTS.md §8 maps every business requirement
+through its user requirements to its functional requirements and test count.
+
+### 3.8 Requirements deliberately not met
+
+REQUIREMENTS.md §9 lists six, including the absence of an interface for
+reading the audit log and the unused `notifications` table. These are stated
+in the specification rather than discovered by a reader.
+
+
 ---
-
-## 4. Software Modeling and Design
-
-The complete design document, with six diagrams, is [DESIGN.md](DESIGN.md).
+## 4. System Design Phase
 
 ### 4.1 Architectural style
-
 SafeMed is a **modular monolith with an asynchronous worker**. Microservices
 were considered and rejected: a three-person team in one semester cannot
 operate a distributed system *and* build the thing being distributed, and the
@@ -278,7 +343,61 @@ Module boundaries are nonetheless real and enforced by import direction. No
 module in `app/services/` or `app/repositories/` imports from `app/api/`,
 which is why the safety engine is testable without an HTTP request.
 
-### 4.2 The governing data flow
+
+### 4.2 High-level architecture
+
+Five layers, with the dependency direction enforced rather than described:
+nothing in an inner layer imports from an outer one. The interaction dataset
+sits behind an interface (NFR-09), which is what makes it replaceable.
+
+```mermaid
+graph TD
+    subgraph Presentation
+        FE["React + TypeScript SPA<br/>patient · caregiver · auth"]
+    end
+
+    subgraph API["API layer — app/api"]
+        RT["Routers<br/>auth · medications · doses<br/>findings · consent · caregiver"]
+        DEP["Dependencies<br/>get_current_user · require_role<br/>require_active_grant"]
+    end
+
+    subgraph Core["Service layer — app/services"]
+        SE["SafetyEngine"]
+        RX["RxNorm adapter"]
+        RC["Recall monitor"]
+        AU["Audit writer"]
+        AI["AI explainer<br/>+ guardrails"]
+        INT["InteractionSource<br/>(interface)"]
+    end
+
+    subgraph Data["Data layer"]
+        REPO["Repositories"]
+        MOD["SQLAlchemy models"]
+        DB["PostgreSQL 16"]
+    end
+
+    subgraph Ext["External"]
+        RXNAV["RxNorm / RxNav"]
+        FDA["openFDA enforcement"]
+        LLM["Anthropic API"]
+    end
+
+    FE -->|HTTPS + JWT| RT
+    RT --> DEP
+    RT --> SE
+    RT --> REPO
+    SE --> INT
+    SE --> AU
+    INT --> MOD
+    RX --> RXNAV
+    RC --> FDA
+    AI --> LLM
+    REPO --> MOD
+    MOD --> DB
+    AU --> MOD
+```
+
+### 4.3 The governing data flow
 
 ```
 Authoritative data → Deterministic engine → Verified finding → AI explains it
@@ -289,7 +408,7 @@ property. Reversing it — patient data into a model, asking "is this safe?" —
 produces a system that answers confidently whether or not it is correct, with
 no citation and no way to check.
 
-### 4.3 Design decisions visible in the schema
+### 4.4 Design decisions visible in the schema
 
 | Decision | Consequence |
 |---|---|
@@ -298,7 +417,7 @@ no citation and no way to check.
 | `ai_explanation` is nullable | Four distinct AI failures all leave the finding complete and displayable |
 | `audit_events.created_at` defaults to `clock_timestamp()` | `now()` returns transaction start time, so rows written in one request would otherwise share a timestamp and lose their order |
 
-### 4.4 Views modelled
+### 4.5 Views modelled
 
 DESIGN.md presents the logical (module) view, the data model as an ER
 diagram, the process view showing five containers at runtime, three key
@@ -307,7 +426,345 @@ organisation.
 
 ---
 
-## 5. Implementation
+
+### 4.6 Class diagram
+
+Six domain entities and the relationships between them. Attributes are the
+ones that carry behaviour, not every column; the full schema is in §4.9.
+
+```mermaid
+classDiagram
+    class User {
+        uuid id
+        string email
+        string hashed_password
+        UserRole role
+    }
+    class Medication {
+        uuid id
+        string name_entered
+        string rxcui
+        string ndc
+        MedicationStatus status
+    }
+    class DoseSchedule {
+        uuid id
+        time time_of_day
+        Frequency frequency
+        int grace_minutes
+    }
+    class DoseEvent {
+        uuid id
+        datetime scheduled_for
+        DoseStatus status
+        datetime confirmed_at
+    }
+    class SafetyFinding {
+        uuid id
+        FindingType finding_type
+        Severity severity
+        string source_name
+        string source_version
+        RecallMatch recall_match
+        string dedupe_key
+        text ai_explanation
+    }
+    class ConsentGrant {
+        uuid id
+        ConsentStatus status
+        datetime granted_at
+        datetime revoked_at
+    }
+    class AuditEvent {
+        uuid id
+        string action
+        uuid actor_id
+        uuid patient_id
+        datetime created_at
+    }
+
+    User "1" --> "*" Medication : records
+    User "1" --> "*" SafetyFinding : concerns
+    User "1" --> "*" ConsentGrant : grants
+    User "1" --> "*" AuditEvent : acts in
+    Medication "1" --> "*" DoseSchedule : is taken at
+    DoseSchedule "1" --> "*" DoseEvent : generates
+    SafetyFinding "*" --> "*" Medication : involves
+```
+
+Three things in this diagram are design decisions rather than data shape.
+`rxcui` is nullable, because resolution can fail and a medication must still
+be recorded. `ai_explanation` is nullable by design, which is AIR-05
+expressed in the schema. And `dedupe_key` is unique, which is what makes
+re-evaluation idempotent (NFR-06) without any code to check for duplicates.
+
+### 4.7 Sequence diagrams
+
+Three scenarios, chosen because each one carries a requirement that is hard
+to see in static structure.
+
+**4.7.1 Adding a medication** (FR-04, FR-05, FR-08). The point of interest
+is the `alt`: when RxNorm cannot resolve a name the medication is still
+kept, and the interface says it was checked by name only rather than
+silently implying a clean result.
+
+```mermaid
+sequenceDiagram
+    actor P as Patient
+    participant API as medications router
+    participant R as Repository
+    participant RX as RxNorm adapter
+    participant SE as SafetyEngine
+    participant DB as PostgreSQL
+
+    P->>API: POST /medications {name, times[]}
+    API->>R: create(patient_id, name)
+    R->>DB: INSERT medication
+    API->>RX: normalize(name)
+    alt RxNorm reachable
+        RX-->>API: RXCUI + normalized name
+        API->>R: update(rxcui)
+    else unreachable or no match
+        RX-->>API: not found
+        Note over API: medication kept, UI shows<br/>Checked by name only
+    end
+    API->>SE: evaluate_patient(patient_id)
+    SE->>DB: SELECT interactions for active meds
+    SE->>DB: INSERT findings (dedupe_key unique)
+    API->>DB: COMMIT
+    Note over API,DB: medication, schedules, findings<br/>and audit row commit together
+    API-->>P: 201 Created
+```
+
+**4.7.2 A caregiver reads a record** (FR-25, FR-27, FR-29). Both branches
+end in an audit row, and the two refusal cases are deliberately
+indistinguishable.
+
+```mermaid
+sequenceDiagram
+    actor C as Caregiver
+    participant API as caregiver router
+    participant DEP as require_active_grant
+    participant AU as Audit
+    participant DB as PostgreSQL
+
+    C->>API: GET /caregiver/patients/{id}/findings
+    API->>DEP: resolve dependency
+    DEP->>DB: SELECT patient JOIN grant WHERE status=ACTIVE
+    alt grant is ACTIVE
+        DB-->>DEP: patient
+        DEP->>AU: try_record_event(patient_record.viewed)
+        AU->>DB: INSERT audit + COMMIT
+        DEP-->>API: patient
+        API->>DB: SELECT findings WHERE severity=SEVERE
+        API-->>C: 200 — serious findings only
+    else no grant, revoked, pending, or patient unknown
+        DEP->>AU: try_record_event(access_denied)
+        Note over AU: patient_id left NULL so the log<br/>cannot confirm the patient exists
+        DEP-->>API: raise 403
+        API-->>C: 403 — identical for all four cases
+    end
+```
+
+**4.7.3 A recall arrives while nobody is using the application**
+(FR-13…FR-16). This is the scenario that justifies the word *continuous*:
+no user is present at any point in it.
+
+```mermaid
+sequenceDiagram
+    participant B as Celery Beat
+    participant W as Worker
+    participant FDA as openFDA
+    participant DB as PostgreSQL
+
+    B->>W: check_recalls (hourly)
+    W->>FDA: GET /drug/enforcement.json
+    FDA-->>W: enforcement reports
+    loop each report
+        W->>DB: SELECT medications matching drug
+        alt report NDC == patient's NDC
+            W->>DB: INSERT finding (CONFIRMED)
+            Note over W: Recall affects your Metformin
+        else same drug, no product identifier
+            W->>DB: INSERT finding (POSSIBLE)
+            Note over W: May affect - check the label
+        end
+    end
+    Note over DB: dedupe_key unique —<br/>a repeat run inserts nothing
+```
+
+### 4.8 State diagrams
+
+Two entities in SafeMed are genuine state machines, and both encode a
+safety decision in their transitions.
+
+**4.8.1 Dose lifecycle.** The distinction that matters is MISSED versus
+SKIPPED. A dose the patient deliberately skipped is better information than
+one that simply elapsed, and the adherence figure counts them separately so
+that honesty is not penalised.
+
+```mermaid
+stateDiagram-v2
+    [*] --> SCHEDULED : schedule created
+    SCHEDULED --> DUE : scheduled time reached
+    DUE --> TAKEN : patient confirms
+    DUE --> SKIPPED : patient declines deliberately
+    DUE --> MISSED : grace period elapses
+    TAKEN --> [*]
+    SKIPPED --> [*]
+    MISSED --> [*]
+```
+
+**4.8.2 Consent grant lifecycle.** There is no transition back from
+REVOKED, and the revoked row is never deleted — in a health system, who had
+access and when *is* the accountability record.
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING : patient invites a caregiver
+    PENDING --> ACTIVE : caregiver accepts
+    PENDING --> REVOKED : patient withdraws before acceptance
+    ACTIVE --> REVOKED : patient or caregiver ends it
+    REVOKED --> [*]
+```
+
+Only the patient can create a grant. A caregiver can accept one and can end
+one, but can never originate one, which is FR-21 expressed as a state
+machine: there is no edge from any state into PENDING except the patient's.
+
+### 4.9 Database design
+
+Eight tables. The entity-relationship model below is rendered as tables
+rather than as a picture so the field names remain searchable in the PDF;
+the same model renders as a diagram in DESIGN.md on GitHub.
+
+```mermaid
+erDiagram
+    USERS ||--o{ MEDICATIONS : records
+    USERS ||--o{ CONSENT_GRANTS : "grants (as patient)"
+    USERS ||--o{ CONSENT_GRANTS : "holds (as caregiver)"
+    USERS ||--o{ SAFETY_FINDINGS : concerns
+    USERS ||--o{ AUDIT_EVENTS : "acts / is subject"
+    MEDICATIONS ||--o{ DOSE_SCHEDULES : "is taken at"
+    DOSE_SCHEDULES ||--o{ DOSE_EVENTS : generates
+    MEDICATIONS ||--o{ DOSE_EVENTS : "is the dose of"
+    SAFETY_FINDINGS }o--o{ MEDICATIONS : involves
+    SAFETY_FINDINGS ||--o{ NOTIFICATIONS : "would alert"
+
+    USERS {
+        uuid id PK
+        string email UK
+        string hashed_password
+        enum role "PATIENT|CAREGIVER|ADMIN"
+    }
+    MEDICATIONS {
+        uuid id PK
+        uuid patient_id FK
+        string name_entered
+        string rxcui "nullable - resolution may fail"
+        string ndc "identifies manufacturer"
+        enum status "ACTIVE|STOPPED"
+        date stopped_on
+    }
+    CONSENT_GRANTS {
+        uuid id PK
+        uuid patient_id FK
+        uuid caregiver_id FK
+        enum status "PENDING|ACTIVE|REVOKED"
+        timestamp granted_at
+        timestamp revoked_at
+    }
+    DOSE_SCHEDULES {
+        uuid id PK
+        uuid medication_id FK
+        time time_of_day
+        enum frequency "DAILY|WEEKLY"
+        int grace_minutes "default 120"
+        bool is_active
+    }
+    DOSE_EVENTS {
+        uuid id PK
+        uuid medication_id FK
+        uuid schedule_id FK "nullable"
+        timestamp scheduled_for
+        enum status "SCHEDULED|DUE|TAKEN|MISSED|SKIPPED"
+        timestamp confirmed_at
+    }
+    SAFETY_FINDINGS {
+        uuid id PK
+        uuid patient_id FK
+        enum finding_type "INTERACTION|RECALL|DUPLICATE_THERAPY"
+        enum severity "MILD|MODERATE|SEVERE"
+        enum status "OPEN|ACKNOWLEDGED|RESOLVED"
+        string source_name
+        string source_version
+        jsonb evidence
+        enum recall_match "CONFIRMED|POSSIBLE"
+        string dedupe_key UK
+        text ai_explanation "nullable by design"
+    }
+    AUDIT_EVENTS {
+        uuid id PK
+        uuid actor_id FK "null = system"
+        uuid patient_id FK "null on a refusal"
+        string action
+        string entity_type
+        jsonb details
+        timestamp created_at "clock_timestamp()"
+    }
+```
+
+The schema is managed by Alembic migrations, which CI runs against an empty
+database on every push — a check added after the failure described in
+§9.5.5, where the tests built the schema one way and the application built
+it another and the two disagreed for weeks with no symptom.
+
+### 4.10 UI/UX design
+
+> **These wireframes are reconstructions.** SafeMed's interface was built
+> directly against its accessibility constraints rather than through a
+> sketch → wireframe → mockup pipeline, so no wireframes existed during the
+> design phase. The three below were drawn afterwards from the delivered
+> screens, for this report. They are presented as a record of the
+> interface's structure, not as evidence of a design process that did not
+> happen. The screenshots in §7.3 are the delivered product.
+
+The constraint that shaped every screen is that the primary user is
+seventy-two years old. That produced three rules, applied before any visual
+design: body text at 18px rather than the conventional 16, touch targets of
+at least 44px treated as a floor rather than a target, and colour never
+used as the only carrier of meaning.
+
+**4.10.1 Sign-in.** The error region is the reason this screen is worth
+showing. A failed request must say, in plain language, that something went
+wrong — because a blank screen on a safety application reads as *nothing is
+wrong*, which is the one thing it must never imply when it does not know.
+
+![Sign-in wireframe](diagrams/wireframe-login.png)
+
+**4.10.2 Patient dashboard.** Doses first, because that is the daily
+interaction, then safety findings. Every severity chip states its level in
+words as well as colour. Each dose carries two buttons rather than one:
+*Took it* and *Skipped*, because a deliberate skip is different information
+from a missed dose and the interface must let the patient say so.
+
+![Patient dashboard wireframe](diagrams/wireframe-patient.png)
+
+**4.10.3 Caregiver view.** Deliberately smaller. The caregiver sees three
+of the patient's ten findings, and the screen says so in words — *serious
+alerts only* — rather than silently filtering. Ten warnings of equal weight
+is the same as no warnings.
+
+![Caregiver view wireframe](diagrams/wireframe-caregiver.png)
+
+**On high-fidelity mockups.** No Figma or Balsamiq artifacts were produced.
+The high-fidelity reference for this project is the running application,
+shown in §7.3. Stating that is more useful to a reader than a mockup
+produced after the fact would be.
+
+---
+
+## 5. Implementation Phase
 
 ### 5.1 Technology stack and rationale
 
@@ -333,9 +790,50 @@ against a different database is testing something that is not shipped.
 | Frontend | 2,862 |
 | Documentation | 4,136 |
 
-47 commits between 30 October and 24 November 2026.
+92 commits between 30 October and 1 December 2026.
 
-### 5.3 Drug name normalisation — the project's defining problem
+### 5.3 Code organization
+
+The package structure enforces the dependency direction in §4.2: an inner
+layer never imports from an outer one.
+
+```
+safemed/
+├── backend/
+│   ├── app/
+│   │   ├── api/            FastAPI routers and request dependencies
+│   │   ├── core/           configuration, security primitives, settings
+│   │   ├── db/             session management and Alembic migrations
+│   │   ├── models/         SQLAlchemy models and the enum definitions
+│   │   ├── repositories/   data access, kept out of the routers
+│   │   ├── schemas/        Pydantic request and response shapes
+│   │   ├── services/       the safety engine, RxNorm, recalls, audit, AI
+│   │   │   └── interactions/   InteractionSource interface + DDInter impl
+│   │   ├── workers/        Celery tasks and the Beat schedule
+│   │   └── main.py         application assembly
+│   ├── scripts/            dataset import, RXCUI resolution, seeding, reports
+│   └── tests/              unit, integration, system and acceptance suites
+├── frontend/
+│   └── src/
+│       ├── api/            the typed API client
+│       ├── components/     shared presentational components
+│       ├── pages/          one module per route
+│       ├── session/        authentication state and token handling
+│       ├── shell/          layout, navigation, error boundary
+│       └── styles/         the type scale and colour tokens of NFR-08
+├── docs/                   requirements, design, evaluation, handbook
+└── .github/workflows/      continuous integration
+```
+
+The one structural decision worth defending is
+`services/interactions/`. The safety engine depends on an
+`InteractionSource` protocol of four methods, not on DDInter. Any class
+implementing those four is a valid source. This was written in response to
+a question from our instructor about what would happen if DDInter's licence
+turned out to be unusable: the interface is the answer, and it makes that
+a risk rather than a blocker.
+
+### 5.4 Drug name normalisation — the project's defining problem
 
 The interaction dataset does not call aspirin "aspirin". It calls it
 *Acetylsalicylic acid*. When the safety engine was first built and matched on
@@ -347,7 +845,7 @@ This is the failure mode that matters in a safety system, and it drove the
 decision to resolve every medication to an RXCUI via RxNorm and match on
 identifiers. Section 7.1 quantifies what name matching was missing.
 
-### 5.4 Tiered recall matching
+### 5.5 Tiered recall matching
 
 An FDA enforcement report often does not identify the manufacturer of the
 affected product. SafeMed therefore distinguishes two cases:
@@ -361,7 +859,7 @@ A system that alerted on drug name alone would tell a patient they were
 affected 45% of the time without knowing. Two false alarms and the patient
 stops reading all of them, including the one that was real.
 
-### 5.5 How the AI boundary is enforced
+### 5.6 How the AI boundary is enforced
 
 Three mechanisms, all testable:
 
@@ -379,7 +877,7 @@ Three mechanisms, all testable:
 Disabling AI entirely leaves every finding complete. The full test suite
 passes with the AI layer switched off.
 
-### 5.6 The audit trail
+### 5.7 The audit trail
 
 Every consent change, medication change, caregiver read and **refused**
 caregiver read is recorded. Two design properties:
@@ -402,7 +900,16 @@ recorded in the code so that the trade is deliberate rather than accidental.
 
 ---
 
-## 6. Testing and Quality Assurance
+### 5.8 Version control
+
+GitHub, at https://github.com/victory113/safemed. Work proceeded on feature
+branches merged through pull requests, with 92 commits between 30 October
+and 1 December 2026, tracked as GitHub Issues against milestones. Section
+9.2 gives the distribution and §9.3 the timeline.
+
+---
+
+## 6. Testing Phase
 
 ### 6.1 Strategy
 
@@ -537,13 +1044,19 @@ practice this project adopted explicitly.
 
 ---
 
-## 7. Evaluation and Results
+
+
+### Evaluation and measured results
+
+Testing proves the system behaves as specified. The six subsections that
+follow go further and measure the decisions that could not be settled by
+argument.
 
 Three design decisions cost real complexity. Each was measured rather than
 argued. `backend/scripts/evaluate.py` runs the experiments and regenerates
 [EVALUATION.md](EVALUATION.md).
 
-### 7.1 Identifier matching versus name matching
+### 6.7 Identifier matching versus name matching
 
 **Method.** A fifteen-medication panel, written the way a patient would say
 them. The same interaction source is queried twice — once with names only,
@@ -563,7 +1076,7 @@ only variable is whether identifiers are available.
 holds for the same patient. The missed set includes aspirin + warfarin and
 aspirin + ibuprofen, both rated Major.
 
-### 7.2 Dataset coverage
+### 6.8 Dataset coverage
 
 | Measure | Result |
 |---|---|
@@ -574,14 +1087,14 @@ aspirin + ibuprofen, both rated Major.
 The remainder still match by name, so coverage degrades rather than
 disappearing.
 
-### 7.3 Recall identifiability
+### 6.9 Recall identifiability
 
 Of 100 sampled current FDA enforcement reports, **45 carry no product
 identifier**. This is the measurement behind the CONFIRMED / POSSIBLE
 distinction: without it, 45% of recall alerts would assert an effect the
 system cannot actually establish.
 
-### 7.4 Severity routing
+### 6.10 Severity routing
 
 | Measure | Result |
 |---|---|
@@ -589,13 +1102,13 @@ system cannot actually establish.
 | Findings reaching the caregiver | 3 |
 | **Reduction** | **70%** |
 
-### 7.5 Idempotency and performance
+### 6.11 Idempotency and performance
 
 Three consecutive full re-runs of the safety evaluation and recall check
 produced **0** duplicate findings. Median evaluation time for a realistic
 list was **7.2 ms**, slowest run 9.9 ms.
 
-### 7.6 Threats to validity
+### 6.12 Threats to validity
 
 Stated in EVALUATION.md and repeated here because they qualify every number
 above:
@@ -612,25 +1125,246 @@ above:
 
 ---
 
-## 8. Project Management
 
-### 8.1 Roles
+---
+
+## 7. Deployment Phase
+
+### 7.1 Deployment environment
+
+SafeMed is deployed locally, under Docker Compose, as five containers. It
+has **not** been deployed to a hosted environment, and that is recorded as a
+limitation in §8.1 rather than described as future work in a way that
+implies it was nearly done.
+
+| Container | Image / runtime | Responsibility |
+|---|---|---|
+| `safemed-api` | Python 3.12, uvicorn, FastAPI | HTTP API, authorization, request-time safety evaluation |
+| `safemed-worker` | Python 3.12, Celery | Recall polling, dose transitions, AI explanation generation |
+| `safemed-beat` | Python 3.12, Celery Beat | The schedule — hourly recall checks, dose state transitions |
+| `safemed-redis` | Redis 7 | Broker between the API, Beat and the worker |
+| `safemed-db` | PostgreSQL 16 | All persistent state, with a named volume |
+
+The target environment was chosen on one argument: the claim SafeMed makes
+is *continuous* monitoring, and that requires a scheduler and a worker
+running whether or not anybody has the application open. A single-process
+deployment could not have demonstrated the central claim. Five containers is
+the smallest arrangement that can.
+
+### 7.2 Deployment method
+
+```mermaid
+graph LR
+    subgraph Dev["Developer machine"]
+        CODE["git push"]
+    end
+
+    subgraph CI["GitHub Actions"]
+        LINT["ruff + mypy"]
+        TEST["pytest, 201 tests<br/>against real PostgreSQL"]
+        MIG["alembic upgrade head<br/>on an empty database"]
+        BUILD["docker build<br/>+ compose up"]
+    end
+
+    subgraph Local["Docker Compose, local"]
+        API2["safemed-api"]
+        WK["safemed-worker + beat"]
+        DB2["safemed-db"]
+    end
+
+    CODE --> LINT
+    LINT --> TEST
+    TEST --> MIG
+    MIG --> BUILD
+    BUILD --> API2
+    API2 --> DB2
+    API2 --> WK
+```
+
+There is no continuous *delivery* step: the pipeline builds, tests and
+starts the stack, but nothing is promoted to a hosted environment. The build
+stage exists because of a defect described in §9.5.5 — the Compose file
+mounts the source over the container's own copy, so `compose up` alone never
+proves the built image works. CI now builds the image and starts the stack
+from it.
+
+One command reaches a running, seeded system from a clean checkout, which is
+NFR-11:
+
+```powershell
+.\scripts\setup.ps1 -Demo
+```
+
+The script creates the schema through Alembic, imports the 160,235-pair
+DDInter dataset, resolves its drug names to RXCUIs, and seeds synthetic
+demonstration data. The RXCUI resolution step is step 6 and was added after
+the failure in §9.5.1 recurred in the setup path: without it the engine
+silently falls back to name matching and produces six findings where there
+should be ten.
+
+### 7.3 Prototype evidence
+
+The screens below are captured from the running application with synthetic
+data. No patient data in this project is real (NFR-04).
+
+**Patient dashboard — safety findings.** Each card names the interaction,
+states its severity in words as well as colour, lists which of the
+patient's own medicines are involved, and cites DDInter 2.0 with its
+version so a pharmacist can check it.
+
+![Patient dashboard with safety findings](presentation/img/patient-findings.jpg)
+
+**The same drug under two names.** This is the defect in §9.5.1 made
+visible: the card title reads *Acetylsalicylic acid* and the line beneath it
+reads *Aspirin*. They are the same drug. Matching on the name found nothing;
+matching on the RXCUI finds the interaction.
+
+![A finding showing both drug names](presentation/img/bug-two-names.png)
+
+**Recalls — confirmed against possible.** Two findings for the same
+medication from the same recall sweep. One names the exact product code on
+the patient's record and says the recall affects her; the other is the same
+drug from an unidentified manufacturer and asks her to check the label.
+
+![Confirmed and possible recall findings](presentation/img/recall-confirmed-vs-possible.jpg)
+
+**Caregiver view.** Elena sees three of Maria's ten findings. The filter is
+applied by the server on every request, and the screen states the rule in
+words rather than applying it silently.
+
+![Caregiver view showing three findings](presentation/img/caregiver-view.jpg)
+
+**The AI explanation panel.** The *In plain language* panel is the only text
+in the system a model wrote. The finding above it is the system's own text,
+and the column holding the model's version is nullable: disable the AI and
+this screen still works.
+
+![The plain-language AI panel](presentation/img/ai-panel.png)
+
+---
+
+## 8. Maintenance and Future Work
+
+### 8.1 Known limitations
+
+| Limitation | Nature |
+|---|---|
+| No interface for reading the audit log | Records are written and queryable by SQL; no review screen exists. A log nobody can read is a log nobody checks. |
+| Schedules stored as wall-clock UTC | No per-user time zones. The interface displays UTC rather than silently showing a wrong local time. |
+| Single interaction dataset | Evaluation measures internal consistency, not completeness. |
+| `notifications` table unused | The model and enums exist; nothing writes a row. Caregiver alerting is delivered by the dashboard. |
+| Append-only enforced in the application only | Direct database access can still alter history. Real tamper-evidence requires cryptographic chaining. |
+| Not deployed to a hosted environment | The system runs under Docker Compose; no production deployment was performed. |
+
+### 8.2 Future work, in priority order
+
+1. **An audit review interface.** The highest-value next increment: the data
+   exists and is unusable by the people it protects.
+2. **A second interaction dataset.** Would allow statements about
+   completeness rather than only internal consistency.
+3. **Per-user time zones.** Required before the system could be used by
+   anyone outside a single zone.
+4. **Notification delivery.** Wire the existing model to a transport, with
+   delivery status and retry.
+5. **Alerting on repeated refusals.** The data to detect a caregiver probing
+   for records already exists; nothing watches it.
+
+---
+
+### 8.3 Maintainability reflection
+
+How sustainable this system is depends less on its size than on whether a
+stranger can change it safely. Four things make that plausible, and two
+work against it.
+
+**In its favour.** The dependency direction in §4.2 is enforced rather than
+documented, so a change in a router cannot quietly reach into the database
+layer. The interaction dataset sits behind a four-method interface
+(NFR-09), so replacing DDInter — the single-source weakness in §6.12 — is a
+new class rather than a rewrite of the engine. The 201 automated tests run
+on every push against real PostgreSQL, and one of them asserts a failure on
+purpose, which means the project's defining defect cannot return silently.
+And a clean checkout reaches a running, seeded state with one command
+(NFR-11), so the cost of a new contributor's first day is close to zero.
+
+**Against it.** The project is young enough that its conventions live in
+people rather than in tooling: file ownership was agreed verbally after the
+integration conflict in §9.4 and is not expressed anywhere a linter could
+check. And the safety-critical logic is concentrated in two short functions
+by design — small enough to review in a meeting, which is a strength, but it
+means a careless change to either has a wide blast radius. The tests are
+what stands between those functions and a regression, which is why the
+assertion-of-failure test matters more than its three lines suggest.
+
+The honest summary: the structure will hold, the test suite will catch what
+it was written to catch, and the gap most likely to cause trouble is the
+one named in §8.2 — nobody can read the audit log without SQL, so nothing
+about it gets checked in the course of ordinary use.
+
+---
+
+## 9. Project Management
+
+### 9.1 Roles
 
 | Member | Role | Principal contributions |
 |---|---|---|
-| Victory Orobosa | Project Leader, Full-Stack | Data model, safety engine, RxNorm and recall integration, dose scheduling, AI layer and guardrails, patient and caregiver frontends, CI, evaluation, documentation |
-| Chima Onochie | Backend and Data Integration | JWT authentication and password hashing, consent grants and RBAC, caregiver view endpoints, the append-only audit log |
-| Pacifique Mugisha | Security, Testing and Deployment | Accessible login and registration interface, form validation and its tests, API client error handling |
+| Victory Orobosa | Project Lead · Full-Stack Development | Data model, safety engine, interaction matching, RxNorm and recall integration, dose scheduling, background workers, AI layer and guardrails, CI, evaluation, documentation |
+| Chima Onochie | Security and Access Control | JWT authentication and password hashing, consent grants and RBAC, caregiver view endpoints, the append-only audit log |
+| Pacifique Mugisha | Interface and Integration | Accessible login and registration interface, the welcome flow, form validation and its tests, the API client and its error handling |
 
-### 8.2 Process
+### 9.2 Process
 
-- **Version control:** GitHub, feature branches, pull requests, 47 commits.
-- **Continuous integration:** every push and pull request runs the full suite.
-- **Code review:** branches were reviewed before merge; findings were recorded
-  and addressed in follow-up commits rather than silently amended.
-- **Issue tracking:** GitHub Issues with labels, mapped onto a project board.
+- **Version control:** GitHub, feature branches, pull requests, 92 commits
+  between 30 October and 1 December 2026.
+- **Distribution:** Victory 82, Chima 6, Pacifique 4. The imbalance is real
+  and is discussed in §9.5.3 rather than left to be inferred.
+- **Continuous integration:** every push and pull request runs the full
+  suite, type checking, linting and a migration check.
+- **Code review:** branches were reviewed before merge; findings were
+  recorded and addressed in follow-up commits rather than silently amended.
+- **Issue tracking:** GitHub Issues with labels, mapped onto a project
+  board — 12 issues, all closed, across 4 pull requests.
 
-### 8.3 Integration practice
+### 9.3 Timeline
+
+Five weeks, run as five short sprints against a Kanban board. The chart
+below is drawn from the commit history rather than from a plan written
+afterwards, which is why the bars are uneven: weeks 3 and 5 carry most of
+the work, and the reason is in §9.5.3.
+
+| Sprint | Dates | Commits | Goal | Outcome |
+|---|---|---|---|---|
+| **1** | 30 Oct – 1 Nov | 3 | Skeleton and environment | Docker Compose with PostgreSQL, Redis and FastAPI; setup guide |
+| **2** | 2 – 8 Nov | 8 | Data model and shared ground | Schema and first migration, design system, API contract agreed so three people could work in parallel |
+| **3** | 9 – 15 Nov | 4 | Authentication | JWT register / login / me, password hashing, RBAC dependencies, accessible login and registration |
+| **4** | 16 – 22 Nov | 20 | The safety core | DDInter loader with RXCUI resolution, safety engine, recall monitoring, Celery workers, AI layer with guardrails, consent and caregiver views, CI |
+| **5** | 23 Nov – 1 Dec | 57 | Evaluation, hardening, documentation | Evaluation script and measured results, the clean-checkout failure and its fix, nine documents, the presentation deck |
+
+```
+Week            Oct 30   Nov 2    Nov 9    Nov 16   Nov 23   Dec 1
+                  |        |        |        |        |        |
+Environment     [====]
+Data model           [=======]
+Design system        [=======]
+Authentication                [=======]
+Safety engine                      [==========]
+Recalls + workers                  [==========]
+Consent + RBAC                     [==========]
+Frontend wiring                    [==========]
+AI layer                           [==========]
+CI                                 [==========]
+Evaluation                                   [=============]
+Documentation   [==]  [==]            [==]   [=============]
+Presentation                                      [========]
+```
+
+Two things this chart shows that a planned one would have hidden. Work was
+**not** evenly spread: 77 of 92 commits fall in the last three weeks.
+And **CI arrived in week 4, not week 1** — the single process decision we
+would change, for the reason in §9.5.5.
+
+### 9.4 Integration practice
 
 Two integration conflicts occurred and both are instructive.
 
@@ -653,9 +1387,11 @@ action instead.
 
 ---
 
-## 9. Challenges and Lessons Learned
 
-**9.1 The silent failure.** During testing we asked SafeMed about a patient
+### 9.5 Challenges and resolutions
+
+
+**9.5.1 The silent failure.** During testing we asked SafeMed about a patient
 taking aspirin and warfarin, a pair DDInter grades Major. The check returned
 nothing. There was no error, no failed request, and nothing in the logs. The
 dashboard rendered a green success panel titled "No safety concerns found",
@@ -707,7 +1443,7 @@ coverage. A fixture only tests the case you thought of, so anything
 safety-relevant is now also measured against the real dataset, where a count
 says how large the gap is rather than whether one case works.
 
-**9.2 Choosing data sources under constraint.** Our first plan was to call the
+**9.5.2 Choosing data sources under constraint.** Our first plan was to call the
 NLM's RxNav Drug Interaction API. Checking it in week one, before any of the
 safety engine existed, we found it had been retired in January 2024. Only the
 interaction endpoint was withdrawn; RxNorm itself remains available, and
@@ -769,7 +1505,7 @@ falls back to name matching for that entry. The AI explanation layer follows
 the same rule. Losing RxNav did not just cost us a supplier; it told us what
 to assume about everyone else's.
 
-**9.3 Coordinating a team of unequal pace.** The clearest instance is datable
+**9.5.3 Coordinating a team of unequal pace.** The clearest instance is datable
 to the hour. On 19 November, Pacifique branched from main at 12:32 and
 committed `frontend/src/api/client.ts` at 16:00, fifty-one lines, alongside
 `auth.ts` and changes to the sign-in form. At 19:38 the same evening, Victory
@@ -839,7 +1575,7 @@ start and did not. And whoever is about to commit a large amount of work would
 say which directories it touches first, since that cost falls on the person
 best able to pay it.
 
-**9.4 Deciding what *not* to build.** Three things were cut: email and SMS
+**9.5.4 Deciding what *not* to build.** Three things were cut: email and SMS
 notification, per-user time zones, and a screen for reading the audit log.
 All three are declared in the requirements specification under "Requirements
 Deliberately Not Met," with the reason for each, rather than left for a reader
@@ -890,7 +1626,7 @@ functional requirement, and FR-28 through FR-34, which cover the audit, all
 pass. What was lost is a second delivery channel and some convenience. What
 was kept is every claim the system makes about a patient's safety.
 
-**9.5 When the tooling was wrong, not the code.** A passing suite licenses one
+**9.5.5 When the tooling was wrong, not the code.** A passing suite licenses one
 belief: that the assertions we wrote held, on the setup our harness built.
 Both halves of that matter, and three incidents in this project are the same
 error seen from different sides.
@@ -950,7 +1686,7 @@ which nothing else in CI touches - the suite runs against `safemed_test`.
 The deployment path is now something the build checks rather than something
 we assume.
 
-**9.6 The hardest trade.** The system treats the two paths differently. A
+**9.5.6 The hardest trade.** The system treats the two paths differently. A
 write goes through `record_event`, which flushes the audit row into the
 caller's own transaction, so a consent change that cannot be audited does not
 happen at all. A read goes through `try_record_event`, which writes inside a
@@ -1011,35 +1747,10 @@ nothing. And a genuine regulatory obligation would make an unauditable
 disclosure unacceptable regardless of the clinical cost, which is the position
 a hospital is actually in and we are not.
 
-## 10. Limitations and Future Work
-
-### 10.1 Known limitations
-
-| Limitation | Nature |
-|---|---|
-| No interface for reading the audit log | Records are written and queryable by SQL; no review screen exists. A log nobody can read is a log nobody checks. |
-| Schedules stored as wall-clock UTC | No per-user time zones. The interface displays UTC rather than silently showing a wrong local time. |
-| Single interaction dataset | Evaluation measures internal consistency, not completeness. |
-| `notifications` table unused | The model and enums exist; nothing writes a row. Caregiver alerting is delivered by the dashboard. |
-| Append-only enforced in the application only | Direct database access can still alter history. Real tamper-evidence requires cryptographic chaining. |
-| Not deployed to a hosted environment | The system runs under Docker Compose; no production deployment was performed. |
-
-### 10.2 Future work, in priority order
-
-1. **An audit review interface.** The highest-value next increment: the data
-   exists and is unusable by the people it protects.
-2. **A second interaction dataset.** Would allow statements about
-   completeness rather than only internal consistency.
-3. **Per-user time zones.** Required before the system could be used by
-   anyone outside a single zone.
-4. **Notification delivery.** Wire the existing model to a transport, with
-   delivery status and retry.
-5. **Alerting on repeated refusals.** The data to detect a caregiver probing
-   for records already exists; nothing watches it.
 
 ---
 
-## 11. Conclusion
+## 10. Conclusion
 
 SafeMed delivers the system it set out to deliver: medication management,
 continuous safety and recall monitoring, consent-based caregiver alerting,
@@ -1063,80 +1774,7 @@ its own limits is one a pharmacist could begin to trust.
 
 ---
 
-## 12. Use of Generative AI
-
-This section concerns AI used **to build** SafeMed. The AI *inside* SafeMed
-is a separate matter, specified as AIR-01…AIR-05 and described in Sections
-5.5 and 7.
-
-### 12.1 What was used, and for what
-
-We used **Anthropic's Claude**, through the Claude Code command-line tool,
-throughout development. It was used substantially, in these ways:
-
-| Area | What the tool did | What we did |
-|---|---|---|
-| Implementation | Drafted and revised code across the backend, frontend and tests | Specified the behaviour, chose the architecture, reviewed and accepted or rejected every change |
-| Documentation | Drafted prose for this report, REQUIREMENTS.md, DESIGN.md and HANDBOOK.md | Supplied the arguments, decisions and facts; cut claims we could not defend |
-| Testing | Drafted test cases and fixtures | Decided what needed proving, and what a failing test should assert |
-| Review | Found defects we had not, including those in 12.3 | Judged which findings were real and what to do about them |
-
-The slide deck in `docs/presentation/` is generated by a script also written
-with the tool.
-
-### 12.2 The rule we worked under
-
-AI assistance was permitted on the condition that we understand and can
-defend everything submitted. We took one rule from that: **nothing enters
-the repository that the person committing it cannot explain.**
-
-In practice that meant rejecting work that was correct but not understood,
-and asking for the reasoning rather than the result. HANDBOOK.md — 42 pages
-covering every significant decision in this project, written as explanation
-rather than reference — exists because of that rule, and is the artifact
-that makes the claim checkable.
-
-Section 9 is the strongest evidence we can offer. It is a retrospective of
-what we got wrong, including a defect that produced a plausible and silently
-incorrect result for weeks, and it is written from the git history rather
-than from memory.
-
-### 12.3 Where it was wrong, and what that cost
-
-Stating this matters more than the table above, because a tool used without
-scepticism is a tool used badly.
-
-- It produced a passing test suite against a schema built by `create_all()`
-  while the application used Alembic migrations. Two schema paths disagreed
-  for weeks with no symptom. CI found it; we had not (Section 9.5).
-- It asserted that CI built the Docker image. It did not. Checking the
-  workflow file rather than the claim is what surfaced the gap.
-- It set a token ceiling on the explanation layer that silently discarded
-  roughly a quarter of the model's answers and recorded them as safety
-  rejections — conflating a configuration bug with the guardrail working.
-- It produced a setup script that ran cleanly, exited zero, and left the
-  system unusable: the dataset imported but was never resolved to
-  identifiers, so a fresh installation reported six findings instead of ten
-  and raised no error. This is the same failure class as Section 9.1, and it
-  was caught only by running the clean-checkout path and counting the
-  result.
-
-The pattern is consistent. The tool is strongest at producing work that
-looks finished and weakest at noticing that it is not. Every item above was
-found by running something and checking a number, never by reading the
-output and believing it.
-
-### 12.4 What it was not used for
-
-Deciding what SafeMed should do, where the AI boundary sits, which risks
-were acceptable, or what to tell a reader about our own limitations. The
-position argued in Section 11 — that a sourced question deserves a sourced
-answer, and that a language model belongs on the explanation rather than the
-judgement — is ours, and the architecture follows from it.
-
----
-
-## 13. References
+## 11. References
 
 1. **DDInter 2.0** — Xiong, G. et al. *DDInter: an online drug–drug
    interaction database.* Nucleic Acids Research. Open-access curated
@@ -1162,7 +1800,99 @@ judgement — is ours, and the architecture follows from it.
 5. **WCAG 2.1** — W3C Web Content Accessibility Guidelines, used for the
    text size, touch target and colour-independence requirements in NFR-08.
 
-### Project documents
+
+---
+
+## 12. Appendices
+
+**Repository:** https://github.com/victory113/safemed — public, with the
+full commit history, the 201 automated tests and the CI configuration.
+
+**Full test logs:** every test runs in CI on every push; the most recent
+run is linked from the repository's Actions tab. Any single case can be
+reproduced locally with `pytest -k <name>`.
+
+**Additional diagrams:** DESIGN.md carries the six design diagrams at full
+size, including the module dependency and runtime container views that are
+summarised in §4.2 and §7.2.
+
+### Appendix A — Use of Generative AI
+
+
+This section concerns AI used **to build** SafeMed. The AI *inside* SafeMed
+is a separate matter, specified as AIR-01…AIR-05 and described in Sections
+5.5 and 7.
+
+### A.1 What was used, and for what
+
+We used **Anthropic's Claude**, through the Claude Code command-line tool,
+throughout development. It was used substantially, in these ways:
+
+| Area | What the tool did | What we did |
+|---|---|---|
+| Implementation | Drafted and revised code across the backend, frontend and tests | Specified the behaviour, chose the architecture, reviewed and accepted or rejected every change |
+| Documentation | Drafted prose for this report, REQUIREMENTS.md, DESIGN.md and HANDBOOK.md | Supplied the arguments, decisions and facts; cut claims we could not defend |
+| Testing | Drafted test cases and fixtures | Decided what needed proving, and what a failing test should assert |
+| Review | Found defects we had not, including those in 12.3 | Judged which findings were real and what to do about them |
+
+The slide deck in `docs/presentation/` is generated by a script also written
+with the tool.
+
+### A.2 The rule we worked under
+
+AI assistance was permitted on the condition that we understand and can
+defend everything submitted. We took one rule from that: **nothing enters
+the repository that the person committing it cannot explain.**
+
+In practice that meant rejecting work that was correct but not understood,
+and asking for the reasoning rather than the result. HANDBOOK.md — 42 pages
+covering every significant decision in this project, written as explanation
+rather than reference — exists because of that rule, and is the artifact
+that makes the claim checkable.
+
+Section 9 is the strongest evidence we can offer. It is a retrospective of
+what we got wrong, including a defect that produced a plausible and silently
+incorrect result for weeks, and it is written from the git history rather
+than from memory.
+
+### A.3 Where it was wrong, and what that cost
+
+Stating this matters more than the table above, because a tool used without
+scepticism is a tool used badly.
+
+- It produced a passing test suite against a schema built by `create_all()`
+  while the application used Alembic migrations. Two schema paths disagreed
+  for weeks with no symptom. CI found it; we had not (Section 9.5).
+- It asserted that CI built the Docker image. It did not. Checking the
+  workflow file rather than the claim is what surfaced the gap.
+- It set a token ceiling on the explanation layer that silently discarded
+  roughly a quarter of the model's answers and recorded them as safety
+  rejections — conflating a configuration bug with the guardrail working.
+- It produced a setup script that ran cleanly, exited zero, and left the
+  system unusable: the dataset imported but was never resolved to
+  identifiers, so a fresh installation reported six findings instead of ten
+  and raised no error. This is the same failure class as Section 9.1, and it
+  was caught only by running the clean-checkout path and counting the
+  result.
+
+The pattern is consistent. The tool is strongest at producing work that
+looks finished and weakest at noticing that it is not. Every item above was
+found by running something and checking a number, never by reading the
+output and believing it.
+
+### A.4 What it was not used for
+
+Deciding what SafeMed should do, where the AI boundary sits, which risks
+were acceptable, or what to tell a reader about our own limitations. The
+position argued in Section 11 — that a sourced question deserves a sourced
+answer, and that a language model belongs on the explanation rather than the
+judgement — is ours, and the architecture follows from it.
+
+---
+
+
+### Appendix B — Project documents
+
 
 | Document | Contents |
 |---|---|
