@@ -325,9 +325,20 @@ through its user requirements to its functional requirements and test count.
 
 ### 3.8 Requirements deliberately not met
 
-REQUIREMENTS.md §9 lists six, including the absence of an interface for
-reading the audit log and the unused `notifications` table. These are stated
-in the specification rather than discovered by a reader.
+Six, stated in the specification rather than left for a reader to discover.
+Each is a decision, not an oversight, and §8.1 gives the consequence of each.
+
+| Not met | Why |
+|---|---|
+| No interface for reading the audit log | Every row is written and queryable, but only through SQL. Ranked first in §8.2 precisely because it is the gap that matters most |
+| `notifications` table unused | The model and enums exist; caregiver alerting is delivered by the dashboard instead. Email and SMS were cut deliberately (§9.5.4) |
+| No per-user time zones | Schedules are stored as wall-clock UTC and displayed as entered, rather than silently showing a wrong local time |
+| Append-only not enforced in the database | Enforced in the application and tested there. Real tamper-evidence needs cryptographic chaining |
+| One interaction dataset | Everything measured is internal consistency; completeness is not claimed (§6.12) |
+| No hosted deployment | Runs under Docker Compose; no production environment was stood up (§7.1) |
+
+REQUIREMENTS.md §9 in the repository states the same six against the
+requirement identifiers they relate to.
 
 
 ---
@@ -419,10 +430,21 @@ no citation and no way to check.
 
 ### 4.5 Views modelled
 
-DESIGN.md presents the logical (module) view, the data model as an ER
-diagram, the process view showing five containers at runtime, three key
-scenarios as sequence diagrams, and the development view of source
-organisation.
+Five views, each answering a different question, and each presented in this
+report rather than referred to elsewhere.
+
+| View | Question it answers | Where |
+|---|---|---|
+| Logical | What are the parts, and what may depend on what? | §4.2, architecture diagram |
+| Data | What is stored, and with what constraints? | §4.6 class diagram · §4.9 ER model and schema |
+| Process | What happens at runtime, in what order? | §4.7, three sequence diagrams |
+| Behavioural | What states does a thing move through? | §4.8, two state diagrams |
+| Physical | Where does each part actually execute? | §7.1 and §7.2, deployment |
+| Development | How is the source organised? | §5.3, package structure |
+
+DESIGN.md in the repository carries the same diagrams at full page size,
+along with the module dependency and runtime container views in their
+original form.
 
 ---
 
