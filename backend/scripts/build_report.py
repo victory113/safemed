@@ -10,9 +10,13 @@ which is the only way the two can be guaranteed not to drift apart.
 
 Internal links between documents (REQUIREMENTS.md, DESIGN.md) are stripped to
 plain text, because they point at other files rather than inside this one.
-Mermaid blocks are replaced by a short note naming the diagram - they are
-rendered by GitHub, not by this converter, and a wall of unrendered diagram
-source in a submitted PDF reads worse than a pointer to where it renders.
+
+Mermaid blocks are drawn by `render_diagrams`, which uses Pillow rather than
+a browser because there is no browser in this image. They used to be replaced
+by a line of text naming the diagram, which left DESIGN.pdf holding none of
+the six diagrams it is described as containing. If a diagram uses Mermaid
+that renderer does not cover it raises, and the placeholder is used for that
+one block rather than a wrong picture being drawn.
 """
 import re
 import sys
@@ -20,6 +24,9 @@ from pathlib import Path
 
 import markdown
 from xhtml2pdf import pisa
+from xhtml2pdf.config.resources import ResourceAccessPolicy
+
+from scripts.render_diagrams import Unsupported, render_block
 
 DOCS = Path("/docs")
 
@@ -59,25 +66,27 @@ hr { border: 0; border-top: 0.5pt solid #ccd8df; margin: 10pt 0; }
 """
 
 
-def transform(md_text: str) -> str:
+def transform(md_text: str, stem: str = "doc") -> str:
     """Make the Markdown safe and sensible for print."""
-    # Mermaid renders on GitHub, not here. Name the diagram instead of
-    # dumping its source into the PDF.
-    def name_diagram(match: re.Match) -> str:
+    # Mermaid renders on GitHub, not here, so these used to become a line of
+    # text naming the diagram. That left DESIGN.pdf - a submission deliverable
+    # - holding none of the six diagrams it is described as containing.
+    # render_diagrams draws them instead, with Pillow, no browser involved.
+    def draw_diagram(match: re.Match) -> str:
         body = match.group(1)
-        kind = body.strip().split("\n", 1)[0].strip()
-        label = {
-            "graph TD": "module dependency diagram",
-            "graph LR": "runtime container diagram",
-            "erDiagram": "entity-relationship diagram",
-            "sequenceDiagram": "sequence diagram",
-        }.get(kind, "diagram")
-        return (
-            f'\n<p class="note">[{label} — renders in DESIGN.md '
-            f"on GitHub]</p>\n"
-        )
+        try:
+            return "\n\n" + render_block(body, DOCS / "diagrams", stem) + "\n\n"
+        except Unsupported as exc:
+            # Never emit a wrong picture. Fall back to naming the diagram,
+            # which is what this did for every one of them before.
+            kind = body.strip().split("\n", 1)[0].strip()
+            print(f"  ! {kind}: {exc} - falling back to a placeholder")
+            return (
+                f'\n<p class="note">[{kind} — renders in {stem}.md '
+                f"on GitHub]</p>\n"
+            )
 
-    md_text = re.sub(r"```mermaid\n(.*?)```", name_diagram, md_text, flags=re.S)
+    md_text = re.sub(r"```mermaid\n(.*?)```", draw_diagram, md_text, flags=re.S)
 
     # Links to sibling documents become plain text; a PDF reader cannot
     # follow them, and a blue word that does nothing is worse than a name.
@@ -143,7 +152,7 @@ def build(stem: str) -> Path:
     if not source.exists():
         raise SystemExit(f"No such document: {source}")
 
-    transformed = transform(source.read_text(encoding="utf-8"))
+    transformed = transform(source.read_text(encoding="utf-8"), stem)
     warn_about_missing_glyphs(transformed, stem)
 
     html_body = markdown.markdown(
@@ -158,7 +167,18 @@ def build(stem: str) -> Path:
 
     out = DOCS / f"{stem}.pdf"
     with out.open("wb") as handle:
-        result = pisa.CreatePDF(html, dest=handle, encoding="utf-8")
+        # `path` is what relative <img> srcs resolve against; the policy's
+        # base_dir is what local reads are confined to, and it defaults to
+        # the working directory (/app). Both have to point at /docs or every
+        # rendered diagram is refused for being outside the sandbox. The
+        # confinement itself is kept - it is widened to the directory we
+        # write into, not switched off.
+        result = pisa.CreatePDF(
+            # A file path, not a directory: xhtml2pdf takes the dirname of
+            # this as the base, so "/docs/" would resolve one level too high.
+            html, dest=handle, encoding="utf-8", path=str(source),
+            resource_policy=ResourceAccessPolicy(base_dir=str(DOCS)),
+        )
     if result.err:
         raise SystemExit(f"PDF generation reported {result.err} error(s)")
 

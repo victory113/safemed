@@ -34,6 +34,10 @@ backend/celerybeat.pid
 # The Markdown is the source of truth; committing both lets them drift.
 docs/*.pdf
 
+# Diagrams drawn from the Mermaid in docs/*.md at build time, then embedded
+# in the PDF. Same reasoning as the PDFs: regenerated, never edited.
+docs/diagrams/
+
 # Deck dependencies, installed locally by docs/presentation/README.md
 docs/presentation/node_modules/
 docs/presentation/package*.json

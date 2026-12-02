@@ -1,0 +1,623 @@
+"""Render the Mermaid diagrams in docs/*.md into something a PDF can show.
+
+Mermaid renders on GitHub because GitHub runs a browser. xhtml2pdf does not,
+so until now `build_report.py` replaced every diagram with a line of text
+saying "renders in DESIGN.md on GitHub". That left DESIGN.pdf - a submission
+deliverable described as holding the architecture, four views, an ER diagram
+and three sequence diagrams - containing none of them.
+
+There is no Node and no browser in this image, so this module draws the
+diagrams directly with Pillow. It is not a general Mermaid implementation and
+is not trying to be: it covers the subset used in `docs/`, and raises on
+anything it does not understand rather than quietly emitting a wrong picture.
+A wrong picture is worse than the placeholder was.
+
+Two kinds of output, chosen by what carries the meaning:
+
+  * `sequenceDiagram` and `graph TD|LR` become PNGs. The arrangement *is* the
+    information, so a picture is the honest rendering.
+  * `erDiagram` becomes an HTML table instead. Eight entities with seven
+    attributes each is dense text, and text in a PNG cannot be searched,
+    copied, or read when the page is scaled - so it stays as markup that
+    xhtml2pdf lays out and paginates itself.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+# Drawn at 2x and downsampled, which is cheaper than hinting every edge and
+# gives clean diagonals on the arrowheads.
+SCALE = 2
+
+INK = (22, 35, 43)
+MUTED = (90, 122, 138)
+ACCENT = (2, 128, 144)
+RETURN = (120, 150, 165)
+FILL = (237, 244, 247)
+FRAME = (196, 214, 223)
+WHITE = (255, 255, 255)
+WARN = (178, 58, 72)
+
+
+def _font_dir() -> Path:
+    import reportlab
+
+    return Path(reportlab.__file__).parent / "fonts"
+
+
+def _font(size: int, bold: bool = False, italic: bool = False):
+    name = "VeraBd.ttf" if bold else ("VeraIt.ttf" if italic else "Vera.ttf")
+    return ImageFont.truetype(str(_font_dir() / name), size * SCALE)
+
+
+def _text_w(draw, s: str, font) -> int:
+    return int(draw.textlength(s, font=font))
+
+
+def _lines(label: str) -> list[str]:
+    """Mermaid uses <br/> for a line break inside a node label."""
+    return [p.strip() for p in re.split(r"<br\s*/?>", label) if p.strip()]
+
+
+class Unsupported(Exception):
+    """Raised for Mermaid this renderer does not cover."""
+
+
+# --------------------------------------------------------------------------
+# sequence diagrams
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class _Msg:
+    kind: str  # "msg" | "note" | "open" | "else" | "close"
+    frm: str = ""
+    to: str = ""
+    text: str = ""
+    dashed: bool = False
+    over: list[str] = field(default_factory=list)
+    label: str = ""
+
+
+def _parse_sequence(src: str):
+    actors: list[tuple[str, str]] = []
+    events: list[_Msg] = []
+    seen = set()
+
+    def note_actor(key: str, label: str | None = None):
+        if key not in seen:
+            seen.add(key)
+            actors.append((key, label or key))
+
+    for raw in src.splitlines()[1:]:
+        line = raw.strip()
+        if not line or line.startswith("%%"):
+            continue
+
+        m = re.match(r"(?:participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$", line)
+        if m:
+            note_actor(m.group(1), (m.group(2) or m.group(1)).strip())
+            continue
+
+        m = re.match(r"(Note)\s+over\s+([^:]+):\s*(.+)$", line, re.I)
+        if m:
+            over = [p.strip() for p in m.group(2).split(",")]
+            for o in over:
+                note_actor(o)
+            events.append(_Msg("note", text=m.group(3).strip(), over=over))
+            continue
+
+        m = re.match(r"(loop|alt|opt|par)\s+(.*)$", line, re.I)
+        if m:
+            events.append(_Msg("open", label=f"{m.group(1).lower()}  {m.group(2).strip()}"))
+            continue
+
+        m = re.match(r"else\s*(.*)$", line, re.I)
+        if m:
+            events.append(_Msg("else", label=m.group(1).strip()))
+            continue
+
+        if line.lower() == "end":
+            events.append(_Msg("close"))
+            continue
+
+        # A->>B: text   |   A-->>B: text (dashed return)
+        m = re.match(r"(\S+?)\s*(-->>|->>|-->|->)\s*(\S+?)\s*:\s*(.+)$", line)
+        if m:
+            frm, arrow, to, text = m.group(1), m.group(2), m.group(3), m.group(4)
+            note_actor(frm)
+            note_actor(to)
+            events.append(
+                _Msg("msg", frm=frm, to=to, text=text.strip(),
+                     dashed=arrow.startswith("--"))
+            )
+            continue
+
+        raise Unsupported(f"sequenceDiagram: {line!r}")
+
+    return actors, events
+
+
+def _render_sequence(src: str, path: Path) -> None:
+    actors, events = _parse_sequence(src)
+
+    f_hdr = _font(11, bold=True)
+    f_msg = _font(9)
+    f_note = _font(8, italic=True)
+    f_frame = _font(8, bold=True)
+
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+
+    # Column width is set by the widest thing that must fit in one: the actor
+    # box, or the longest single-hop message label.
+    col_w = max(_text_w(probe, lbl, f_hdr) for _, lbl in actors) + 34 * SCALE
+    for e in events:
+        if e.kind == "msg":
+            span = abs([a for a, _ in actors].index(e.to) - [a for a, _ in actors].index(e.frm)) or 1
+            need = (_text_w(probe, e.text, f_msg) + 24 * SCALE) / span
+            col_w = max(col_w, int(need))
+    col_w = min(col_w, 330 * SCALE)
+
+    pad = 26 * SCALE
+    hdr_h = 34 * SCALE
+    row = 34 * SCALE
+    note_row = 30 * SCALE
+
+    xs = [pad + i * col_w + col_w // 2 for i in range(len(actors))]
+    width = pad * 2 + col_w * len(actors)
+
+    # Pre-measure height, allowing for frame padding.
+    y = pad + hdr_h + 16 * SCALE
+    depth = 0
+    for e in events:
+        if e.kind == "open":
+            y += 20 * SCALE
+            depth += 1
+        elif e.kind == "else":
+            y += 18 * SCALE
+        elif e.kind == "close":
+            y += 10 * SCALE
+            depth = max(0, depth - 1)
+        elif e.kind == "note":
+            y += note_row * len(_lines(e.text))
+        else:
+            y += row
+    height = y + pad
+
+    img = Image.new("RGB", (width, height), WHITE)
+    d = ImageDraw.Draw(img)
+
+    # actor boxes + lifelines
+    for (key, label), x in zip(actors, xs):
+        w = _text_w(d, label, f_hdr) + 20 * SCALE
+        d.rounded_rectangle(
+            [x - w // 2, pad, x + w // 2, pad + hdr_h],
+            radius=5 * SCALE, fill=FILL, outline=ACCENT, width=1 * SCALE)
+        d.text((x, pad + hdr_h // 2), label, font=f_hdr, fill=INK, anchor="mm")
+        d.line([x, pad + hdr_h, x, height - pad], fill=FRAME, width=1 * SCALE)
+
+    def arrow(x1, y1, x2, colour, dashed):
+        if dashed:
+            step, on = 7 * SCALE, 4 * SCALE
+            x = min(x1, x2)
+            while x < max(x1, x2):
+                d.line([x, y1, min(x + on, max(x1, x2)), y1], fill=colour, width=1 * SCALE)
+                x += step
+        else:
+            d.line([x1, y1, x2, y1], fill=colour, width=2)
+        h = 5 * SCALE
+        tip = x2
+        back = tip - h if x2 > x1 else tip + h
+        d.polygon([(tip, y1), (back, y1 - h // 1.6), (back, y1 + h // 1.6)], fill=colour)
+
+    idx = {a: i for i, (a, _) in enumerate(actors)}
+    y = pad + hdr_h + 16 * SCALE
+    stack: list[tuple[int, str]] = []
+
+    for e in events:
+        if e.kind == "open":
+            stack.append((y, e.label))
+            y += 20 * SCALE
+        elif e.kind == "else":
+            d.line([pad + 6 * SCALE, y, width - pad - 6 * SCALE, y],
+                   fill=FRAME, width=1 * SCALE)
+            if e.label:
+                lw = _text_w(d, "else  " + e.label, f_frame)
+                d.rectangle([pad + 10 * SCALE, y - 7 * SCALE,
+                             pad + 16 * SCALE + lw, y + 7 * SCALE], fill=WHITE)
+                d.text((pad + 13 * SCALE, y), "else  " + e.label,
+                       font=f_frame, fill=MUTED, anchor="lm")
+            y += 18 * SCALE
+        elif e.kind == "close":
+            top, label = stack.pop()
+            d.rectangle([pad + 6 * SCALE, top, width - pad - 6 * SCALE, y + 4 * SCALE],
+                        outline=FRAME, width=1 * SCALE)
+            lw = _text_w(d, label, f_frame)
+            d.rectangle([pad + 6 * SCALE, top, pad + 18 * SCALE + lw, top + 15 * SCALE],
+                        fill=FILL, outline=FRAME, width=1 * SCALE)
+            d.text((pad + 12 * SCALE, top + 7 * SCALE), label,
+                   font=f_frame, fill=MUTED, anchor="lm")
+            y += 10 * SCALE
+        elif e.kind == "note":
+            ls = _lines(e.text)
+            cols = [xs[idx[o]] for o in e.over if o in idx]
+            cx = sum(cols) // len(cols)
+            w = max(_text_w(d, l, f_note) for l in ls) + 18 * SCALE
+            h = note_row * len(ls)
+            d.rectangle([cx - w // 2, y, cx + w // 2, y + h - 6 * SCALE],
+                        fill=(255, 250, 235), outline=(201, 162, 39), width=1 * SCALE)
+            for i, l in enumerate(ls):
+                d.text((cx, y + (i + 0.5) * (h - 6 * SCALE) / len(ls)), l,
+                       font=f_note, fill=INK, anchor="mm")
+            y += h
+        else:
+            x1, x2 = xs[idx[e.frm]], xs[idx[e.to]]
+            colour = RETURN if e.dashed else ACCENT
+            d.text(((x1 + x2) // 2, y - 9 * SCALE), e.text,
+                   font=f_msg, fill=MUTED if e.dashed else INK, anchor="mm")
+            arrow(x1, y + 5 * SCALE, x2, colour, e.dashed)
+            y += row
+
+    img.resize((width // SCALE, height // SCALE), Image.LANCZOS).save(path)
+
+
+# --------------------------------------------------------------------------
+# graph TD / LR
+# --------------------------------------------------------------------------
+
+
+def _parse_graph(src: str):
+    """Returns (direction, groups, edges). A group is (title, [node keys])."""
+    head = src.splitlines()[0].strip()
+    direction = "LR" if head.upper().endswith("LR") else "TD"
+
+    labels: dict[str, str] = {}
+    groups: list[tuple[str, list[str]]] = []
+    loose: list[str] = []
+    edges: list[tuple[str, str, str, bool]] = []
+    cur: list[str] | None = None
+    cur_title = ""
+
+    node_re = re.compile(r'([A-Za-z_][\w]*)\s*\[\(?"?(.*?)"?\)?\]')
+
+    def declare(key: str, label: str | None = None) -> str:
+        if label:
+            labels.setdefault(key, label)
+        labels.setdefault(key, key)
+        bucket = cur if cur is not None else loose
+        if key not in bucket and not any(key in g for _, g in groups) and key not in loose:
+            bucket.append(key)
+        return key
+
+    for raw in src.splitlines()[1:]:
+        line = raw.strip()
+        if not line or line.startswith("%%") or line.startswith("style "):
+            continue
+
+        # The id must stop at '['. With \S+ a single-word quoted title such as
+        # subgraph Ext["External"] matches greedily to the end of the line and
+        # never backtracks, so the raw syntax ends up drawn as the title.
+        m = re.match(r'subgraph\s+([^\s\[]+)(?:\s*\["?(.*?)"?\])?$', line)
+        if m:
+            cur_title = (m.group(2) or m.group(1)).strip()
+            cur = []
+            continue
+        if line == "end":
+            if cur is not None:
+                groups.append((cur_title, cur))
+            cur, cur_title = None, ""
+            continue
+
+        # An edge line; may also declare its endpoints inline.
+        m = re.match(r"^(.*?)\s*(-\.->|-->)\s*(?:\|(.*?)\|)?\s*(.*)$", line)
+        if m:
+            left, arrow, elabel, right = m.groups()
+            dotted = arrow.startswith("-.")
+
+            def keys(part: str) -> list[str]:
+                out = []
+                for chunk in part.split("&"):
+                    chunk = chunk.strip()
+                    if not chunk:
+                        continue
+                    nm = node_re.match(chunk)
+                    if nm:
+                        out.append(declare(nm.group(1), _lines(nm.group(2)) and nm.group(2)))
+                    else:
+                        out.append(declare(re.sub(r"\W.*$", "", chunk)))
+                return out
+
+            for a in keys(left):
+                for b in keys(right):
+                    edges.append((a, b, (elabel or "").strip(), dotted))
+            continue
+
+        nm = node_re.match(line)
+        if nm:
+            declare(nm.group(1), nm.group(2))
+            continue
+
+        raise Unsupported(f"graph: {line!r}")
+
+    if loose:
+        groups.append(("", loose))
+    return direction, groups, edges, labels
+
+
+def _render_graph(src: str, path: Path) -> None:
+    direction, groups, edges, labels = _parse_graph(src)
+
+    f_node = _font(9)
+    f_title = _font(9, bold=True)
+    f_edge = _font(7.5)
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+
+    # Node boxes are uniform per column so the picture reads as a diagram
+    # rather than a ransom note.
+    def node_size(key: str) -> tuple[int, int]:
+        ls = _lines(labels[key])
+        w = max(_text_w(probe, l, f_node) for l in ls) + 22 * SCALE
+        return w, (16 * SCALE * len(ls)) + 14 * SCALE
+
+    pad = 24 * SCALE
+    gap_x, gap_y = 26 * SCALE, 20 * SCALE
+    grp_pad = 14 * SCALE
+    title_h = 18 * SCALE
+
+    # Lay each group out as a row of nodes (LR) or a wrapped grid (TD),
+    # stacking the groups along the flow direction.
+    placed: dict[str, tuple[int, int, int, int]] = {}
+    boxes: list[tuple[str, int, int, int, int]] = []
+
+    per_row = 3 if direction == "TD" else 99
+    y = pad
+    max_right = 0
+    for title, keys in groups:
+        if not keys:
+            continue
+        rows: list[list[str]] = []
+        for k in keys:
+            if not rows or len(rows[-1]) >= per_row:
+                rows.append([])
+            rows[-1].append(k)
+
+        inner_top = y + (title_h if title else 0) + grp_pad
+        cy = inner_top
+        widest = 0
+        for r in rows:
+            sizes = [node_size(k) for k in r]
+            rh = max(h for _, h in sizes)
+            cx = pad + grp_pad
+            for k, (w, h) in zip(r, sizes):
+                placed[k] = (cx, cy + (rh - h) // 2, w, h)
+                cx += w + gap_x
+            widest = max(widest, cx - gap_x)
+            cy += rh + gap_y
+        gh = cy - gap_y - y + grp_pad
+        # Room under the last row for edges that are routed below it rather
+        # than straight through the boxes in between.
+        if len(keys) > 2:
+            gh += 36 * SCALE
+        gw = widest - pad + grp_pad
+        boxes.append((title, pad, y, gw, gh))
+        max_right = max(max_right, pad + gw)
+        y += gh + 26 * SCALE
+
+    width = max_right + pad
+    height = y - 26 * SCALE + pad
+
+    img = Image.new("RGB", (width, height), WHITE)
+    d = ImageDraw.Draw(img)
+
+    for title, gx, gy, gw, gh in boxes:
+        d.rounded_rectangle([gx, gy, gx + gw, gy + gh], radius=6 * SCALE,
+                            fill=(248, 251, 252), outline=FRAME, width=1 * SCALE)
+        if title:
+            d.text((gx + grp_pad, gy + title_h // 2 + 2 * SCALE), title,
+                   font=f_title, fill=MUTED, anchor="lm")
+
+    import math
+
+    def draw_path(pts, colour, dotted):
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            if dotted:
+                n = max(2, int(math.hypot(x2 - x1, y2 - y1) / (7 * SCALE)))
+                for i in range(0, n, 2):
+                    d.line([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n,
+                            x1 + (x2 - x1) * (i + 1) / n, y1 + (y2 - y1) * (i + 1) / n],
+                           fill=colour, width=1 * SCALE)
+            else:
+                d.line([x1, y1, x2, y2], fill=colour, width=1 * SCALE)
+        (px, py), (qx, qy) = pts[-2], pts[-1]
+        ang = math.atan2(qy - py, qx - px)
+        h = 6 * SCALE
+        d.polygon([
+            (qx, qy),
+            (qx - h * math.cos(ang - 0.42), qy - h * math.sin(ang - 0.42)),
+            (qx - h * math.cos(ang + 0.42), qy - h * math.sin(ang + 0.42)),
+        ], fill=colour)
+
+    # Edges first so boxes sit on top of the lines.
+    edge_labels: list[tuple[int, int, str]] = []
+    level = 0
+    for a, b, elabel, dotted in edges:
+        if a not in placed or b not in placed:
+            continue
+        ax, ay, aw, ah = placed[a]
+        bx, by, bw, bh = placed[b]
+        same_row = abs((ay + ah // 2) - (by + bh // 2)) < max(ah, bh) // 2
+
+        if same_row and abs(bx - ax) > aw * 1.2:
+            # Two boxes on one row with others between them. A straight line
+            # would run through the boxes in between and, with several such
+            # edges, they all land on the same y and read as one chain. Drop
+            # below the row and come back up, staggering the depth so each
+            # edge is followable.
+            level = (level + 1) % 3
+            depth = ay + ah + (10 + level * 9) * SCALE
+            p1 = (ax + aw // 2, ay + ah)
+            p2 = (bx + bw // 2, by + bh)
+            pts = [p1, (p1[0], depth), (p2[0], depth), p2]
+            mx, my = (p1[0] + p2[0]) // 2, depth
+        else:
+            p1 = (ax + aw // 2, ay + ah)
+            p2 = (bx + bw // 2, by)
+            if by + bh <= ay:  # target is above
+                p1, p2 = (ax + aw // 2, ay), (bx + bw // 2, by + bh)
+            elif same_row:
+                if bx > ax:
+                    p1, p2 = (ax + aw, ay + ah // 2), (bx, by + bh // 2)
+                else:
+                    p1, p2 = (ax, ay + ah // 2), (bx + bw, by + bh // 2)
+            pts = [p1, p2]
+            mx, my = (p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2
+
+        colour = MUTED if dotted else ACCENT
+        draw_path(pts, colour, dotted)
+        if elabel:
+            edge_labels.append((mx, my, elabel))
+
+    # After every line, so a later edge cannot be drawn through an earlier
+    # edge's label.
+    for mx, my, elabel in edge_labels:
+        lw = _text_w(d, elabel, f_edge)
+        d.rectangle([mx - lw // 2 - 3 * SCALE, my - 7 * SCALE,
+                     mx + lw // 2 + 3 * SCALE, my + 7 * SCALE], fill=WHITE)
+        d.text((mx, my), elabel, font=f_edge, fill=MUTED, anchor="mm")
+
+    for key, (x, yy, w, h) in placed.items():
+        d.rounded_rectangle([x, yy, x + w, yy + h], radius=5 * SCALE,
+                            fill=FILL, outline=ACCENT, width=1 * SCALE)
+        ls = _lines(labels[key])
+        for i, l in enumerate(ls):
+            d.text((x + w // 2, yy + (i + 0.5) * h / len(ls)), l,
+                   font=f_node, fill=INK, anchor="mm")
+
+    img.resize((width // SCALE, height // SCALE), Image.LANCZOS).save(path)
+
+
+# --------------------------------------------------------------------------
+# erDiagram -> HTML
+# --------------------------------------------------------------------------
+
+_CARD = {
+    "||--o{": "one to many",
+    "||--|{": "one to many (required)",
+    "}o--o{": "many to many",
+    "}|--|{": "many to many (required)",
+    "||--||": "one to one",
+}
+
+
+def _render_er_html(src: str) -> str:
+    rels: list[tuple[str, str, str, str]] = []
+    ents: list[tuple[str, list[tuple[str, str, str, str]]]] = []
+    cur_name, cur_rows, in_ent = "", [], False
+
+    for raw in src.splitlines()[1:]:
+        line = raw.strip()
+        if not line:
+            continue
+        if in_ent:
+            if line == "}":
+                ents.append((cur_name, cur_rows))
+                in_ent, cur_name, cur_rows = False, "", []
+                continue
+            m = re.match(r'(\S+)\s+(\S+)(?:\s+(PK|FK|UK))?(?:\s+"(.*)")?$', line)
+            if m:
+                cur_rows.append((m.group(2), m.group(1), m.group(3) or "", m.group(4) or ""))
+            continue
+        m = re.match(r"(\S+)\s*\{$", line)
+        if m:
+            in_ent, cur_name, cur_rows = True, m.group(1), []
+            continue
+        m = re.match(r'(\S+)\s+(\S+)\s+(\S+)\s*:\s*"?(.*?)"?$', line)
+        if m:
+            a, card, b, label = m.groups()
+            rels.append((a, _CARD.get(card, card), b, label))
+            continue
+        raise Unsupported(f"erDiagram: {line!r}")
+
+    out = ['<p class="note">Entity-relationship model, rendered as tables so '
+           'the field names stay searchable.</p>']
+    out.append('<table><thead><tr><th>Relationship</th><th>Cardinality</th>'
+               "<th>Reading</th></tr></thead><tbody>")
+    for a, card, b, label in rels:
+        out.append(
+            # ASCII arrow on purpose: the base-14 PDF fonts have no glyph for
+            # U+2192 and it prints as a blank box.
+            f"<tr><td>{html.escape(a)} -&gt; {html.escape(b)}</td>"
+            f"<td>{html.escape(card)}</td><td>{html.escape(label)}</td></tr>")
+    out.append("</tbody></table>")
+
+    for name, rows in ents:
+        out.append(f"<p><b>{html.escape(name)}</b></p>")
+        out.append("<table><thead><tr><th>Field</th><th>Type</th><th>Key</th>"
+                   "<th>Note</th></tr></thead><tbody>")
+        for fld, typ, key, note in rows:
+            out.append(
+                f"<tr><td>{html.escape(fld)}</td><td>{html.escape(typ)}</td>"
+                f"<td>{html.escape(key)}</td><td>{html.escape(note)}</td></tr>")
+        out.append("</tbody></table>")
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
+# entry point used by build_report
+# --------------------------------------------------------------------------
+
+# Letter page, 2.0/2.2cm margins: about 488pt of text width and 673pt of
+# height. Leave a little back for the caption underneath.
+MAX_W = 470
+MAX_H = 600
+
+LABELS = {
+    "graph TD": "Module dependency diagram",
+    "graph LR": "Runtime container diagram",
+    "erDiagram": "Entity-relationship model",
+    "sequenceDiagram": "Sequence diagram",
+}
+
+
+def render_block(body: str, out_dir: Path, stem: str) -> str:
+    """Render one ```mermaid block. Returns the HTML to splice in."""
+    kind = body.strip().split("\n", 1)[0].strip()
+    digest = hashlib.sha1(body.encode()).hexdigest()[:10]
+
+    if kind.startswith("erDiagram"):
+        return _render_er_html(body)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    png = out_dir / f"{stem}-{digest}.png"
+    if kind.startswith("sequenceDiagram"):
+        _render_sequence(body, png)
+    elif kind.startswith("graph"):
+        _render_graph(body, png)
+    else:
+        raise Unsupported(f"diagram kind {kind!r}")
+
+    with Image.open(png) as im:
+        w, h = im.size
+    # Keep inside the text column. The src stays relative to the document's
+    # base path: xhtml2pdf confines local reads to that directory, and the
+    # confinement is worth keeping rather than switching off for an image we
+    # just wrote ourselves.
+    #
+    # Height matters as much as width. xhtml2pdf scales an image to the width
+    # it is given and keeps the aspect ratio, so a tall diagram sized only by
+    # width runs off the bottom of the page - the module graph is taller than
+    # it is wide and came out at 902pt in a 673pt text area.
+    shown = min(w, MAX_W)
+    if shown * h / w > MAX_H:
+        shown = int(MAX_H * w / h)
+    caption = LABELS.get(kind, "Diagram")
+    rel = f"{out_dir.name}/{png.name}"
+    return (f'<div><img src="{rel}" width="{shown}" />'
+            f'<p class="note">{html.escape(caption)}</p></div>')
