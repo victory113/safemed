@@ -36,14 +36,22 @@ from PIL import Image, ImageDraw, ImageFont
 # gives clean diagonals on the arrowheads.
 SCALE = 2
 
-INK = (22, 35, 43)
-MUTED = (90, 122, 138)
-ACCENT = (2, 128, 144)
-RETURN = (120, 150, 165)
-FILL = (237, 244, 247)
-FRAME = (196, 214, 223)
+# Greyscale on purpose. These are specification diagrams, not illustrations:
+# they have to stay legible photocopied, printed in black and white, and to
+# a reader who cannot distinguish colours — which is the same rule NFR-08
+# applies to the interface. Nothing here carries meaning by colour alone;
+# line weight and dashing do that work instead.
+INK = (20, 20, 20)
+MUTED = (92, 92, 92)
+ACCENT = (34, 34, 34)
+RETURN = (128, 128, 128)
+FILL = (246, 246, 246)
+FRAME = (172, 172, 172)
 WHITE = (255, 255, 255)
-WARN = (178, 58, 72)
+WARN = (64, 64, 64)
+GROUP_FILL = (252, 252, 252)
+NOTE_FILL = (248, 248, 248)
+NOTE_EDGE = (138, 138, 138)
 
 
 def _font_dir() -> Path:
@@ -275,7 +283,7 @@ def _render_sequence(src: str, path: Path) -> None:
             w = max(_text_w(d, l, f_note) for l in ls) + 18 * SCALE
             h = note_row * len(ls)
             d.rectangle([cx - w // 2, y, cx + w // 2, y + h - 6 * SCALE],
-                        fill=(255, 250, 235), outline=(201, 162, 39), width=1 * SCALE)
+                        fill=NOTE_FILL, outline=NOTE_EDGE, width=1 * SCALE)
             for i, l in enumerate(ls):
                 d.text((cx, y + (i + 0.5) * (h - 6 * SCALE) / len(ls)), l,
                        font=f_note, fill=INK, anchor="mm")
@@ -479,7 +487,7 @@ def _parse_state(src: str):
     # labels, and those need somewhere to go: stacked vertically, every
     # edge sits at its own height and its label has the whole width of the
     # image beside it. Laid out in a grid they overlap and truncate.
-    return "TD1", [("", order)], edges, labels
+    return "TD", [("", order)], edges, labels
 
 
 def _render_graph(src: str, path: Path) -> None:
@@ -510,7 +518,13 @@ def _render_graph(src: str, path: Path) -> None:
         return w, (16 * SCALE * len(ls)) + 14 * SCALE
 
     pad = 24 * SCALE
-    gap_x, gap_y = 26 * SCALE, 20 * SCALE
+    # Rows need to be far enough apart that the edge labels crossing between
+    # them have somewhere to sit. With a 20pt gap, four relationships
+    # arriving at one row put four labels in the same thin band and they
+    # crowd each other however cleverly they are placed.
+    labelled = any(lab for _, _, lab, _ in edges)
+    gap_x = 26 * SCALE
+    gap_y = (52 if labelled and direction in ("TD", "TD1") else 20) * SCALE
     grp_pad = 14 * SCALE
     title_h = 18 * SCALE
 
@@ -568,7 +582,7 @@ def _render_graph(src: str, path: Path) -> None:
 
     for title, gx, gy, gw, gh in boxes:
         d.rounded_rectangle([gx, gy, gx + gw, gy + gh], radius=6 * SCALE,
-                            fill=(248, 251, 252), outline=FRAME, width=1 * SCALE)
+                            fill=GROUP_FILL, outline=FRAME, width=1 * SCALE)
         if title:
             d.text((gx + grp_pad, gy + title_h // 2 + 2 * SCALE), title,
                    font=f_title, fill=MUTED, anchor="lm")
@@ -604,12 +618,20 @@ def _render_graph(src: str, path: Path) -> None:
         bx, by, bw, bh = placed[b]
         same_row = abs((ay + ah // 2) - (by + bh // 2)) < max(ah, bh) // 2
 
-        if same_row and abs(bx - ax) > aw * 1.2:
-            # Two boxes on one row with others between them. A straight line
-            # would run through the boxes in between and, with several such
-            # edges, they all land on the same y and read as one chain. Drop
-            # below the row and come back up, staggering the depth so each
-            # edge is followable.
+        # Route below the row only when a box is genuinely in the way.
+        # Judging it by distance instead sent neighbouring states on a
+        # detour, which made a simple A -> B transition look like an
+        # exception path.
+        lo, hi = min(ax + aw, bx + bw), max(ax, bx)
+        blocked = same_row and any(
+            k not in (a, b)
+            and abs((oy + oh // 2) - (ay + ah // 2)) < max(ah, oh) // 2
+            and ox < hi and lo < ox + ow
+            for k, (ox, oy, ow, oh) in placed.items())
+
+        if blocked:
+            # Drop below the row and come back up, staggering the depth so
+            # several such edges stay followable.
             level = (level + 1) % 3
             depth = ay + ah + (10 + level * 9) * SCALE
             p1 = (ax + aw // 2, ay + ah)
@@ -653,6 +675,13 @@ def _render_graph(src: str, path: Path) -> None:
     col_right = max((x + w for x, _, w, _ in placed.values()), default=0)
 
     def free(r):
+        # Inside the canvas as well as clear of everything placed. Without
+        # the bounds test a crowded label steps off the edge of the image
+        # and disappears entirely, which is worse than overlapping.
+        if r[0] < 2 * SCALE or r[1] < 2 * SCALE:
+            return False
+        if r[2] > width - 2 * SCALE or r[3] > height - 2 * SCALE:
+            return False
         return not any(r[0] < o[2] and o[0] < r[2] and r[1] < o[3] and o[1] < r[3]
                        for o in taken)
 
@@ -681,9 +710,21 @@ def _render_graph(src: str, path: Path) -> None:
         dx, dy = bx - ax, by - ay
         length = max(1.0, (dx * dx + dy * dy) ** 0.5)
         nx, ny = -dy / length, dx / length
+        def overlap(r):
+            """Area of r covered by something already placed."""
+            total = 0.0
+            for o in taken:
+                w_ = min(r[2], o[2]) - max(r[0], o[0])
+                h_ = min(r[3], o[3]) - max(r[1], o[1])
+                if w_ > 0 and h_ > 0:
+                    total += w_ * h_
+            return total
+
         best = None
-        for off in (0, 13 * SCALE, -13 * SCALE, 26 * SCALE, -26 * SCALE):
-            for t in (0.5, 0.35, 0.65, 0.22, 0.78):
+        fallback = None
+        for off in (0, 13 * SCALE, -13 * SCALE, 26 * SCALE, -26 * SCALE,
+                    40 * SCALE, -40 * SCALE, 56 * SCALE, -56 * SCALE):
+            for t in (0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88):
                 cx = ax + dx * t + nx * off
                 cy = ay + dy * t + ny * off
                 r = (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
@@ -691,12 +732,23 @@ def _render_graph(src: str, path: Path) -> None:
                 if free(r):
                     best = (cx, cy, r)
                     break
+                # Keep the least-bad on-canvas position. Falling back to a
+                # fixed point instead loses the label under whichever one
+                # is drawn next, so it vanishes rather than crowds.
+                if (2 * SCALE < r[0] and 2 * SCALE < r[1]
+                        and r[2] < width - 2 * SCALE and r[3] < height - 2 * SCALE):
+                    score = overlap(r)
+                    if fallback is None or score < fallback[0]:
+                        fallback = (score, cx, cy, r)
             if best:
                 break
         if best is None:
-            cx, cy = (ax + bx) / 2, (ay + by) / 2
-            best = (cx, cy, (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
-                             cx + lw / 2 + 3 * SCALE, cy + 7 * SCALE))
+            if fallback is None:
+                cx, cy = (ax + bx) / 2, (ay + by) / 2
+                best = (cx, cy, (cx - lw / 2 - 3 * SCALE, cy - 7 * SCALE,
+                                 cx + lw / 2 + 3 * SCALE, cy + 7 * SCALE))
+            else:
+                best = fallback[1:]
         cx, cy, r = best
         taken.append(r)
         d.rectangle(list(r), fill=WHITE)

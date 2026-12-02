@@ -21,11 +21,11 @@ from PIL import Image, ImageDraw
 
 from scripts.render_diagrams import SCALE, _font, _text_w
 
-LINE = (120, 132, 140)
-SOFT = (176, 186, 193)
-BOX = (238, 241, 243)
-TEXT = (60, 70, 78)
-GHOST = (150, 160, 168)
+LINE = (90, 90, 90)
+SOFT = (172, 172, 172)
+BOX = (240, 240, 240)
+TEXT = (25, 25, 25)
+GHOST = (150, 150, 150)
 WHITE = (255, 255, 255)
 
 W, H = 420, 560  # logical points per screen
