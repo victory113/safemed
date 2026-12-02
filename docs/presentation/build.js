@@ -7,13 +7,24 @@ const path = require("path");
 // Claude's pptx skill; if it is not present the deck still builds and simply
 // falls back to Office's stock scheme colours for the few placeholder
 // defaults that use them. Set PPTX_SKILL to its scripts directory to enable.
+// The path to the skill used to be hardcoded here. It was one developer's
+// machine-specific directory, so it meant nothing to anybody else and had no
+// business in a public repository - but it was live on that machine, which
+// means a rebuild there applied the theme and a rebuild anywhere else did
+// not. Silently producing a differently themed deck is worse than refusing
+// to, so an unset PPTX_SKILL now says so loudly.
 let applyTheme = null;
-try {
-  const skill = process.env.PPTX_SKILL ||
-    "C:/Users/Owner/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/local-agent-mode-sessions/skills-plugin/d2617960-7d72-4f58-9973-44e5e8edcdef/7a028dd0-1756-46e8-b639-5b06d8d760a3/skills/pptx/scripts";
-  ({ applyTheme } = require(skill + "/apply_theme.js"));
-} catch {
-  console.warn("apply_theme.js not found - building without theme colours.");
+if (process.env.PPTX_SKILL) {
+  try {
+    ({ applyTheme } = require(process.env.PPTX_SKILL + "/apply_theme.js"));
+  } catch {
+    console.warn("! apply_theme.js not found at PPTX_SKILL - no theme colours.");
+  }
+} else {
+  console.warn(
+    "! PPTX_SKILL is not set, so the theme palette will NOT be applied.\n" +
+    "! The committed deck was built with it. Point PPTX_SKILL at the pptx\n" +
+    "! skill's scripts directory, or expect Office's stock scheme colours.");
 }
 
 const THEME = {
