@@ -41,17 +41,26 @@ SCALE = 2
 # a reader who cannot distinguish colours — which is the same rule NFR-08
 # applies to the interface. Nothing here carries meaning by colour alone;
 # line weight and dashing do that work instead.
-INK = (20, 20, 20)
-MUTED = (92, 92, 92)
-ACCENT = (34, 34, 34)
-RETURN = (128, 128, 128)
-FILL = (246, 246, 246)
-FRAME = (172, 172, 172)
+#
+# Drawn to match the house UML style: black ink on white, square corners,
+# unfilled boxes, dashed boundaries. A tinted fill is decoration, and on a
+# specification diagram it only competes with the text inside the box.
+INK = (0, 0, 0)
+MUTED = (0, 0, 0)
+ACCENT = (0, 0, 0)
+RETURN = (0, 0, 0)
+FILL = (255, 255, 255)
+FRAME = (0, 0, 0)
 WHITE = (255, 255, 255)
-WARN = (64, 64, 64)
-GROUP_FILL = (252, 252, 252)
-NOTE_FILL = (248, 248, 248)
-NOTE_EDGE = (138, 138, 138)
+WARN = (0, 0, 0)
+GROUP_FILL = (255, 255, 255)
+NOTE_FILL = (255, 255, 255)
+NOTE_EDGE = (0, 0, 0)
+
+#: Square corners throughout. Passed where a radius used to be.
+RADIUS = 0
+#: One stroke weight, so nothing is emphasised by accident.
+STROKE = 1
 
 
 def _font_dir() -> Path:
@@ -87,6 +96,28 @@ def _safe(s: str) -> str:
     for bad, good in _GLYPH_FALLBACK.items():
         s = s.replace(bad, good)
     return s
+
+
+def _dashed_box(d, x0, y0, x1, y1, colour, dash=7, gap=5):
+    """A dashed rectangle, used for every boundary.
+
+    The house style distinguishes a boundary (dashed) from a thing that
+    exists (solid), which is a distinction colour used to carry here.
+    """
+    dash, gap = dash * SCALE, gap * SCALE
+    step = dash + gap
+    x = x0
+    while x < x1:
+        e = min(x + dash, x1)
+        d.line([x, y0, e, y0], fill=colour, width=STROKE * SCALE)
+        d.line([x, y1, e, y1], fill=colour, width=STROKE * SCALE)
+        x += step
+    y = y0
+    while y < y1:
+        e = min(y + dash, y1)
+        d.line([x0, y, x0, e], fill=colour, width=STROKE * SCALE)
+        d.line([x1, y, x1, e], fill=colour, width=STROKE * SCALE)
+        y += step
 
 
 def _lines(label: str) -> list[str]:
@@ -228,11 +259,17 @@ def _render_sequence(src: str, path: Path) -> None:
     # actor boxes + lifelines
     for (key, label), x in zip(actors, xs):
         w = _text_w(d, label, f_hdr) + 20 * SCALE
-        d.rounded_rectangle(
+        d.rectangle(
             [x - w // 2, pad, x + w // 2, pad + hdr_h],
-            radius=5 * SCALE, fill=FILL, outline=ACCENT, width=1 * SCALE)
+            fill=FILL, outline=ACCENT, width=STROKE * SCALE)
         d.text((x, pad + hdr_h // 2), label, font=f_hdr, fill=INK, anchor="mm")
-        d.line([x, pad + hdr_h, x, height - pad], fill=FRAME, width=1 * SCALE)
+        # Dashed lifeline, as the notation has it. Solid reads as a thing
+        # that exists for the whole page rather than as elapsing time.
+        yy = pad + hdr_h
+        while yy < height - pad:
+            d.line([x, yy, x, min(yy + 5 * SCALE, height - pad)],
+                   fill=FRAME, width=STROKE * SCALE)
+            yy += 9 * SCALE
 
     def arrow(x1, y1, x2, colour, dashed):
         if dashed:
@@ -242,7 +279,7 @@ def _render_sequence(src: str, path: Path) -> None:
                 d.line([x, y1, min(x + on, max(x1, x2)), y1], fill=colour, width=1 * SCALE)
                 x += step
         else:
-            d.line([x1, y1, x2, y1], fill=colour, width=2)
+            d.line([x1, y1, x2, y1], fill=colour, width=STROKE * SCALE)
         h = 5 * SCALE
         tip = x2
         back = tip - h if x2 > x1 else tip + h
@@ -257,8 +294,12 @@ def _render_sequence(src: str, path: Path) -> None:
             stack.append((y, e.label))
             y += 20 * SCALE
         elif e.kind == "else":
-            d.line([pad + 6 * SCALE, y, width - pad - 6 * SCALE, y],
-                   fill=FRAME, width=1 * SCALE)
+            # Dashed, which is how an alt fragment separates its branches.
+            xx = pad + 6 * SCALE
+            while xx < width - pad - 6 * SCALE:
+                d.line([xx, y, min(xx + 6 * SCALE, width - pad - 6 * SCALE), y],
+                       fill=FRAME, width=STROKE * SCALE)
+                xx += 10 * SCALE
             if e.label:
                 lw = _text_w(d, "else  " + e.label, f_frame)
                 d.rectangle([pad + 10 * SCALE, y - 7 * SCALE,
@@ -524,7 +565,7 @@ def _render_graph(src: str, path: Path) -> None:
     # crowd each other however cleverly they are placed.
     labelled = any(lab for _, _, lab, _ in edges)
     gap_x = 26 * SCALE
-    gap_y = (52 if labelled and direction in ("TD", "TD1") else 20) * SCALE
+    gap_y = (78 if labelled and direction in ("TD", "TD1") else 20) * SCALE
     grp_pad = 14 * SCALE
     title_h = 18 * SCALE
 
@@ -581,11 +622,14 @@ def _render_graph(src: str, path: Path) -> None:
     d = ImageDraw.Draw(img)
 
     for title, gx, gy, gw, gh in boxes:
-        d.rounded_rectangle([gx, gy, gx + gw, gy + gh], radius=6 * SCALE,
-                            fill=GROUP_FILL, outline=FRAME, width=1 * SCALE)
-        if title:
-            d.text((gx + grp_pad, gy + title_h // 2 + 2 * SCALE), title,
-                   font=f_title, fill=MUTED, anchor="lm")
+        # A boundary is only drawn when it bounds something named. A class
+        # diagram has no grouping, and an unlabelled dashed rectangle round
+        # the whole picture says nothing while looking like it should.
+        if not title:
+            continue
+        _dashed_box(d, gx, gy, gx + gw, gy + gh, FRAME)
+        d.text((gx + grp_pad, gy + title_h // 2 + 2 * SCALE), title,
+               font=f_title, fill=MUTED, anchor="lm")
 
     import math
 
@@ -648,7 +692,22 @@ def _render_graph(src: str, path: Path) -> None:
                     p1, p2 = (ax + aw, ay + ah // 2), (bx, by + bh // 2)
                 else:
                     p1, p2 = (ax, ay + ah // 2), (bx + bw, by + bh // 2)
-            pts = [p1, p2]
+            # Orthogonal, never diagonal. A sloping connector is the single
+            # thing that stops one of these reading as a drawn UML diagram:
+            # leave the source downward, turn once at the midpoint, arrive
+            # at the target from directly above.
+            if p1[0] == p2[0] or same_row:
+                pts = [p1, p2]
+            else:
+                # Stagger the turn. Several edges leaving one box share a
+                # midpoint, and with the same turn height their horizontal
+                # runs lie on top of each other - three branches out of one
+                # state merged into a single line that went nowhere
+                # identifiable.
+                level = (level + 1) % 3
+                midy = (p1[1] + p2[1]) // 2 + (level - 1) * 7 * SCALE
+                midy = max(p1[1] + 4 * SCALE, min(midy, p2[1] - 4 * SCALE))
+                pts = [p1, (p1[0], midy), (p2[0], midy), p2]
             mx, my = (p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2
 
         colour = MUTED if dotted else ACCENT
@@ -657,12 +716,18 @@ def _render_graph(src: str, path: Path) -> None:
             edge_labels.append((pts, elabel))
 
     for key, (x, yy, w, h) in placed.items():
-        d.rounded_rectangle([x, yy, x + w, yy + h], radius=5 * SCALE,
-                            fill=FILL, outline=ACCENT, width=1 * SCALE)
+        d.rectangle([x, yy, x + w, yy + h],
+                    fill=FILL, outline=ACCENT, width=STROKE * SCALE)
         ls = _lines(labels[key])
         for i, l in enumerate(ls):
-            d.text((x + w // 2, yy + (i + 0.5) * h / len(ls)), l,
-                   font=f_node, fill=INK, anchor="mm")
+            cy = yy + (i + 0.5) * h / len(ls)
+            # A row of hyphens is the compartment divider of a class box.
+            # Drawing it as a rule rather than as text is both what the
+            # notation means and what it is supposed to look like.
+            if set(l) == {"-"} and len(l) > 2:
+                d.line([x, cy, x + w, cy], fill=ACCENT, width=STROKE * SCALE)
+                continue
+            d.text((x + w // 2, cy), l, font=f_node, fill=INK, anchor="mm")
 
     # Last, after the lines AND the boxes. Drawn before the boxes, a label
     # near a node is painted over and half of it disappears. Labels also
