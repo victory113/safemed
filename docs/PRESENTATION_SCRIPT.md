@@ -282,10 +282,22 @@ No handover here — slide 3 is yours as well. Keep going.
 >
 > That ordering is why every warning in this system can name its source. The
 > severity on the screen is the severity DDInter recorded — we never infer it.
+>
+> **Reverse that arrow and you get a different system.** Put the patient's
+> data into a model and ask it *is this safe?* — and it answers confidently
+> whether or not it is right. There is no citation, so a pharmacist has
+> nothing to check. And the severity would be invented rather than read from
+> a source.
+>
 > If you remember one thing from this talk, remember the direction of that
 > arrow, because everything else follows from it."
 
 Do not rush this slide. It is the thesis.
+
+**Say the reversed-arrow panel.** It is the right-hand half of the slide and
+it is the part that makes the argument land — the arrow on its own is just a
+diagram until you say what the other direction costs. It is also the answer
+to "couldn't ChatGPT do this?" before anybody asks it.
 
 ### Slide 4 — What it had to do, and what it is made of · 1:30–2:10 · VICTORY
 
@@ -443,9 +455,12 @@ This is your own code. If a question goes deep here, it is yours to answer.
 ### Slide 11 — Designed for someone who is seventy-two · 7:35–8:05 · PACIFIQUE
 
 > "I built the screen Maria actually touches, and the constraint that shaped
-> it is that she is seventy-two.
+> it is that she is seventy-two. **Accessibility here was not a checklist
+> item at the end** — it decided the type scale, the colours and the wording.
 >
-> The body text is **18 pixels, not the usual 16**. Touch targets are at
+> The body text is **18 pixels, not the usual 16**, and every text and
+> background pair meets WCAG AA contrast, with the ratio written into the
+> tokens file so it cannot drift. Touch targets are at
 > least **44**, which is what a hand with reduced dexterity can hit reliably
 > — I treated that as a floor rather than a target.
 >
@@ -483,6 +498,11 @@ Your own code. Stay on — the AI slide is yours too.
 > Turn the AI off completely and every finding here still works. It makes
 > SafeMed easier to understand. It is never what makes it correct."
 
+If you have a second in hand, the sharpest version of point two is on the
+slide: it gets drug names and source text only, so **there is no payload to
+leak**. And the line along the bottom — *the model's words sit under the
+source's, never instead of them* — is worth pointing at rather than reading.
+
 ### Slide 13 — How the three of us worked · 8:40–9:15 · PACIFIQUE
 
 > "Eighty-four commits over five weeks, twelve issues and all of them closed,
@@ -512,17 +532,34 @@ names its own integration failure reads as a team that learned something.
 
 ### Slide 14 — What we did not build, and what comes next · 9:15–9:35 · PACIFIQUE
 
-> "Four things we are not claiming.
+> "Five things we are not claiming, on the left.
 >
 > **There is no screen for the audit log.** Every row is written and
 > queryable, but only through SQL — which means the people it protects cannot
-> read it. That is the first thing we would build next.
+> read it.
 >
-> Schedules are stored as wall-clock UTC, with no per-user time zones. The
-> `notifications` table exists and nothing writes to it — caregiver alerting
-> is delivered by the dashboard, not by email. And append-only is enforced in
-> the application, not in the database: direct database access can still alter
-> history. Real tamper-evidence needs cryptographic chaining."
+> Schedules are stored as wall-clock UTC, with no per-user time zones. We
+> have one interaction dataset, so we can speak to consistency and not to
+> completeness. Append-only is enforced in the application, not
+> cryptographically — direct database access can still alter history. And it
+> is not deployed to a hosted environment; it runs under Docker Compose.
+>
+> On the right is what comes next, in priority order. **The audit review
+> interface is first**, because the data already exists and is unusable by
+> the people it protects. Then a second dataset so we could speak to
+> completeness, per-user time zones, notification delivery with status and
+> retry, and alerting on repeated refused access attempts.
+>
+> **Every one of these is in the report. We would rather you heard them from
+> us than found them yourselves.**"
+
+Say that last sentence — it is on the slide and it is the line that turns a
+list of gaps into a claim about how the team works.
+
+Twenty seconds for eleven items is too long if you read them all. Say the
+audit log properly, name the other four limitations in one breath, then
+point at the right-hand column and say the first item and "in priority
+order". The slide carries the rest.
 
 *Handover: "Victory opened, and he'll close."*
 
@@ -541,6 +578,11 @@ names its own integration failure reads as a team that learned something.
 > claim it makes.
 >
 > Thank you — we'll take questions."
+
+The four figures across the slide — **25%**, **45 of 100**, **70%** and
+**201** — are the evidence for everything above them. Do not read them out;
+twenty seconds will not take it. Gesture at them on the word "contribution"
+and let them sit on screen through the questions.
 
 ---
 

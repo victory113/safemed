@@ -1323,8 +1323,23 @@ about it gets checked in the course of ordinary use.
   suite, type checking, linting and a migration check.
 - **Code review:** branches were reviewed before merge; findings were
   recorded and addressed in follow-up commits rather than silently amended.
-- **Issue tracking:** GitHub Issues with labels, mapped onto a project
-  board — 12 issues, all closed, across 4 pull requests.
+- **Issue tracking:** GitHub Issues with labels, mapped onto a GitHub
+  Projects board — 12 issues, all closed, across 4 pull requests.
+
+The board is the one below. Work moved left to right through Backlog, Todo,
+In Progress, In Review and Done, one card per issue, each card linked to the
+issue and to the pull request that closed it. Every card finished in Done:
+the empty Todo and In Progress columns are the state at the end of the
+project, not an unused board.
+
+![The SafeMed GitHub Projects board at the end of the project](presentation/img/github-project-board.png)
+
+What this board is evidence of, beyond tidiness, is that the issues were
+written before the work rather than after it. Issue numbering follows the
+order the features were planned — authentication, data model, medication
+CRUD, RxNorm normalisation, dose events, role-based access — which is the
+same order as the sprint table below and not the order the commits landed
+in. Where those two diverge is §9.5.3.
 
 ### 9.3 Timeline
 
