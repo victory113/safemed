@@ -302,8 +302,9 @@ to "couldn't ChatGPT do this?" before anybody asks it.
 
 ### Slide 4 — What it had to do, and what it is made of · 1:30–2:10 · VICTORY
 
-> "Sixty-six requirements, layered — business, user, functional,
-> non-functional, and five that exist only to constrain the AI.
+> "Seventy-one requirements, layered — business, user, functional,
+> non-functional, five that exist only to constrain the AI, and three
+> boundary constraints.
 >
 > Rather than read you the count, here are the eight that carry the system.
 > Four functional. **Interacting drugs are matched by identifier, with names
@@ -979,7 +980,7 @@ material and a marker may well ask:
 
 | | |
 |---|---|
-| **66 requirements** | 5 business · 10 user · 37 functional · 11 non-functional · 5 AI (slide 4) |
+| **71 requirements** | 5 business · 10 user · 37 functional · 11 non-functional · 5 AI · 3 boundary constraints (slide 4) |
 | **7 milliseconds** | safety evaluation, against a one-second requirement (slide 4) |
 | **84 commits** | what slide 13 shows. **The repository has moved past it** — 90 on Dec 1, and rising. Say "at the point we built the deck", or say no number |
 

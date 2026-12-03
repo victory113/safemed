@@ -355,7 +355,7 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The design" });
 s.addText("What it had to do, and what it is made of", { placeholder: "title" });
 who(s, "Victory", false);
 
-s.addText("66 requirements, every one traced to a test", { x: M, y: 1.4, w: 5.9, h: 0.35,
+s.addText("71 requirements, every one traced to a test", { x: M, y: 1.4, w: 5.9, h: 0.35,
   fontSize: 15, bold: true, color: THEME.colors.dk2, isTextBox: true, margin: 0 });
 
 /* The counts used to be five rows of their own. They are arithmetic, and
@@ -366,17 +366,19 @@ s.addText("66 requirements, every one traced to a test", { x: M, y: 1.4, w: 5.9,
 s.addText(
   [
     { text: "5", options: { bold: true, color: THEME.colors.accent1 } },
-    { text: " business   ", options: {} },
+    { text: " business  ", options: {} },
     { text: "10", options: { bold: true, color: THEME.colors.accent1 } },
-    { text: " user   ", options: {} },
+    { text: " user  ", options: {} },
     { text: "37", options: { bold: true, color: THEME.colors.accent1 } },
-    { text: " functional   ", options: {} },
+    { text: " functional  ", options: {} },
     { text: "11", options: { bold: true, color: THEME.colors.accent1 } },
-    { text: " non-functional   ", options: {} },
+    { text: " non-functional  ", options: {} },
     { text: "5", options: { bold: true, color: THEME.colors.accent1 } },
-    { text: " AI boundary", options: {} },
+    { text: " AI  ", options: {} },
+    { text: "3", options: { bold: true, color: THEME.colors.accent1 } },
+    { text: " boundary", options: {} },
   ],
-  { x: M, y: 1.78, w: 5.9, h: 0.3, fontSize: 12, color: THEME.colors.dk1,
+  { x: M, y: 1.78, w: 5.9, h: 0.3, fontSize: 11, color: THEME.colors.dk1,
     isTextBox: true, margin: 0 });
 
 const keyReqs = [
@@ -439,8 +441,9 @@ s.addText("Every functional requirement names the test that proves it - so \u201
     align: "center", color: THEME.colors.dk2, isTextBox: true, margin: 0 });
 s.addNotes(`[1:30-2:10] VICTORY
 
-"Sixty-six requirements, layered - business, user, functional,
-non-functional, and five that exist only to constrain the AI.
+"Seventy-one requirements, layered - business, user, functional,
+non-functional, five that exist only to constrain the AI, and three
+boundary constraints.
 
 Rather than read you the count, here are the eight that carry the system.
 Four functional. Interacting drugs are matched by identifier, with names as
