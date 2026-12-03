@@ -1,0 +1,32 @@
+# Netlify configuration for the SafeMed front end.
+#
+# Set the base directory to `frontend` in the Netlify UI, or deploy with
+# `netlify deploy --dir=frontend/dist`.
+#
+# VITE_API_URL is a build-time value, not a runtime one: Vite substitutes it
+# into the bundle during `npm run build`. Changing it in the Netlify dashboard
+# therefore has no effect until the site is redeployed.
+
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The app routes with history.pushState and has no server. Without this rule a
+# hard refresh on /dashboard asks Netlify for a file that does not exist and
+# gets a 404 - the single most common way a working SPA looks broken.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# The API is called cross-origin from the browser, so nothing here proxies it;
+# the API's own CORS_ORIGINS must name this site's origin.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
