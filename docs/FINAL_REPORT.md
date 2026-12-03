@@ -210,9 +210,40 @@ requirements and three boundary constraints complete the set.
 | Boundary constraints (BC) | 3 | BC-01: the system must never instruct a user to change a medication |
 
 
-### 3.3 Functional requirements
+### 3.3 Business requirements
 
-All thirty-seven, each naming the test file that proves it. Section 3.9
+Five. These describe the harm to be reduced, not the software that reduces
+it, and every user requirement below traces to one of them.
+
+| ID | Requirement | Rationale |
+|---|---|---|
+| **BR-01** | Reduce preventable harm from drug–drug interactions by surfacing them to the person taking the medication. | The information is public but is not where the patient is. |
+| **BR-02** | Continue checking after the user stops interacting with the system. | New recalls and new interaction data arrive after a medication is entered. |
+| **BR-03** | Allow a trusted family member to be informed without surrendering control of the record. | Caregiving is normal; unsupervised access to a medical record is not. |
+| **BR-04** | Make every safety claim attributable to a named, checkable source. | An unsourced warning cannot be acted on by a pharmacist. |
+| **BR-05** | Remain outside the regulatory definition of a medical device. | A student project must not diagnose, prescribe, or direct treatment. |
+
+### 3.4 User requirements
+
+Ten, written from the point of view of the two people who use the system.
+The final column names the business requirement each one serves.
+
+| ID | As a… | I want to… | So that… | From |
+|---|---|---|---|---|
+| **UR-01** | Patient | record the medications I take, with the times I take them | the system has something to check and to remind me about | BR-01 |
+| **UR-02** | Patient | be told when two of my medications interact | I can raise it with my pharmacist | BR-01 |
+| **UR-03** | Patient | be told when one of my medications is recalled | I can check whether my specific product is affected | BR-02 |
+| **UR-04** | Patient | confirm each day that I took a dose | I can see whether I am keeping up | BR-01 |
+| **UR-05** | Patient | invite a caregiver, and remove them at any time | I stay in control of who sees my record | BR-03 |
+| **UR-06** | Caregiver | see only the serious alerts for someone who invited me | I am useful without being overwhelmed or intrusive | BR-03 |
+| **UR-07** | Caregiver | see whether they have been taking their medication | I can notice a problem early | BR-03 |
+| **UR-08** | Patient | see where each warning came from | I can judge whether to trust it | BR-04 |
+| **UR-09** | Patient | know that nobody read my record without it being recorded | consent means something | BR-03 |
+| **UR-10** | Any user | have warnings explained in plain language | I can understand them without clinical training | BR-01 |
+
+### 3.5 Functional requirements
+
+All thirty-seven, each naming the test file that proves it. Section 3.12
 explains how any single case is run. The requirements are grouped the way
 the specification groups them: accounts, medications, safety evaluation,
 recalls, adherence, consent, audit, and presentation.
@@ -257,7 +288,7 @@ recalls, adherence, consent, audit, and presentation.
 | **FR-36** | The caregiver interface shall state explicitly that it is showing serious findings only. | `CaregiverDashboard.tsx` |
 | **FR-37** | A failed request shall produce a visible message rather than an empty screen. | `frontend/src/api/client.ts`, `test_audit_resilience.py` |
 
-### 3.4 AI requirements
+### 3.6 AI requirements
 
 Five requirements that exist only to constrain the language model. They are
 written as prohibitions because every one of them is a thing the system must
@@ -271,7 +302,19 @@ never do, and each is enforced in code rather than in a prompt.
 | **AIR-04** | Every AI response shall direct the reader to a pharmacist or healthcare provider. | `test_ai_explainer.py` |
 | **AIR-05** | Disabling AI entirely shall leave every finding complete and displayable. | `test_explain_findings.py`, `ai_explanation` |
 
-### 3.5 Non-functional requirements
+### 3.7 Boundary constraints
+
+Three. These are not features and cannot be satisfied by adding code: they
+are lines the system must not cross, and each is enforced by refusing to
+build something rather than by building it.
+
+| ID | Constraint |
+|---|---|
+| **BC-01** | SafeMed shall not diagnose a condition, prescribe a medication, or instruct any user to start, stop, or change a medication or dose. Every finding shall direct the user to a qualified professional. |
+| **BC-02** | SafeMed shall not process real patient medical records. All development, testing and demonstration data shall be synthetic. |
+| **BC-03** | SafeMed shall not present an AI-generated statement as a safety determination. AI output shall be visually and structurally separate from the sourced finding it explains. |
+
+### 3.8 Non-functional requirements
 
 Eleven, grouped by the quality they protect. Each names the artifact that
 verifies it; the full specification is in REQUIREMENTS.md.
@@ -290,7 +333,7 @@ verifies it; the full specification is in REQUIREMENTS.md.
 | NFR-10 | Verifiability | Every push runs the full suite, type checking, linting and a migration check | `workflows/ci.yml` |
 | NFR-11 | Portability | The system reaches a running, seeded state from a clean checkout with one command | `scripts/setup.ps1`, `scripts/setup.sh` |
 
-### 3.6 Use case diagram
+### 3.9 Use case diagram
 
 Two human actors and nine use cases. The system-initiated group is drawn
 apart because no actor triggers it: it runs after any change to a medication
@@ -335,7 +378,7 @@ dashed edge, not an `«includes»`: the use case completes successfully
 without it. That is AIR-05 drawn rather than written — disable the AI and
 every finding is still complete and displayable.
 
-### 3.7 User stories
+### 3.10 User stories
 
 Functional requirements were written from these. The right-hand column is
 how each one is proven, which is what makes a story a specification rather
@@ -355,7 +398,7 @@ than a wish.
 | caregiver | to be unable to change anything | my role is unambiguous to both of us | FR-26 · `test_caregiver_views.py` |
 | patient | a record of who read my information and when | the access is accountable rather than assumed | FR-28…FR-33 · `test_audit_hooks.py` |
 
-### 3.8 User story map
+### 3.11 User story map
 
 The backbone across the top is the patient's journey in the order she lives
 it. Beneath each activity are the stories that realise it, ordered by
@@ -373,7 +416,7 @@ The single most valuable item in the backlog is the audit review interface,
 for the reason given in §8.2: the data exists and the people it protects
 cannot read it.
 
-### 3.9 Verifiability
+### 3.12 Verifiability
 
 Every functional requirement names the automated test that verifies it rather
 than asserting coverage in prose. FR-32, for example — that the application
@@ -384,7 +427,7 @@ must not permit an audit record to be modified or deleted — points at
 The traceability matrix in REQUIREMENTS.md §8 maps every business requirement
 through its user requirements to its functional requirements and test count.
 
-### 3.10 Requirements deliberately not met
+### 3.13 Requirements deliberately not met
 
 Six, stated in the specification rather than left for a reader to discover.
 Each is a decision, not an oversight, and §8.1 gives the consequence of each.
@@ -1859,12 +1902,12 @@ tests and continuous integration.
 
 | Outcome | Evidence |
 |---|---|
-| Every functional requirement built and verified | 37 FRs, each naming its test (§3.3) |
+| Every functional requirement built and verified | 37 FRs, each naming its test (§3.5) |
 | Interactions matched by identifier, not by name | 25% of real interactions recovered (§6.7) |
 | Recalls attributed honestly | CONFIRMED only on an exact product match; 45 of 100 carry no usable code (§6.9) |
 | Caregiver alerting kept meaningful | 70% fewer findings cross the boundary (§6.10) |
 | Continuous monitoring, not a lookup | Hourly polling with no user present (§4.7.3) |
-| The AI boundary held | 5 AI requirements, all enforced in code (§3.4) |
+| The AI boundary held | 5 AI requirements, all enforced in code (§3.6) |
 | Reproducible from a clean checkout | One command, 201 tests green in CI (§7.2) |
 
 The project's substantive contribution is not any individual feature but a
