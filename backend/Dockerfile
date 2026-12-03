@@ -16,6 +16,12 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Then copy the application code.
 COPY . .
 
+# COPY does not reliably carry the executable bit from a Windows checkout, so
+# set it here rather than depending on the host's file mode.
+RUN chmod +x /app/start-api.sh /app/start-worker.sh
+
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Migrates, then serves on $PORT (8000 when the platform does not set one).
+# Compose overrides this with --reload for development.
+CMD ["/app/start-api.sh"]

@@ -1,0 +1,64 @@
+# Render Blueprint for the SafeMed API.
+#
+#   Render dashboard -> New -> Blueprint -> point it at this repository.
+#
+# What is deliberately NOT here:
+#
+#   - A database. Render's free PostgreSQL expires 30 days after creation, which
+#     would quietly kill a link on a CV. The deployment uses Neon's free plan
+#     instead, which does not expire, and DATABASE_URL is set by hand.
+#   - A Redis instance, for the same reason: Upstash's free plan is used.
+#   - A separate worker service. Render has no free background worker, so
+#     RUN_WORKER=1 starts Celery inside this container. docker-compose.yml still
+#     runs them apart, which is the shape the report describes.
+#
+# Anything marked sync:false must be pasted into the Render dashboard. Keep
+# secrets out of this file - it is committed.
+
+services:
+  - type: web
+    name: safemed-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Postgres (Neon). Paste the pooled connection string, including
+      # ?sslmode=require. A bare postgres:// scheme is fine - the app rewrites
+      # it to the psycopg3 driver on startup.
+      - key: DATABASE_URL
+        sync: false
+
+      # Redis (Upstash). Use the rediss:// URL and append
+      # ?ssl_cert_reqs=required, which Celery needs for a TLS broker.
+      - key: REDIS_URL
+        sync: false
+
+      # Signs login tokens. Render generates one; never reuse the local value.
+      - key: SECRET_KEY
+        generateValue: true
+
+      # Runs Celery in this container. See backend/start-api.sh.
+      - key: RUN_WORKER
+        value: "1"
+
+      # One worker process. The instance has 512 MB for both this and uvicorn.
+      - key: CELERY_CONCURRENCY
+        value: "1"
+
+      - key: ENVIRONMENT
+        value: production
+
+      # The deployed front end's origin. Set this to the Netlify URL once it
+      # exists; a wrong value here fails as a CORS error in the browser with
+      # nothing in the API log.
+      - key: CORS_ORIGINS
+        sync: false
+
+      # ANTHROPIC_API_KEY is intentionally absent. On a public URL anyone who
+      # signs up could spend the credits, and the application is designed to
+      # work without it: findings display their own clinical text, and the
+      # seeded ones keep the explanations generated before deployment.

@@ -19,12 +19,13 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# The React development server runs on a different port, so the browser treats
-# it as a different origin. These rules tell the browser those requests are
-# allowed.
+# The React front end is served from a different port in development and a
+# different host entirely once deployed, so the browser treats it as a separate
+# origin. CORS_ORIGINS lists the ones allowed to call this API - never "*",
+# because these requests carry a bearer token.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
