@@ -210,7 +210,68 @@ requirements and three boundary constraints complete the set.
 | Boundary constraints (BC) | 3 | BC-01: the system must never instruct a user to change a medication |
 
 
-### 3.3 Non-functional requirements
+### 3.3 Functional requirements
+
+All thirty-seven, each naming the test file that proves it. Section 3.9
+explains how any single case is run. The requirements are grouped the way
+the specification groups them: accounts, medications, safety evaluation,
+recalls, adherence, consent, audit, and presentation.
+
+| ID | Requirement | Verified by |
+|---|---|---|
+| **FR-01** | The system shall allow a user to register with an email address, password and role (PATIENT or CAREGIVER), and shall store only a hashed password. | `test_consent.py` |
+| **FR-02** | The system shall issue a signed, expiring token on successful login, and reject any request presenting an invalid, expired or absent token. | `test_consent.py`, `app/core/security.py` |
+| **FR-03** | The system shall restrict every endpoint to the roles permitted to use it, enforced on the server independently of the client. | `test_consent.py`, `test_caregiver_views.py` |
+| **FR-04** | The system shall allow a patient to record a medication with, at minimum, a name; all other fields shall be optional. | `test_medication_repository.py`, `app/schemas/medication.py` |
+| **FR-05** | The system shall resolve each recorded medication to an RXCUI via RxNorm, and shall still save the medication if that resolution fails. | `test_rxnorm.py` |
+| **FR-06** | The system shall allow a patient to record one or more times of day for a medication, each becoming a dose schedule. | `test_doses_api.py` |
+| **FR-07** | The system shall allow a patient to stop a medication, and shall retain the stopped record rather than deleting it. | `test_audit_resilience.py` |
+| **FR-08** | The system shall evaluate a patient's full active medication list for pairwise interactions using an authoritative dataset, without using AI to make the determination. | `test_safety_engine.py`, `test_interactions.py` |
+| **FR-09** | The system shall match interacting drugs by RXCUI where available, falling back to name matching only when no identifier exists. | `test_interactions.py`, `docs/EVALUATION.md` |
+| **FR-10** | The system shall record, with every finding, its source name, source version and the medications involved. | `app/models/safety.py`, `test_safety_engine.py` |
+| **FR-11** | The system shall assign each finding a severity of MILD, MODERATE or SEVERE derived from the source data, not inferred. | `test_safety_engine.py` |
+| **FR-12** | Re-evaluating an unchanged medication list shall create no additional findings. | `test_safety_engine.py`, `app/models/safety.py` |
+| **FR-13** | The system shall query the FDA openFDA enforcement API on a schedule without user interaction. | `app/workers/celery_app.py`, `check-fda-recalls-hourly`, `test_recall_monitor.py` |
+| **FR-14** | The system shall classify a recall match as CONFIRMED only when the recall identifies the exact product the patient holds, and as POSSIBLE otherwise. | `test_recalls.py` |
+| **FR-15** | The wording presented for a POSSIBLE match shall ask the patient to check their label rather than state that they are affected. | `test_recalls.py` |
+| **FR-16** | Repeated runs of the recall check shall not create duplicate findings. | `test_recall_monitor.py`, `docs/EVALUATION.md` |
+| **FR-17** | The system shall generate dose events from active schedules and present the doses due today. | `test_dose_scheduler.py` |
+| **FR-18** | The system shall allow a patient to confirm or skip a dose, and shall distinguish a skipped dose from a missed one in adherence figures. | `test_doses_api.py` |
+| **FR-19** | A dose shall be marked MISSED only after its grace period has elapsed without confirmation. | `test_dose_scheduler.py` |
+| **FR-20** | Doses scheduled at the same time shall be returned in a stable, repeatable order. | `test_dose_repository.py` |
+| **FR-21** | A patient shall be able to invite a caregiver by email address, creating a PENDING grant. | `test_consent.py` |
+| **FR-22** | A caregiver shall see a patient's data only through an ACTIVE grant, re-checked on every request. | `test_consent.py`, `test_caregiver_views.py` |
+| **FR-23** | A patient shall be able to revoke a grant, taking effect on the caregiver's next request rather than at session expiry. | `test_consent.py` |
+| **FR-24** | A revoked grant shall be retained, not deleted. | `test_audit_hooks.py` |
+| **FR-25** | A caregiver shall be shown only findings of severity SEVERE. | `test_caregiver_views.py`, `docs/EVALUATION.md` |
+| **FR-26** | A caregiver shall have read-only access; they shall not be able to record a dose or alter a medication on a patient's behalf. | `test_caregiver_views.py` |
+| **FR-27** | A request for a patient that does not exist and a request for a patient the caregiver has no grant for shall produce identical responses. | `test_consent.py`, `app/api/deps.py` |
+| **FR-28** | The system shall record every consent invitation, acceptance and revocation. | `test_audit_hooks.py` |
+| **FR-29** | The system shall record every occasion on which a caregiver reads a patient's record. | `test_audit_hooks.py` |
+| **FR-30** | The system shall record every refused attempt to read a patient's record, under an action distinct from a successful read. | `test_audit_resilience.py` |
+| **FR-31** | The system shall record creation, modification and stopping of a medication; a modification shall record which fields changed, not their values. | `test_audit_resilience.py` |
+| **FR-32** | The application shall not permit any audit record to be modified or deleted. | `test_audit.py` |
+| **FR-33** | An audit record for a write shall be committed in the same transaction as the action it describes, so that a rolled-back action leaves no record. | `test_audit.py` |
+| **FR-34** | A refusal record shall not disclose whether the requested patient exists. | `test_audit_resilience.py` |
+| **FR-35** | The patient interface shall present SEVERE findings expanded and announced to assistive technology, and lesser findings collapsed. | `SafetyFindings.tsx` |
+| **FR-36** | The caregiver interface shall state explicitly that it is showing serious findings only. | `CaregiverDashboard.tsx` |
+| **FR-37** | A failed request shall produce a visible message rather than an empty screen. | `frontend/src/api/client.ts`, `test_audit_resilience.py` |
+
+### 3.4 AI requirements
+
+Five requirements that exist only to constrain the language model. They are
+written as prohibitions because every one of them is a thing the system must
+never do, and each is enforced in code rather than in a prompt.
+
+| ID | Requirement | Verified by |
+|---|---|---|
+| **AIR-01** | AI shall never determine whether a medication combination is dangerous. That determination shall come from the deterministic engine before any model is invoked. | `test_safety_engine.py` |
+| **AIR-02** | AI input shall contain drug names and source text only — never a patient name, identifier, age, email or medication list. | `test_ai_explainer.py` |
+| **AIR-03** | Every AI response shall be validated before storage and discarded if it instructs the reader to stop, change or adjust a medication. | `test_ai_explainer.py` |
+| **AIR-04** | Every AI response shall direct the reader to a pharmacist or healthcare provider. | `test_ai_explainer.py` |
+| **AIR-05** | Disabling AI entirely shall leave every finding complete and displayable. | `test_explain_findings.py`, `ai_explanation` |
+
+### 3.5 Non-functional requirements
 
 Eleven, grouped by the quality they protect. Each names the artifact that
 verifies it; the full specification is in REQUIREMENTS.md.
@@ -229,7 +290,7 @@ verifies it; the full specification is in REQUIREMENTS.md.
 | NFR-10 | Verifiability | Every push runs the full suite, type checking, linting and a migration check | `workflows/ci.yml` |
 | NFR-11 | Portability | The system reaches a running, seeded state from a clean checkout with one command | `scripts/setup.ps1`, `scripts/setup.sh` |
 
-### 3.4 Use case diagram
+### 3.6 Use case diagram
 
 Two human actors and nine use cases. The system-initiated group is drawn
 apart because no actor triggers it: it runs after any change to a medication
@@ -274,7 +335,7 @@ dashed edge, not an `«includes»`: the use case completes successfully
 without it. That is AIR-05 drawn rather than written — disable the AI and
 every finding is still complete and displayable.
 
-### 3.5 User stories
+### 3.7 User stories
 
 Functional requirements were written from these. The right-hand column is
 how each one is proven, which is what makes a story a specification rather
@@ -294,7 +355,7 @@ than a wish.
 | caregiver | to be unable to change anything | my role is unambiguous to both of us | FR-26 · `test_caregiver_views.py` |
 | patient | a record of who read my information and when | the access is accountable rather than assumed | FR-28…FR-33 · `test_audit_hooks.py` |
 
-### 3.6 User story map
+### 3.8 User story map
 
 The backbone across the top is the patient's journey in the order she lives
 it. Beneath each activity are the stories that realise it, ordered by
@@ -312,7 +373,7 @@ The single most valuable item in the backlog is the audit review interface,
 for the reason given in §8.2: the data exists and the people it protects
 cannot read it.
 
-### 3.7 Verifiability
+### 3.9 Verifiability
 
 Every functional requirement names the automated test that verifies it rather
 than asserting coverage in prose. FR-32, for example — that the application
@@ -323,7 +384,7 @@ must not permit an audit record to be modified or deleted — points at
 The traceability matrix in REQUIREMENTS.md §8 maps every business requirement
 through its user requirements to its functional requirements and test count.
 
-### 3.8 Requirements deliberately not met
+### 3.10 Requirements deliberately not met
 
 Six, stated in the specification rather than left for a reader to discover.
 Each is a decision, not an oversight, and §8.1 gives the consequence of each.
@@ -1789,10 +1850,22 @@ a hospital is actually in and we are not.
 
 ## 10. Conclusion
 
+### 10.1 Key outcomes
+
 SafeMed delivers the system it set out to deliver: medication management,
 continuous safety and recall monitoring, consent-based caregiver alerting,
 role-based access control and an append-only audit trail, with 201 automated
 tests and continuous integration.
+
+| Outcome | Evidence |
+|---|---|
+| Every functional requirement built and verified | 37 FRs, each naming its test (§3.3) |
+| Interactions matched by identifier, not by name | 25% of real interactions recovered (§6.7) |
+| Recalls attributed honestly | CONFIRMED only on an exact product match; 45 of 100 carry no usable code (§6.9) |
+| Caregiver alerting kept meaningful | 70% fewer findings cross the boundary (§6.10) |
+| Continuous monitoring, not a lookup | Hourly polling with no user present (§4.7.3) |
+| The AI boundary held | 5 AI requirements, all enforced in code (§3.4) |
+| Reproducible from a clean checkout | One command, 201 tests green in CI (§7.2) |
 
 The project's substantive contribution is not any individual feature but a
 position about where machine learning belongs in a safety system. Determining
@@ -1808,6 +1881,35 @@ interactions would have been missed by the obvious implementation, 45% of
 recalls cannot be attributed to a specific product, and the evaluation rests
 on a panel that was chosen rather than sampled. A system that can describe
 its own limits is one a pharmacist could begin to trust.
+
+### 10.2 Lessons learned
+
+**Technical.** The one that cost the most and taught the most is that a
+safety check which quietly finds nothing is indistinguishable from good
+news (§9.5.1). A crash would have been safer than a green screen. That is
+now pinned by a test which asserts a failure on purpose, so the defect
+cannot return silently. The second is that continuous integration belongs
+in week one, not week four: the first thing it found was that our tests
+built the database one way and the application built it another, and the
+two had disagreed for weeks with no symptom (§9.5.5).
+
+**Teamwork.** Two of us wrote the same API client on the same afternoon
+because neither had pulled first (§9.4). The fix was not better tooling but
+agreeing out loud who owned which files. Work also arrived unevenly — 77 of
+92 commits fall in the last three weeks — and naming that honestly in §9.3
+was more useful than presenting a smooth plan we did not follow.
+
+**Judgement.** The hardest decisions were about what not to build (§9.5.4).
+Cutting email and SMS alerting, and refusing to let the model infer a
+severity, both made the system smaller and easier to defend.
+
+### 10.3 Future work
+
+In priority order, and in full in §8.2: an interface for reading the audit
+log, because the data exists and the people it protects cannot read it; a
+second interaction dataset, so completeness could be claimed rather than
+only consistency; per-user time zones; notification delivery with status and
+retry; and alerting on repeated refused access attempts.
 
 ---
 
