@@ -28,7 +28,11 @@ from xhtml2pdf.config.resources import ResourceAccessPolicy
 
 from PIL import Image
 
-from scripts.render_diagrams import MAX_H, MAX_W, Unsupported, render_block
+from scripts.render_diagrams import Unsupported, render_block
+
+# Limits for Markdown images, in CSS pixels: 650px is the 488pt text column.
+IMG_MAX_W = 650
+IMG_MAX_H = 780
 
 DOCS = Path("/docs")
 
@@ -64,6 +68,8 @@ blockquote { border-left: 2.5pt solid #c9a227; background: #fdfaf0;
 hr { border: 0; border-top: 0.5pt solid #ccd8df; margin: 10pt 0; }
 .note { color: #5a6b76; font-style: italic; font-size: 9pt;
         background: #f6f8f9; padding: 5pt 8pt; border: 0.5pt dashed #c3d4de; }
+.fig { margin: 0; -pdf-keep-with-next: true; }
+.figcap { color: #3d4f5b; font-size: 8.5pt; margin: 3pt 0 10pt 0; }
 #footer { text-align: center; color: #8a99a3; font-size: 7.5pt; }
 """
 
@@ -95,19 +101,43 @@ def transform(md_text: str, stem: str = "doc") -> str:
     # a 488pt text column with no warning. Measure each one and emit an
     # <img> that fits the page in both directions.
     def size_image(match: re.Match) -> str:
-        alt, src = match.group(1), match.group(2)
+        alt, src, cap = match.group(1), match.group(2), match.group(3)
         path = DOCS / src
         if not path.exists():
             raise SystemExit(f"{stem}.md references a missing image: {src}")
         with Image.open(path) as im:
             w, h = im.size
-        shown = min(w, MAX_W)
-        if shown * h / w > MAX_H:
-            shown = int(MAX_H * w / h)
+        # xhtml2pdf reads the width attribute as CSS pixels (0.75pt each), so
+        # the diagram limit of 470 prints at 352pt in a 488pt column. Code
+        # listings and terminal output need the whole column to stay legible.
+        # An optional Markdown title of the form "width=400" caps it further:
+        # a narrow form stretched to the full column prints its text at twice
+        # the size of the body text around it.
+        limit = min(IMG_MAX_W, int(cap)) if cap else IMG_MAX_W
+        shown = min(w, limit)
+        if shown * h / w > IMG_MAX_H:
+            shown = int(IMG_MAX_H * w / h)
         return (f'<div><img src="{src}" width="{shown}" />'
                 f'<p class="note">{alt}</p></div>')
 
-    md_text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", size_image, md_text)
+    md_text = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"width=(\d+)")?\)',
+                     size_image, md_text)
+
+    # Number every figure - screenshots, code listings and drawn diagrams all
+    # arrive here as <img> followed by a caption - so the text and a reader
+    # can refer to "Figure 12" instead of "the screenshot further down".
+    figure = 0
+
+    def number_caption(match: re.Match) -> str:
+        nonlocal figure
+        figure += 1
+        # The image is held to its caption: without this a page break could
+        # fall between them and leave a caption alone at the top of a page.
+        return (f'<p class="fig">{match.group(1)}</p><p class="figcap">'
+                f'<b>Figure {figure}.</b> {match.group(2)}</p>')
+
+    md_text = re.sub(r'(<img [^>]*/>)\s*<p class="note">(.*?)</p>',
+                     number_caption, md_text, flags=re.S)
 
     # Links to sibling documents become plain text; a PDF reader cannot
     # follow them, and a blue word that does nothing is worse than a name.

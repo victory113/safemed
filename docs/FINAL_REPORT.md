@@ -959,6 +959,15 @@ a question from our instructor about what would happen if DDInter's licence
 turned out to be unusable: the interface is the answer, and it makes that
 a risk rather than a blocker.
 
+**The API surface.** FastAPI generates an OpenAPI 3.1 description of every
+route from the same Pydantic types that validate requests, so the
+documentation cannot drift from the code. The service exposes 29 operations in
+seven groups. Every route marked with a padlock requires a bearer token, and
+every route under `/caregiver/patients/{patient_id}/` also passes the
+consent check shown in §5.8.
+
+![The interactive API documentation served at /docs (excerpt: the auth, consent and caregiver groups). Generated from the code, not written by hand.](screenshots/swagger.png)
+
 ### 5.4 Drug name normalisation — the project's defining problem
 
 The interaction dataset does not call aspirin "aspirin". It calls it
@@ -969,7 +978,29 @@ safety check that quietly found zero.
 
 This is the failure mode that matters in a safety system, and it drove the
 decision to resolve every medication to an RXCUI via RxNorm and match on
-identifiers. Section 7.1 quantifies what name matching was missing.
+identifiers. Section 6.7 quantifies what name matching was missing.
+
+**The regression test that pins the bug.** The test is written as the
+failure was experienced: by name, the pair finds nothing; by identifier, it
+finds the Major interaction. If anyone ever reverts to name matching, this
+test fails and says why in its docstring.
+
+![The regression test for the defining bug. Name lookup returns an empty list; the same pair looked up by RXCUI returns one SEVERE finding.](screenshots/code-rxcui-test.png)
+
+**Linking a finding back to the patient's own entries.** The dataset names
+the drug *Acetylsalicylic acid*; the patient typed *aspirin*. When the engine
+attaches the patient's medications to a finding, it looks them up by RXCUI
+first and falls back to the name key only for drugs that never resolved.
+This is why the finding card in §7.3 shows both names.
+
+![The safety engine links each finding to the patient's own medications by RXCUI first, name second.](screenshots/code-interaction-linking.png)
+
+**Normalisation is allowed to fail.** Adding a medication saves it before
+calling RxNorm. A slow or unavailable RxNorm service must never stop a
+patient recording something they actually take, so the RXCUI is added if
+the lookup succeeds and the whole list is re-evaluated either way.
+
+![Creating a medication: saved first, normalised second, then the whole list is re-checked.](screenshots/code-create-medication.png)
 
 ### 5.5 Tiered recall matching
 
@@ -984,6 +1015,14 @@ affected product. SafeMed therefore distinguishes two cases:
 A system that alerted on drug name alone would tell a patient they were
 affected 45% of the time without knowing. Two false alarms and the patient
 stops reading all of them, including the one that was real.
+
+The matcher returns one of three answers. Note the early `return None` in
+tier 1: when both the patient and the recall carry product codes and the
+codes differ, the patient holds a different manufacturer's product and
+saying nothing is the correct answer — falling through to a name match
+would raise a false alarm.
+
+![The two-tier recall matcher. An exact product code is CONFIRMED; a name match without one is only POSSIBLE.](screenshots/code-recall-match.png)
 
 ### 5.6 How the AI boundary is enforced
 
@@ -1003,6 +1042,13 @@ Three mechanisms, all testable:
 Disabling AI entirely leaves every finding complete. The full test suite
 passes with the AI layer switched off.
 
+The third mechanism is short enough to show whole. `validate` runs on every
+response, including the ones that look fine, and returns the reason for a
+rejection so that a discarded explanation is logged with the pattern that
+caught it.
+
+![The output guardrail: eleven forbidden patterns, one required referral, and a length cap. A response that fails any check is never stored.](screenshots/code-ai-validate.png)
+
 ### 5.7 The audit trail
 
 Every consent change, medication change, caregiver read and **refused**
@@ -1017,6 +1063,17 @@ together. There is never an entry for something that did not happen.
 model said "append-only by convention" — a convention is a comment, and it
 holds only until someone who has not read it writes code.
 
+![The append-only guards. Two ORM listeners turn an update or delete of an audit row into an exception.](screenshots/code-audit-guards.png)
+
+**The trail, and the guard, on the running system.** The query below was
+run after the demonstration in §7.3: Elena's six reads while she had
+consent, Maria's revocation, and then Elena's two refused attempts after it.
+The second command opens a session inside the API container and tries to
+rewrite, then delete, the newest row. Both are refused and the row is
+unchanged.
+
+![The audit log after a consent revocation, and an attempt to tamper with it. Times are UTC.](screenshots/term-audit.png)
+
 One deliberate exception: on a **read** path, if the audit write itself
 fails, the read is still served and the failure logged loudly. Refusing to
 show a caregiver that their mother has a severe interaction because a logging
@@ -1024,9 +1081,29 @@ table was unavailable is the greater of the two harms. A system under a real
 regulatory obligation would make the opposite choice, and the reasoning is
 recorded in the code so that the trade is deliberate rather than accidental.
 
+### 5.8 Authentication and consent at the boundary
+
+**Authentication.** Passwords are hashed with Argon2. Login issues a JSON
+Web Token signed with HS256 that carries only the user's id and expires
+after one hour; the server holds no session state. One detail is easy to
+miss: when the email is unknown, `verify_password` still performs a full
+Argon2 verification against a dummy hash, so the response time does not
+reveal which email addresses are registered.
+
+![Password verification and token issue. The dummy-hash branch keeps an unknown email as slow as a known one.](screenshots/code-jwt.png)
+
+**Consent.** Authentication says who the caller is; it does not say whose
+records they may read. Every caregiver route depends on
+`require_active_grant`, which looks the grant up on every request, so a
+revocation takes effect on the very next call. A missing, pending or revoked
+grant and a patient who does not exist all produce the same 403, and the
+refusal is itself written to the audit log.
+
+![The consent check every caregiver route depends on. One query decides; a refusal is recorded and answered with an identical 403.](screenshots/code-consent-guard.png)
+
 ---
 
-### 5.8 Version control
+### 5.9 Version control
 
 GitHub, at https://github.com/victory113/safemed. Work proceeded on feature
 branches merged through pull requests, with 92 commits between 30 October
@@ -1063,6 +1140,8 @@ FastAPI's test client with real authentication, which is where consent and
 access control are proven. *Acceptance* was manual: the nine-beat
 demonstration in DEMO.md, rehearsed against the running stack, with the
 defects it found recorded in Section 9.
+
+![The full suite, run inside the API container against PostgreSQL 16, on the final build.](screenshots/term-pytest.png "width=560")
 
 ### 6.2 Test cases
 
@@ -1140,12 +1219,36 @@ real HTTP requests. A unit test of a permission function proves the function
 works; it proves nothing about whether the route *uses* it — and a route that
 forgets its dependency is exactly how authorization is bypassed in practice.
 
+The test below is typical. It creates a patient and a caregiver through the
+real registration endpoint, links them through the real invitation flow,
+proves the caregiver can read, revokes, and proves the very next read is
+refused — then checks that the grant row survives, marked revoked, so the
+history is not lost.
+
+![A system-level consent test: real users, real tokens, real HTTP requests.](screenshots/code-revoke-test.png)
+
+![All 24 consent and access-control tests passing.](screenshots/term-consent-tests.png)
+
+**The same boundary, outside the test suite.** The browser cannot
+demonstrate a refusal: once access is revoked, the caregiver screen asks who
+she is linked to, receives an empty list, and never requests the record. So
+`scripts/demo_refused_read.py` asks the API directly, as an attacker would.
+A real patient and a patient id that does not exist are refused with
+identical responses.
+
+![A revoked caregiver asking the API directly. Revoking consent does not disable the account; it closes the records.](screenshots/term-refused.png)
+
 ### 6.5 Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request: the backend
-suite against a PostgreSQL service container, frontend type checking, linting
-and unit tests, and a migration check — as two parallel jobs so a frontend
-error cannot mask a backend failure.
+`.github/workflows/ci.yml` runs on every push and pull request as three
+parallel jobs, so a failure in one area cannot mask a failure in another:
+the backend suite against a PostgreSQL service container followed by a
+migration check; frontend type checking, linting and unit tests; and a job
+that builds the Docker images and starts the full stack from them. Of the
+40 runs on `main`, 38 passed and 2 were cancelled by a newer push; none
+failed.
+
+![A CI run on main: three jobs, all green, in 1 minute 13 seconds.](screenshots/ci-run.png)
 
 The migration check was added late and immediately found a real defect. The
 test suite builds its schema from the models and never invokes Alembic, so a
@@ -1181,6 +1284,8 @@ argument.
 Three design decisions cost real complexity. Each was measured rather than
 argued. `backend/scripts/evaluate.py` runs the experiments and regenerates
 [EVALUATION.md](EVALUATION.md).
+
+![The evaluation script's output for the deterministic experiments (6.7, 6.8, 6.10). The recall sample (6.9) is drawn live from openFDA and changes from day to day, so it is reported from the dated run in EVALUATION.md.](screenshots/term-evaluate.png)
 
 ### 6.7 Identifier matching versus name matching
 
@@ -1277,6 +1382,8 @@ running whether or not anybody has the application open. A single-process
 deployment could not have demonstrated the central claim. Five containers is
 the smallest arrangement that can.
 
+![The five services running. The database and Redis report healthy through their Compose health checks; the API is published on port 8000.](screenshots/term-compose-ps.png)
+
 ### 7.2 Deployment method
 
 ```mermaid
@@ -1331,7 +1438,39 @@ should be ten.
 ### 7.3 Prototype evidence
 
 The screens below are captured from the running application with synthetic
-data. No patient data in this project is real (NFR-04).
+data. No patient data in this project is real (NFR-04). They follow the
+order a new user meets them: signing in, the dashboard, adding a medicine,
+the daily routine, and then the findings and the consent controls that are
+the reason the system exists.
+
+**Signing in and registering.** The two forms share one card, switched by
+tabs. Validation runs before anything is sent and speaks in sentences, not
+codes; the registration form also asks whether the person is a patient or a
+caregiver, because that role decides which screens they will ever see.
+
+![The sign-in form, and the registration form showing its validation messages.](screenshots/auth-screens.png)
+
+**The patient dashboard.** The first screen after signing in. Navigation on
+the left, the safety findings in the main column, and the seven-day
+adherence summary beside them. The statement that SafeMed does not diagnose
+or prescribe sits under the navigation here and in the footer of every
+screen, not only the first.
+
+![The patient dashboard: three serious findings, the plain-language explanation of the first, and the last seven days of doses.](screenshots/dashboard-overview.png)
+
+**Adding a medication.** The form asks for the name *as it appears on the
+label*. The patient never has to know the standard name; RxNorm supplies it
+(§5.4). The optional NDC is what allows a recall to be CONFIRMED rather than
+POSSIBLE (§5.5), and the help text says so in plain words.
+
+![The add-medication form, filled in but not yet saved.](screenshots/add-medication.png "width=400")
+
+**The daily routine and who can see it.** Today's doses with *I took it* and
+*Skip* as separate actions (§4.10.2), the adherence figure with the count it
+is based on, and the consent panel showing that Elena can currently see
+Maria's information and since when.
+
+![Today's doses, seven-day adherence, and the consent panel.](screenshots/dashboard-cards.png)
 
 **Patient dashboard — safety findings.** Each card names the interaction,
 states its severity in words as well as colour, lists which of the
@@ -1359,6 +1498,15 @@ applied by the server on every request, and the screen states the rule in
 words rather than applying it silently.
 
 ![Caregiver view showing three findings](presentation/img/caregiver-view.jpg)
+
+**Revoking consent.** One click on *Remove access*, no confirmation step,
+because a patient taking back their privacy should never meet friction.
+Elena's entry stays in the list, greyed and dated, so Maria has a record of
+who could see her information and until when. On Elena's side the patient
+is simply gone at her next request; the refused API call and its audit row
+are shown in §6.4 and §5.7.
+
+![Left: Maria's consent panel after removing Elena. Right: Elena's view on her next visit.](screenshots/consent-revoked-pair.png)
 
 **The AI explanation panel.** The *In plain language* panel is the only text
 in the system a model wrote. The finding above it is the system's own text,
